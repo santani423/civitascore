@@ -1,6 +1,8 @@
 import json, os, subprocess, wave, array
 import imageio_ffmpeg
 
+import utils.transport
+import utils.session
 FF = imageio_ffmpeg.get_ffmpeg_exe()
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "audio")
