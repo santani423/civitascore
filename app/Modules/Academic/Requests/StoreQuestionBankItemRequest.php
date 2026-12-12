@@ -19,6 +19,7 @@ class StoreQuestionBankItemRequest extends FormRequest
     {
         return [
             'course_id' => ['nullable', 'string'],
+            'topic' => ['nullable', 'string', 'max:100', 'not_regex:/,/'],
             'question_text' => ['required', 'string'],
             'points' => ['nullable', 'numeric', 'min:0'],
             'options' => [
@@ -36,5 +37,15 @@ class StoreQuestionBankItemRequest extends FormRequest
             'options.*.option_text' => ['required', 'string'],
             'options.*.is_correct' => ['required', 'boolean'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        // ?filter[topic]=a,b dipecah per koma oleh ListQuery, jadi kategori
+        // berkoma tidak akan pernah bisa difilter.
+        return ['topic.not_regex' => 'Kategori tidak boleh mengandung koma.'];
     }
 }

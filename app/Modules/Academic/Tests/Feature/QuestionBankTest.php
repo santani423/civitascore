@@ -90,6 +90,72 @@ test('a permitted lecturer can list question bank items', function () {
     expect($response->json('meta.total'))->toBe(2);
 });
 
+test('question bank items carry a topic that can be filtered, listed, changed and cleared', function () {
+    $university = University::factory()->create();
+    actingAsUserWithUniversityPermissions($university, ['question_bank.read', 'question_bank.create', 'question_bank.update']);
+
+    $create = fn (string $text, ?string $topic) => $this->withHeader('X-University-ID', $university->id)
+        ->postJson('/api/v1/question-bank', [
+            'question_text' => $text,
+            'topic' => $topic,
+            'options' => [
+                ['option_text' => 'Benar', 'is_correct' => true],
+                ['option_text' => 'Salah', 'is_correct' => false],
+            ],
+        ])
+        ->assertApiSuccess(201);
+
+    $sql = $create('Perintah untuk mengelompokkan data?', '  Database dan SQL  ');
+    $create('Contoh penerapan IoT?', 'Internet of Things');
+    $create('Soal tanpa kategori', '');
+
+    expect($sql->json('data.topic'))->toBe('Database dan SQL');
+
+    $filtered = $this->getJson('/api/v1/question-bank?filter[topic]='.urlencode('Database dan SQL'))->assertApiSuccess();
+    $topics = $this->getJson('/api/v1/question-bank/topics')->assertApiSuccess();
+
+    expect(array_column($filtered->json('data'), 'question_text'))->toBe(['Perintah untuk mengelompokkan data?'])
+        ->and($topics->json('data'))->toBe(['Database dan SQL', 'Internet of Things']);
+
+    $itemId = $sql->json('data.id');
+
+    $this->putJson("/api/v1/question-bank/{$itemId}", ['topic' => 'Basis Data'])->assertApiSuccess();
+    expect(QuestionBankItem::query()->withoutGlobalScopes()->whereKey($itemId)->value('topic'))->toBe('Basis Data');
+
+    // Mengubah kolom lain tanpa mengirim topic tidak menghapus kategorinya.
+    $this->putJson("/api/v1/question-bank/{$itemId}", ['points' => 3])->assertApiSuccess();
+    expect(QuestionBankItem::query()->withoutGlobalScopes()->whereKey($itemId)->value('topic'))->toBe('Basis Data');
+
+    $this->putJson("/api/v1/question-bank/{$itemId}", ['topic' => null])->assertApiSuccess();
+    expect(QuestionBankItem::query()->withoutGlobalScopes()->whereKey($itemId)->value('topic'))->toBeNull();
+});
+
+test('a topic containing a comma is rejected because list filters split on commas', function () {
+    $university = University::factory()->create();
+    actingAsUserWithUniversityPermissions($university, ['question_bank.create']);
+
+    $this->withHeader('X-University-ID', $university->id)
+        ->postJson('/api/v1/question-bank', [
+            'question_text' => 'Soal apa saja',
+            'topic' => 'CRM, ERP',
+            'options' => [
+                ['option_text' => 'A', 'is_correct' => true],
+                ['option_text' => 'B', 'is_correct' => false],
+            ],
+        ])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.topic.0', 'Kategori tidak boleh mengandung koma.');
+});
+
+test('listing question bank topics requires the question bank read permission', function () {
+    $university = University::factory()->create();
+    actingAsUserWithUniversityPermissions($university, []);
+
+    $this->withHeader('X-University-ID', $university->id)
+        ->getJson('/api/v1/question-bank/topics')
+        ->assertApiError(403);
+});
+
 test('applying question bank items to an exam copies them as exam questions with correct options preserved', function () {
     $university = University::factory()->create();
     $classSection = makeQuestionBankClassSectionFixture($university);

@@ -27,15 +27,27 @@ class QuestionBankController extends Controller
         // punya opsi jawaban untuk diisi ulang.
         $query = QuestionBankItem::query()->with(['course', 'options'])->withCount('examQuestions');
 
+        // id sebagai pemecah seri: soal hasil impor dibuat dalam detik yang
+        // sama, dan ULID monoton menjaga urutan nomor soal sumbernya.
         $paginator = ListQuery::paginate(
-            query: $query->latest(),
+            query: $query->latest()->orderBy('id'),
             request: $request,
             searchable: ['question_text'],
-            filterable: ['course_id'],
+            filterable: ['course_id', 'topic'],
             sortable: ['created_at'],
         );
 
         return ApiResponse::paginated(QuestionBankItemResource::collection($paginator));
+    }
+
+    /** Kategori/topik yang sudah dipakai — untuk filter dan saran isian di halaman Bank Soal. */
+    public function topics(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', QuestionBankItem::class);
+
+        $courseId = $request->query('course_id');
+
+        return ApiResponse::success($this->questionBank->topics(is_string($courseId) && $courseId !== '' ? $courseId : null));
     }
 
     public function store(StoreQuestionBankItemRequest $request): JsonResponse

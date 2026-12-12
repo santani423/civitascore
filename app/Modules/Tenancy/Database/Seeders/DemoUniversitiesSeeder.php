@@ -3,6 +3,7 @@
 namespace Modules\Tenancy\Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\Academic\Database\Seeders\AtmaJayaKonsepSistemInformasiUasSeeder;
 use Modules\Academic\Database\Seeders\AtmaJayaQuestionBankSeeder;
 use Modules\Academic\Database\Seeders\AtmaJayaSistemInformasiStudentSeeder;
 use Modules\Academic\Database\Seeders\AtmaJayaStudentSeeder;
@@ -169,6 +170,9 @@ class DemoUniversitiesSeeder extends Seeder
         // AtmaJayaStudentSeeder, yang membuat mata kuliah SFT 303.
         (new AtmaJayaSistemInformasiStudentSeeder())->run();
         (new AtmaJayaQuestionBankSeeder())->run();
+        // Soal UAS SFT 101 — setelah AtmaJayaStudentSeeder, yang membuat
+        // mata kuliah SFT 101.
+        (new AtmaJayaKonsepSistemInformasiUasSeeder())->run();
 
         $this->seedLocalDevDomains();
     }

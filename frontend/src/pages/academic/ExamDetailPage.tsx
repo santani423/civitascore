@@ -1026,7 +1026,8 @@ function QuestionBankPickerModal({
                 <div>
                   <p className="text-ink-primary">{item.question_text}</p>
                   <p className="text-xs text-ink-tertiary">
-                    {item.course_name ?? 'Tanpa mata kuliah'} • {item.options.length} opsi • {item.points} poin
+                    {item.course_name ?? 'Tanpa mata kuliah'}
+                    {item.topic ? ` • ${item.topic}` : ''} • {item.options.length} opsi • {item.points} poin
                   </p>
                 </div>
               </label>

@@ -20,6 +20,8 @@ class QuestionBankItemResource extends JsonResource
             'id' => $this->id,
             'course_id' => $this->course_id,
             'course_name' => $this->whenLoaded('course', fn () => $this->course?->name),
+            'course_code' => $this->whenLoaded('course', fn () => $this->course?->code),
+            'topic' => $this->topic,
             'question_text' => $this->question_text,
             'points' => $this->points,
             'options' => $this->whenLoaded('options', fn () => $this->options->map(fn ($option) => [

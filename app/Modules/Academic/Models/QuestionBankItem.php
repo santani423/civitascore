@@ -23,6 +23,7 @@ use Modules\Academic\Database\Factories\QuestionBankItemFactory;
  * @property string $id
  * @property string $university_id
  * @property string|null $course_id
+ * @property string|null $topic
  * @property string $question_text
  * @property string $points
  * @property CarbonImmutable|null $created_at
@@ -36,7 +37,7 @@ class QuestionBankItem extends Model implements ScopesToInstitution
     /** @use HasFactory<QuestionBankItemFactory> */
     use HasFactory, HasUlids, TenantScoped;
 
-    protected $fillable = ['university_id', 'course_id', 'question_text', 'points'];
+    protected $fillable = ['university_id', 'course_id', 'topic', 'question_text', 'points'];
 
     protected function casts(): array
     {

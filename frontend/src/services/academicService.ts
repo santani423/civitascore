@@ -404,6 +404,15 @@ export const questionBankService = {
     return { data: response.data.data, meta: response.data.meta! }
   },
 
+  /** Kategori/topik yang sudah dipakai di bank soal, opsional untuk satu mata kuliah. */
+  async topics(courseId?: string): Promise<string[]> {
+    const response = await apiClient.get<ApiSuccessResponse<string[]>>('/question-bank/topics', {
+      params: courseId ? { course_id: courseId } : undefined,
+    })
+
+    return response.data.data
+  },
+
   async show(id: string): Promise<QuestionBankItem> {
     const response = await apiClient.get<ApiSuccessResponse<QuestionBankItem>>(`/question-bank/${id}`)
     return response.data.data

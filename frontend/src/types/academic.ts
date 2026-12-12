@@ -560,6 +560,9 @@ export interface QuestionBankItem {
   id: string
   course_id: string | null
   course_name: string | null
+  course_code: string | null
+  /** Kategori/topik materi, mis. "Database dan SQL" — null bila belum dikelompokkan. */
+  topic: string | null
   question_text: string
   points: string
   options: ExamOption[]
@@ -569,6 +572,7 @@ export interface QuestionBankItem {
 
 export interface StoreQuestionBankItemPayload {
   course_id?: string | null
+  topic?: string | null
   question_text: string
   points?: number
   options: ExamQuestionOptionPayload[]

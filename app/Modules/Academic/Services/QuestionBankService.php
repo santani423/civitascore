@@ -27,6 +27,7 @@ class QuestionBankService
         return DB::transaction(function () use ($data): QuestionBankItem {
             $item = QuestionBankItem::query()->create([
                 'course_id' => $data['course_id'] ?? null,
+                'topic' => self::normalizeTopic($data['topic'] ?? null),
                 'question_text' => $data['question_text'],
                 'points' => $data['points'] ?? 1,
             ]);
@@ -49,11 +50,19 @@ class QuestionBankService
     public function updateItem(QuestionBankItem $item, array $data): QuestionBankItem
     {
         return DB::transaction(function () use ($item, $data): QuestionBankItem {
-            $item->update(array_filter([
+            $attributes = array_filter([
                 'course_id' => array_key_exists('course_id', $data) ? $data['course_id'] : null,
                 'question_text' => $data['question_text'] ?? null,
                 'points' => $data['points'] ?? null,
-            ], fn ($value) => $value !== null));
+            ], fn ($value) => $value !== null);
+
+            // Berbeda dari kolom lain: topic yang dikirim kosong/null memang
+            // berarti "hapus kategori", jadi tidak ikut disaring array_filter.
+            if (array_key_exists('topic', $data)) {
+                $attributes['topic'] = self::normalizeTopic($data['topic']);
+            }
+
+            $item->update($attributes);
 
             if (isset($data['options'])) {
                 $item->options()->delete();
@@ -69,6 +78,30 @@ class QuestionBankService
 
             return $item->fresh('options');
         });
+    }
+
+    /**
+     * Daftar kategori/topik yang sudah dipakai di bank soal universitas aktif
+     * (untuk filter & saran isian), opsional dipersempit ke satu mata kuliah.
+     *
+     * @return array<int, string>
+     */
+    public function topics(?string $courseId = null): array
+    {
+        return QuestionBankItem::query()
+            ->whereNotNull('topic')
+            ->when($courseId, fn ($query) => $query->where('course_id', $courseId))
+            ->distinct()
+            ->orderBy('topic')
+            ->pluck('topic')
+            ->all();
+    }
+
+    private static function normalizeTopic(?string $topic): ?string
+    {
+        $topic = trim((string) $topic);
+
+        return $topic === '' ? null : $topic;
     }
 
     public function deleteItem(QuestionBankItem $item): void

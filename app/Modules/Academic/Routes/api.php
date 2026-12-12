@@ -103,6 +103,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('question-bank', [QuestionBankController::class, 'index'])->middleware('permission:question_bank.read');
     Route::post('question-bank', [QuestionBankController::class, 'store'])->middleware('permission:question_bank.create');
+    Route::get('question-bank/topics', [QuestionBankController::class, 'topics'])->middleware('permission:question_bank.read');
     Route::get('question-bank/{questionBankItem}', [QuestionBankController::class, 'show'])->middleware('permission:question_bank.read');
     Route::put('question-bank/{questionBankItem}', [QuestionBankController::class, 'update'])->middleware('permission:question_bank.update');
     Route::delete('question-bank/{questionBankItem}', [QuestionBankController::class, 'destroy'])->middleware('permission:question_bank.delete');
