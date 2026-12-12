@@ -68,6 +68,13 @@ final class ListQuery
             }
         }
 
+        // Pemecah seri unik di akhir urutan. Tanpa ini, baris dengan nilai
+        // urut kembar (mis. 40 mahasiswa roster seeder yang dibuat dalam
+        // satu detik: created_at/enrolled_at sama) diurutkan sembarang oleh
+        // MySQL di setiap query LIMIT/OFFSET. Akibatnya satu mahasiswa
+        // tampil di halaman 1 dan 2, sementara mahasiswa lain tidak muncul.
+        $query->orderBy($query->getModel()->getQualifiedKeyName());
+
         $perPage = (int) $request->query('per_page', self::DEFAULT_PER_PAGE);
         $perPage = min(max($perPage, 1), self::MAX_PER_PAGE);
 
