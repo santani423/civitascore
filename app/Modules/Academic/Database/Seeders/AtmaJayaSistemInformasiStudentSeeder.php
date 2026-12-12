@@ -118,14 +118,18 @@ class AtmaJayaSistemInformasiStudentSeeder extends Seeder
         }
     }
 
-    private function seed(University $university): void
+    /**
+     * Prodi Sistem Informasi (beserta fakultasnya) di kampus ini — dipakai
+     * juga oleh roster kelas SI lain (AtmaJayaKonsepSistemInformasiSeeder).
+     */
+    public static function studyProgram(University $university): StudyProgram
     {
         $faculty = Faculty::query()->firstOrCreate(
             ['university_id' => $university->id, 'code' => self::FACULTY_CODE],
             ['name' => 'Fakultas Biosains Teknologi dan Inovasi', 'is_active' => true],
         );
 
-        $studyProgram = StudyProgram::query()->firstOrCreate(
+        return StudyProgram::query()->firstOrCreate(
             ['university_id' => $university->id, 'code' => self::STUDY_PROGRAM_CODE],
             [
                 'faculty_id' => $faculty->id,
@@ -134,6 +138,11 @@ class AtmaJayaSistemInformasiStudentSeeder extends Seeder
                 'is_active' => true,
             ],
         );
+    }
+
+    private function seed(University $university): void
+    {
+        $studyProgram = self::studyProgram($university);
 
         $classSection = $this->seedClassSection($university, $studyProgram);
 

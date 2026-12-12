@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Modules\Academic\Database\Seeders\AtmaJayaAccountSeeder;
+use Modules\Academic\Database\Seeders\AtmaJayaKonsepSistemInformasiSeeder;
 use Modules\Academic\Database\Seeders\LecturerUserAccountSeeder;
 use Modules\Academic\Database\Seeders\StudentUserAccountSeeder;
 use Modules\Admission\Database\Seeders\AdmissionDemoSeeder;
@@ -98,6 +99,11 @@ class DatabaseSeeder extends Seeder
         // lecturer record. Runs last so lecturers created by the SDM and
         // Atma Jaya seeders above are linked too (matched by email).
         $this->call(LecturerUserAccountSeeder::class);
+
+        // Roster nyata kelas SFT 101 (Konsep Sistem Informasi) yang diampu
+        // dosen@atmajaya.com — setelah LecturerUserAccountSeeder supaya akun
+        // dosen itu sudah tertaut ke data dosennya.
+        $this->call(AtmaJayaKonsepSistemInformasiSeeder::class);
 
         // PMB Atma Jaya siap pakai: periode terpublikasi (3 gelombang),
         // jalur, kuota, biaya, ujian CBT & wawancara (penguji dosen@ dari

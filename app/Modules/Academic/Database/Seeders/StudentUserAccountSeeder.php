@@ -47,6 +47,24 @@ class StudentUserAccountSeeder extends Seeder
             });
     }
 
+    /**
+     * Sama seperti run(), tetapi hanya untuk mahasiswa yang diberikan —
+     * dipakai seeder roster yang dijalankan setelah run() supaya tidak ikut
+     * membuatkan akun mahasiswa lain yang sengaja belum ditautkan.
+     *
+     * @param  iterable<int, Student>  $students
+     */
+    public function linkStudents(iterable $students): void
+    {
+        $studentRole = Role::query()->where('slug', 'student')->whereNull('university_id')->first();
+
+        foreach ($students as $student) {
+            if ($student->user_id === null) {
+                $this->linkStudent($student, $studentRole);
+            }
+        }
+    }
+
     private function linkStudent(Student $student, ?Role $studentRole): void
     {
         $email = $student->email ?: $this->fallbackEmail($student);
