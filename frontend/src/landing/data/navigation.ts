@@ -1,6 +1,6 @@
 import { LANDING_PATHS, SECTION_IDS, type LandingPath, type SectionId } from '../paths'
 
-export type NavKey = 'home' | 'about' | 'services' | 'academic' | 'studentAffairs' | 'alumni' | 'info'
+export type NavKey = 'home' | 'about' | 'services' | 'academic' | 'campusMap' | 'studentAffairs' | 'alumni' | 'info'
 /** Items inside a group. */
 export type NavChildKey =
   | 'faculties'
@@ -46,7 +46,13 @@ export interface GroupNavItem {
   items: GroupChild[]
 }
 
-export type NavItem = SectionNavItem | GroupNavItem
+/** A top-level link to a page of its own: the 3D Campus Map (the navbar gives it a short label and an icon). */
+export interface TopPageNavItem {
+  key: 'campusMap'
+  path: LandingPath
+}
+
+export type NavItem = SectionNavItem | GroupNavItem | TopPageNavItem
 
 export const ACADEMIC_ITEMS: GroupChild[] = [
   { key: 'faculties', path: LANDING_PATHS.faculties },
@@ -76,22 +82,24 @@ export const NAV_ITEMS: NavItem[] = [
   { key: 'about', target: SECTION_IDS.about, covers: [SECTION_IDS.about, SECTION_IDS.integration] },
   { key: 'services', target: SECTION_IDS.services, covers: [SECTION_IDS.services] },
   { key: 'academic', items: ACADEMIC_ITEMS },
+  { key: 'campusMap', path: LANDING_PATHS.campusMap },
   { key: 'studentAffairs', items: STUDENT_AFFAIRS_PAGES },
   { key: 'alumni', items: ALUMNI_PAGES },
   { key: 'info', target: SECTION_IDS.info, covers: [SECTION_IDS.info, SECTION_IDS.undergraduateTuition, SECTION_IDS.tuition] },
 ]
 
 /** Every home-page section the navigation reaches, top-level or inside a group, in page order (the footer lists these). */
-export const HOME_SECTION_ITEMS = NAV_ITEMS.flatMap((item): Array<SectionNavItem | SectionChildItem> =>
-  'items' in item ? item.items.filter((child): child is SectionChildItem => 'target' in child) : [item],
-)
+export const HOME_SECTION_ITEMS = NAV_ITEMS.flatMap((item): Array<SectionNavItem | SectionChildItem> => {
+  if ('items' in item) return item.items.filter((child): child is SectionChildItem => 'target' in child)
+  return 'target' in item ? [item] : []
+})
 
 export const SPY_SECTIONS: SectionId[] = HOME_SECTION_ITEMS.flatMap((item) => item.covers)
 
 /** `page` on the page itself, `true` on one of its detail pages. */
-export function pageCurrent(item: PageNavItem, path: string): 'page' | 'true' | undefined {
+export function pageCurrent(item: PageNavItem | TopPageNavItem, path: string): 'page' | 'true' | undefined {
   if (path === item.path) return 'page'
-  return !item.exact && path.startsWith(`${item.path}/`) ? 'true' : undefined
+  return !('exact' in item && item.exact) && path.startsWith(`${item.path}/`) ? 'true' : undefined
 }
 
 function sectionCurrent(item: SectionNavItem | SectionChildItem, path: string, activeSection: string | null): 'location' | undefined {
@@ -106,5 +114,6 @@ export function childCurrent(child: GroupChild, path: string, activeSection: str
 /** Whether a nav item is the current place, given the path and (on the home page) the section in view. */
 export function isNavActive(item: NavItem, path: string, activeSection: string | null): boolean {
   if ('items' in item) return item.items.some((child) => childCurrent(child, path, activeSection) !== undefined)
+  if ('path' in item) return pageCurrent(item, path) !== undefined
   return sectionCurrent(item, path, activeSection) !== undefined
 }

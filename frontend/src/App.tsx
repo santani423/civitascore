@@ -99,6 +99,7 @@ import { LANDING_ROUTE_PATTERNS } from '@/landing/paths'
 import { pmbPublicRoutes } from '@/pmb/PmbRoutes'
 import { PMB_ADMIN_ROUTES } from '@/pmb/AdminRoutes'
 import { KEU_ROUTES } from '@/keu/AdminRoutes'
+import { CampusMapAdminRoute } from '@/campus-map/routes'
 
 // Civitas One redesign (UI-only, mock data) — its own chunk, outside auth.
 const OneApp = lazy(() => import('@/one/OneApp'))
@@ -175,6 +176,9 @@ const APP_ROUTES: Array<{ path: string; element: ReactNode }> = [
   { path: ROUTES.pengumuman, element: <AnnouncementsPage /> },
   { path: ROUTES.pengumumanDetail, element: <AnnouncementDetailPage /> },
   { path: ROUTES.laporan, element: <ReportsPage /> },
+  // Alat kelola 3D Campus Map (permission: routePermissions). Petanya sendiri, /peta-kampus,
+  // publik — terdaftar lewat LANDING_ROUTE_PATTERNS di bawah, bukan di sini.
+  { path: ROUTES.petaKampusKelola, element: <CampusMapAdminRoute /> },
 
   { path: ROUTES.portal.profil, element: <PortalProfilePage /> },
   { path: ROUTES.portal.akademik, element: <PortalAcademicPage /> },
@@ -284,7 +288,9 @@ function App() {
         />
 
         {/* Public landing pages (home, Student Life Journey, student-affairs
-            directories and their detail pages, legal pages). Signed-in users
+            directories and their detail pages, legal pages, 3D Campus Map at
+            /peta-kampus — its admin tool /peta-kampus/kelola stays in
+            APP_ROUTES above). Signed-in users
             reach the app from its "Buka Dashboard" button (previously `/`
             redirected straight to the dashboard). */}
         {LANDING_ROUTE_PATTERNS.map((path) => (

@@ -1,0 +1,18 @@
+{
+  "campus_reference": {
+    "sustainability_report_coordinate_dms": "6°19'07.2\"S, 106°39'01.2\"E",
+    "openstreetmap_mapcarta_coordinate_decimal": {
+      "lat": -6.32022,
+      "lon": 106.64991
+    },
+    "address": "Jl. Raya Cisauk Lapan, Sampora, Kec. Cisauk, Kabupaten Tangerang, Banten 15345, Indonesia",
+    "warning": "These are campus-level reference points from different sources, not building survey coordinates. The apparent offset must be reconciled against an orthophoto/site plan before assigning building origins."
+  },
+  "local_coordinate_system": {
+    "units": "meters",
+    "origin": "Choose a surveyed, identifiable campus control point after georeferencing the site plan; do not use an approximate map pin as final origin.",
+    "axes": "X east, Y north, Z up",
+    "rotation": "Record true-north alignment and model rotation separately.",
+    "vertical_datum": "Not supplied; establish ground level (Z=0) from survey or reliable elevation data."
+  }
+}

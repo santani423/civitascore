@@ -1,0 +1,18 @@
+{
+  "pack": "Atma Jaya BSD 3D Modeling Reference Pack",
+  "version": "1.0",
+  "prepared": "2026-12-13",
+  "scope": "whole campus",
+  "detail": "high",
+  "target": "web",
+  "files": [
+    "Atma_Jaya_BSD_3D_Modeling_Reference_Guide.pdf",
+    "README.md",
+    "modeling/building_inventory.csv",
+    "modeling/coordinate_reference.json",
+    "modeling/web_3d_modeling_spec.md",
+    "references/source_register.csv",
+    "references/visual_capture_shotlist.csv",
+    "references/visual_reference_board.md"
+  ]
+}

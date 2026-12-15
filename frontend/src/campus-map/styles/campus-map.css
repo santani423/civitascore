@@ -1,0 +1,87 @@
+/**
+ * 3D Campus Map — token warna aksen.
+ *
+ * Oranye identitas Atma Jaya (#F15A22) dipakai untuk sorotan, ikon, dan
+ * elemen besar. Untuk teks dan tombol berisi teks putih dipakai tingkat yang
+ * lebih gelap supaya kontras ≥ 4,5:1 (WCAG AA). Netral memakai token aplikasi
+ * yang sudah ada (surface, border, ink) — tema terang/gelap ikut `.dark`.
+ *
+ * Cakupan: `.cm-root` saja, tidak bocor ke halaman lain.
+ */
+
+.cm-root {
+  /* #F15A22 — dekoratif, sorotan 3D, ikon. Kontras 3,4:1 pada putih: jangan untuk teks kecil. */
+  --cm-accent: 241 90 34;
+  /* #C2410C — isi tombol/badge bertulisan putih (5,2:1) dan teks oranye pada surface terang. */
+  --cm-accent-fill: 194 65 12;
+  --cm-accent-text: 194 65 12;
+  /* Latar lembut untuk item terpilih (teks aksen di atasnya tetap ≥ 4,5:1). */
+  --cm-accent-soft: 255 243 236;
+}
+
+.dark .cm-root {
+  --cm-accent-text: 251 146 92;
+  --cm-accent-soft: 66 30 16;
+}
+
+/*
+ * Halaman publik /peta-kampus berada di layout Visitor (.lp-root, landing.css) yang
+ * memberi setiap tombol min 44×44 px. Kontrol peta sudah punya ukuran sentuhnya
+ * sendiri (toolbar 44 px; label 3D, chip, dan legenda mengikuti tata letak overlay) —
+ * tanpa ini label dan legenda membengkak dan saling menutupi di ponsel. Pilihan
+ * "target besar" di panel aksesibilitas landing (specificity lebih tinggi) tetap berlaku.
+ */
+.lp-root .cm-root :where(button, select, [role='tab'], [role='menuitem'], [role='menuitemradio']) {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Fullscreen tiruan untuk browser tanpa Fullscreen API pada elemen (iOS Safari). */
+.cm-root[data-fullscreen='pseudo'] {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.cm-root:fullscreen {
+  border-radius: 0;
+}
+
+/* Label gedung tidak boleh menangkap seleksi teks saat kamera diseret. */
+.cm-label {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Posisi diatur LabelProjector (transform); tersembunyi sampai frame pertama. */
+.cm-label-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+/*
+ * Latar semi-transparen untuk kontrol di atas kanvas. Token --color-surface
+ * berupa hex, sehingga modifier opasitas Tailwind (bg-surface/95) tidak
+ * dihasilkan — dipakai color-mix dengan fallback warna solid.
+ */
+.cm-glass {
+  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--color-surface) 93%, transparent);
+}
+
+.cm-muted {
+  background-color: var(--color-surface-hover);
+  background-color: color-mix(in srgb, var(--color-surface-hover) 60%, transparent);
+}
+
+.cm-scroll {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}

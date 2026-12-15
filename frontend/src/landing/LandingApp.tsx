@@ -10,6 +10,8 @@ import { DETAIL_PARENTS, LANDING_PATHS, normalizePath } from './paths'
 const StudentAffairsPage = lazy(() => import('./pages/student-affairs/StudentAffairsPage'))
 const FacultyPages = lazy(() => import('./pages/faculty/FacultyPages'))
 const AlumniPages = lazy(() => import('./pages/alumni/AlumniPages'))
+// 3D Campus Map: the page, the map module and three.js load only when /peta-kampus opens.
+const CampusMapPage = lazy(() => import('./pages/CampusMapPage'))
 
 function isUnder(path: string, parent: string): boolean {
   return path === parent || path.startsWith(`${parent}/`)
@@ -17,7 +19,8 @@ function isUnder(path: string, parent: string): boolean {
 
 /**
  * One Atma Jaya public landing page. Static content, plus one read-only call
- * to the existing public PMB news endpoint (lib/pmbNews.ts). Rendered by
+ * to the existing public PMB news endpoint (lib/pmbNews.ts); /peta-kampus
+ * hosts the 3D Campus Map (read-only public calls, see src/campus-map). Rendered by
  * App.tsx for the landing paths, and by LandingRoot when the visitor lands
  * here directly (so the admin bundle isn't downloaded).
  */
@@ -57,6 +60,12 @@ function renderPage(path: string) {
     )
   }
   switch (path) {
+    case LANDING_PATHS.campusMap:
+      return (
+        <Suspense fallback={<div className="min-h-screen" />}>
+          <CampusMapPage />
+        </Suspense>
+      )
     case LANDING_PATHS.studentLife:
       return <StudentLifePage />
     case LANDING_PATHS.privacy:

@@ -92,6 +92,11 @@ export function Footer() {
                   </SectionLink>
                 </li>
               ))}
+              <li>
+                <Link to={LANDING_PATHS.campusMap} className={linkClass}>
+                  {m.nav.campusMap}
+                </Link>
+              </li>
             </Column>
             <Column title={m.nav.studentAffairs}>
               {STUDENT_AFFAIRS_PAGES.map((page) => (

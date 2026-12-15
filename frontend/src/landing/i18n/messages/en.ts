@@ -59,6 +59,8 @@ export const en: Messages = {
     ukm: 'Student Activity Units',
     faculties: 'Faculties',
     academicCycle: 'Academic Cycle',
+    campusMap: '3D Campus Map',
+    campusMapShort: '3D Map',
     alumni: 'Alumni',
     alumniOverview: 'Overview',
     alumniDirectory: 'Alumni Directory',
@@ -1299,6 +1301,24 @@ export const en: Messages = {
       ofGoal: 'of {goal} · {donors} donors',
       voicesEyebrow: 'Contributor Voices',
       voicesTitle: 'Why They Come Back',
+    },
+  },
+  campusMap: {
+    metaTitle: '3D Campus Map | OneAtma',
+    metaDescription:
+      'Interactive 3D campus map of Atma Jaya Catholic University of Indonesia: explore buildings, view their details and floors, find facilities, and share links to specific locations — no sign-in needed.',
+    eyebrow: 'Interactive campus map',
+    title: '3D Campus Map',
+    intro: 'Explore campus buildings and facilities in 3D — no sign-in needed.',
+    languageNote: 'The map interface itself is currently available in Indonesian only.',
+    loading: 'Loading the campus map…',
+    teaser: {
+      eyebrow: '3D Campus Map',
+      title: 'Explore the Campus in 3D',
+      body: 'See the campus surroundings, explore its buildings, and find the facilities of Atma Jaya Catholic University of Indonesia interactively.',
+      cta: 'Open the 3D Campus Map',
+      points: ['Search buildings and facilities', 'See building details and floors', 'Share a direct link to a location'],
+      note: 'No sign-in — right in your browser.',
     },
   },
   cta: {

@@ -1,0 +1,14 @@
+﻿shot_id,view,capture_target,preferred_source,priority,capture_notes
+A01,Campus aerial / near-vertical,Whole campus boundary and all building roofs,Drone orthophoto or current satellite imagery,Critical,Need scale + north arrow; do not infer exact dimensions from oblique imagery.
+A02,Campus aerial / oblique,Relative height and massing of all buildings,Drone orbit video / official campus tour,Critical,Capture four cardinal quadrants if possible.
+A03,Building A front elevation,"Main entrance, facade rhythm, glazing, signage","On-site photo, eye-level and long-lens",Critical,Take centered elevation and 3/4 view; include scale reference.
+A04,Building A side elevation,"Building depth, facade returns, service cores",On-site photo,Critical,Both left and right sides.
+A05,Building A rear elevation,"Rear facade, loading/service access",On-site photo,High,Capture full elevation and roofline.
+A06,Building A roofline,"Parapet, rooftop equipment, roof form",Drone/authorized elevated view,High,No access to restricted roof areas without permission.
+A07,Dormitory all elevations,"Current floor count, window/ balcony pattern, entrance",Official dormitory video + site photos,High,Resolve 3-floor vs 4-floor discrepancy.
+A08,Sports hall all elevations,"Span, roof profile, eaves, doors",On-site photos / campus tour,High,Capture long and short elevations.
+A09,Clinic,"Exact location, footprint, entry and signage",On-site photo,Medium,Confirm whether standalone.
+A10,Roads and drop-off,"Road width, curb, turning radius, gate",On-site photos / map,High,Measure with laser/tape where safe.
+A11,Parking,"Bay dimensions, aisle widths, layout",On-site photo / site plan,High,Count rows and accessible bays.
+A12,Landscape and lake,"Shoreline, vegetation, paths, retaining edges",Drone + ground photos,Medium,Capture dry/wet season differences if relevant.
+A13,Interior public areas,"Lobby, hall, library, chapel, cafeteria, corridors",Official tour / authorized photos,Medium,Only model areas needed for intended web navigation.

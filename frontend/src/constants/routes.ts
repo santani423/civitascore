@@ -63,6 +63,10 @@ export const ROUTES = {
   pengumuman: '/pengumuman',
   pengumumanDetail: '/pengumuman/:id',
   laporan: '/laporan',
+  // 3D Campus Map (src/campus-map) — terbuka untuk semua pengguna yang login.
+  petaKampus: '/peta-kampus',
+  // Alat kelola peta (status model, validasi manifest, pratinjau GLB) — tenant_profile.update.
+  petaKampusKelola: '/peta-kampus/kelola',
   pengaturan: {
     roles: '/pengaturan/roles',
     permissions: '/pengaturan/permissions',

@@ -1,0 +1,5 @@
+﻿asset_id,name,floors_reported,gross_floor_area_m2,footprint_m2,position_local_x_m,position_local_y_m,rotation_deg,status,priority,notes
+BLD_A,Gedung A / Main Academic Building,8,30875,,,,,Verified inventory figure; footprint and exact geometry unknown,P0,"Main teaching, lecturer, administration, laboratories and canteen. Early development sources mention two 8-storey main blocks; reconcile physical massing on site."
+BLD_DORM,Asrama / Dormitory,3,3168,,,,,2024 report says 3 floors; official student-life page says 4 floors. Verify current as-built condition.,P1,"Official dormitory page describes 24-hour security, Wi-Fi and internal bicycle mobility."
+BLD_SPORT,Gedung Olahraga / Sports Hall,,2268,,,,,Gross area verified in 2024 report; height/floor count unknown,P1,Model as wide-span volume only after capturing roof profile and entrances.
+BLD_CLINIC,Klinik / Clinic,,206,,,,,Gross area verified in 2024 report; exact position and floor count need verification,P2,Confirm if freestanding or integrated into another building.

@@ -133,6 +133,13 @@ const config: Config = {
           ring: 'rgb(var(--lp-ring) / <alpha-value>)',
           scrim: 'rgb(var(--lp-scrim) / <alpha-value>)',
         },
+        // 3D Campus Map (src/campus-map/styles/campus-map.css), scoped to `.cm-root`.
+        cm: {
+          accent: 'rgb(var(--cm-accent) / <alpha-value>)',
+          'accent-fill': 'rgb(var(--cm-accent-fill) / <alpha-value>)',
+          'accent-text': 'rgb(var(--cm-accent-text) / <alpha-value>)',
+          'accent-soft': 'rgb(var(--cm-accent-soft) / <alpha-value>)',
+        },
         success: { DEFAULT: 'var(--color-success)' },
         warning: { DEFAULT: 'var(--color-warning)' },
         danger: { DEFAULT: 'var(--color-danger)' },

@@ -8,6 +8,7 @@ import { FeaturesSection } from '../components/sections/FeaturesSection'
 import { IntegrationSection } from '../components/sections/IntegrationSection'
 import { ServicesSection } from '../components/sections/ServicesSection'
 import { AcademicSection } from '../components/sections/AcademicSection'
+import { CampusMapTeaser } from '../components/sections/CampusMapTeaser'
 import { StudentLifeTeaser } from '../components/sections/StudentLifeTeaser'
 import { InfoSection } from '../components/sections/InfoSection'
 import { TuitionSection } from '../components/sections/TuitionSection'
@@ -27,6 +28,7 @@ export function HomePage() {
       <IntegrationSection />
       <ServicesSection />
       <AcademicSection />
+      <CampusMapTeaser />
       <StudentLifeTeaser />
       <InfoSection />
       <UndergraduateTuitionSection />

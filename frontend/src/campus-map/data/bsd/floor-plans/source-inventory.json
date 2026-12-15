@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "inspectedAt": "2026-12-14",
+  "building": {
+    "placeId": "building-a",
+    "name": "Gedung A (OSM: \"Gedung Utama\", way/722992904) — Kampus 3 BSD, Universitas Katolik Indonesia Atma Jaya"
+  },
+  "sourceDirectory": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah",
+  "sourcePolicy": "Berkas sumber hanya dibaca. Tidak ada berkas di direktori denah yang diubah, dikonversi di tempat, atau ditimpa. sha256 dicatat agar perubahan berkas di kemudian hari terdeteksi.",
+  "provenance": {
+    "status": "UNCONFIRMED",
+    "note": "Berkas tidak tercantum di manifest.json paket referensi dan tidak membawa metadata asal (JFIF tanpa EXIF/komentar). Isinya denah lokasi hotspot Wi-Fi per lantai: ikon Wi-Fi menutupi sebagian label ruang. Jumlah ikon per lantai cocok dengan daftar ruangan di halaman S04 untuk Lantai Dasar, 1, 4 dan 5, sehingga kemungkinan besar berasal dari halaman itu (2020). Asal pasti belum dikonfirmasi.",
+    "likelySourceId": "S04",
+    "likelySourceUrl": "https://www.atmajaya.ac.id/id/pages/6215-lokasi-wifi-bsd/",
+    "likelySourceDate": "2020-01-21"
+  },
+  "coordinateConvention": {
+    "units": "1 unit = 1 meter",
+    "x": "timur (+) / barat (−) menurut sumbu bangunan",
+    "y": "elevasi; 0 = lantai jadi Lantai 1 (label ±0.00 pada denah)",
+    "z": "selatan (+) / utara (−) menurut sumbu bangunan — mengikuti konvensi three.js (−Z = utara)",
+    "origin": "Perpotongan as grid X1 (barat) dan Y1 (utara), dipakai bersama semua lantai.",
+    "planUp": "Arah atas denah = utara bangunan (tidak ada panah utara pada denah; disimpulkan dari bentuk C yang terbuka ke barat seperti footprint OSM).",
+    "buildingNorthBearingDeg": -14.2,
+    "buildingNorthBearingSource": "Footprint OSM way/722992904: sisi timur lurus (70.3,120.5)→(50.5,198.6) m lokal, bearing −14.2°; sisi utara tegak lurus terhadapnya. Status ESTIMATED sampai overlay di Milestone 2."
+  },
+  "sharedGrid": {
+    "summary": "Kelima denah memakai grid struktur yang sama: 12 as vertikal (X1–X12, barat→timur) dan 15 as horizontal (Y1–Y15, utara→selatan). Nama as dibuat untuk proyek ini — denah tidak mencetak gelembung nama as.",
+    "xAxes": {
+      "status": "OBSERVED",
+      "source": "Satu-satunya rantai dimensi pada set ini: tepi bawah Lantai-2-BSD3.jpg, dalam cm.",
+      "dimensionStringCm": [227.5, 572.5, 800, 800, 800, 800, 400, 400, 400, 400, 800],
+      "totalCm": 6400,
+      "offsetsM": [0, 2.275, 8.0, 16.0, 24.0, 32.0, 40.0, 44.0, 48.0, 52.0, 56.0, 64.0]
+    },
+    "yAxes": {
+      "status": "ESTIMATED",
+      "source": "Tidak ada rantai dimensi utara–selatan. Jarak diukur dari piksel memakai skala X tiap denah (asumsi skala isotropik), lalu dirata-ratakan atas 5 denah.",
+      "offsetsM": [0, 4.03, 11.46, 15.01, 22.47, 25.02, 30.46, 39.01, 45.03, 50.46, 53.0, 60.46, 64.01, 71.46, 73.73],
+      "maxSpreadBetweenFloorsM": 0.1,
+      "reproduce": "python3 frontend/scripts/campus-map/floor-plans/analyze.py calib",
+      "note": "Sebaran antar-lantai ≤ 0,10 m mendukung asumsi isotropik, tetapi nilai ini bukan dimensi tertulis. Pola mendekati bilangan bulat 0,5 m (mis. 7,45 ≈ 7,5?) — tidak dibulatkan karena tidak ada dimensi yang menyatakannya.",
+      "crossCheck": "Footprint OSM: rentang utara–selatan 80,6 m (sumbu bangunan) vs rentang as 73,73 m + overhang fasad; overhang utara Lantai 2 terukur ±3,7 m. Rentang barat–timur OSM ±62,8–63,4 m vs 64 m antar-as — selisih 1–2 m dalam toleransi tracing OSM. Akan divalidasi dengan overlay di Milestone 2."
+    }
+  },
+  "elevations": {
+    "status": "OBSERVED",
+    "note": "Elevasi lantai dibaca dari label pada denah masing-masing (meter, relatif ±0.00 Lantai 1).",
+    "floors": [
+      { "floorId": "lantai-dasar", "levelM": -3.5, "source": "Lantai-Dasar-BSD3.jpg" },
+      { "floorId": "lantai-1", "levelM": 0.0, "source": "Lantai-1-BSD3.jpg" },
+      { "floorId": "lantai-2", "levelM": 5.0, "source": "Lantai-2-BSD3.jpg" },
+      { "floorId": "lantai-3", "levelM": null, "estimateM": 8.5, "status": "ESTIMATED", "source": null, "note": "Denah tidak tersedia. +8,50 hanya pembagian rata L2 (+5,00)–L4 (+12,00); tinggi lantai sebenarnya tidak diketahui." },
+      { "floorId": "lantai-4", "levelM": 12.0, "source": "Lantai-4-BSD3.jpg" },
+      { "floorId": "lantai-5", "levelM": 15.5, "source": "Lantai-5-BSD3.jpg" }
+    ],
+    "floorToFloorM": { "lantai-dasar→lantai-1": 3.5, "lantai-1→lantai-2": 5.0, "lantai-2→lantai-4": 7.0, "lantai-4→lantai-5": 3.5 },
+    "siteLevels": [
+      { "label": "DROP OFF", "levelM": -1.5, "plan": "Lantai-1-BSD3.jpg" },
+      { "label": "PLAZA / PAVING", "levelM": -3.85, "plan": "Lantai-Dasar-BSD3.jpg" },
+      { "label": "LANDSCAPE", "levelM": -3.7, "plan": "Lantai-Dasar-BSD3.jpg" },
+      { "label": "LANDSCAPE", "levelM": -3.2, "plan": "Lantai-Dasar-BSD3.jpg" },
+      { "label": "LANDSCAPE", "levelM": -1.5, "plan": "Lantai-Dasar-BSD3.jpg, Lantai-1-BSD3.jpg" },
+      { "label": "R. TERBUKA", "levelM": -3.5, "plan": "Lantai-Dasar-BSD3.jpg" }
+    ]
+  },
+  "files": [
+    {
+      "file": "Lantai-Dasar-BSD3.jpg",
+      "sourcePath": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah/Lantai-Dasar-BSD3.jpg",
+      "format": "JPEG (JFIF, progresif, RGB 8-bit, 72 dpi)",
+      "pixelSize": [3586, 3389],
+      "bytes": 474136,
+      "sha256": "32dde22fae3f5f9eb1d2712e57b86df87ebfe08bc805e1fbbd465343187b0ce2",
+      "page": null,
+      "pageNote": "Raster satu gambar; tidak ada halaman.",
+      "floorId": "lantai-dasar",
+      "floorLabelOnPlan": "Lantai Dasar (elevasi ruang −3.50)",
+      "levelM": -3.5,
+      "calibration": {
+        "method": "shared-grid-transfer",
+        "note": "Pola 12 as X sama dengan Lantai 2; skala hasil regresi as piksel terhadap offset cm.",
+        "pxPerCm": 0.3824,
+        "xOriginPx": 501.2,
+        "maxResidualCm": 3.9,
+        "xAxesPx": [501, 588, 807, 1114, 1418, 1725, 2030, 2184, 2336, 2491, 2642, 2948],
+        "yAxesPx": [281, 435, 719, 855, 1140, 1238, 1446, 1775, 2004, 2211, 2308, 2593, 2728, 3013, 3101]
+      },
+      "availableDimensions": "Tidak ada rantai dimensi; hanya label elevasi. Ukuran diturunkan dari grid bersama.",
+      "labels": {
+        "clear": [
+          "R. KUL. KECIL 3 −3.50", "R. KUL. KECIL 4 −3.50", "R. KUL. KECIL 7 −3.50", "INKUBATOR BISNIS FTB −3.50",
+          "R. KUL. BESAR 1 −3.50", "R. KUL. BESAR 2 −3.50", "UKM 1 −3.50", "UKM 2 −3.50", "UKM 3 −3.50", "UKM 4 −3.50",
+          "PILOT PLAN FTB −3.50", "BKAK −3.50", "R. TERBUKA −3.50", "PLAZA −3.85 PAVING", "PAVING −3.85", "PAVING",
+          "RUANG GAS −3.50", "ATM (4 unit)", "LIFT 1 −3.50", "TANGGA 1 −3.50", "TANGGA 2 −3.50",
+          "FIRE STAIRS 1 −3.50", "FIRE LOBBY 1 −3.50", "FIRE LIFT 1 −3.50", "FIRE STAIRS 2 −3.50", "FIRE LOBBY 2 −3.50", "FIRE LIFT 2 −3.50",
+          "FIRE STAIRS 3 −3.50", "FIRE LOBBY 3 −3.50", "FIRE LIFT 3 −3.50",
+          "TOILET WANITA −3.50", "TOILET PRIA −3.50", "TOILET ACCESSIBLE −3.50", "JANITOR −3.50", "R. ME −3.50", "R. ME 2 −3.50",
+          "LANDSCAPE −3.70", "LANDSCAPE −3.20", "LANDSCAPE −2.00", "LANDSCAPE −1.50"
+        ],
+        "partial": [
+          "R. KUL. KEC… (beberapa ruang; nomor tertutup ikon Wi-Fi)", "…8 (nomor ruang kuliah; awalan tertutup)",
+          "R. KUL. …EDANG (kemungkinan SEDANG)", "…COPY CENTER (2 label teks kecil, tidak terbaca utuh)",
+          "R.KABIRO (teks kecil)", "ZONE 2 (di dalam R. KUL. BESAR 1)"
+        ]
+      },
+      "wifiIcons": {
+        "count": 12,
+        "method": "deteksi otomatis busur tebal (analyze.py wifi --erode 9) + cek visual",
+        "centersPx": [[1642, 525], [1910, 526], [2110, 525], [2410, 525], [2798, 513], [1040, 964], [1238, 964], [1496, 964], [1950, 970], [2806, 945], [1088, 2588], [1712, 2588]]
+      },
+      "drawnContent": ["dinding (garis hitam tebal)", "kolom (kotak terisi)", "pintu dengan busur ayun", "tangga (anak tangga & arah)", "lift (kotak bersilang)", "jendela/kaca pada fasad", "kursi kuliah & meja dosen (simbol)", "kloset/wastafel", "pohon & tanaman (simbol lanskap)", "pagar/railing lanskap"],
+      "obstructions": "12 ikon Wi-Fi menutupi nomor ruang kuliah.",
+      "confidence": "MEDIUM",
+      "confidenceNote": "Grid & elevasi jelas; nama ruang kuliah sebagian tertutup; skala dari grid bersama (tanpa dimensi sendiri).",
+      "extractionStatus": "inventoried"
+    },
+    {
+      "file": "Lantai-1-BSD3.jpg",
+      "sourcePath": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah/Lantai-1-BSD3.jpg",
+      "format": "JPEG (JFIF, progresif, RGB 8-bit, 72 dpi)",
+      "pixelSize": [3586, 3390],
+      "bytes": 433288,
+      "sha256": "8f75a497051f7389bf635266338f545d4e58c583a223898ccc60238d9b01d01b",
+      "page": null,
+      "pageNote": "Raster satu gambar; tidak ada halaman.",
+      "floorId": "lantai-1",
+      "floorLabelOnPlan": "Lantai 1 (±0.00)",
+      "levelM": 0.0,
+      "calibration": {
+        "method": "shared-grid-transfer",
+        "pxPerCm": 0.4169,
+        "xOriginPx": 430.8,
+        "maxResidualCm": 2.8,
+        "xAxesPx": [431, 525, 764, 1099, 1431, 1765, 2098, 2265, 2432, 2599, 2765, 3099],
+        "yAxesPx": [226, 393, 704, 852, 1163, 1269, 1496, 1852, 2102, 2330, 2435, 2748, 2894, 3204, 3299]
+      },
+      "availableDimensions": "Tidak ada rantai dimensi; label elevasi ±0.00 dan DROP OFF −1.50.",
+      "labels": {
+        "clear": [
+          "LOBBY UTAMA ±0.00", "LOBBY BAA", "BAA", "BAK", "BPPS", "MPR", "RUANG RO", "BANK", "KORIDOR ±0.00", "DROP OFF −1.50",
+          "MUSHOLA (PRIA / WANITA, dengan SEKAT)", "WUDHU PRIA", "WUDHU WANITA",
+          "TOILET WANITA", "TOILET PRIA", "TOILET ACCESSIBLE (2 lokasi)", "JANITOR", "R. ME", "R. ME 2", "GUDANG",
+          "LIFT 1", "TANGGA 1", "TANGGA 2", "FIRE STAIRS 1", "FIRE LOBBY 1", "FIRE LIFT 1", "FIRE STAIRS 2", "FIRE LOBBY 2", "FIRE LIFT 2",
+          "FIRE STAIRS 3", "FIRE LOBBY 3", "FIRE LIFT 3", "LANDSCAPE −1.50",
+          "R. KUL. SEDANG / R. KUL. KECIL (13 ruang kuliah: 5 sayap utara, 8 sayap selatan)"
+        ],
+        "partial": ["Nomor ke-13 ruang kuliah (tertutup ikon Wi-Fi)", "Catatan \"POMPA AIR …\" (teks kecil)"]
+      },
+      "wifiIcons": {
+        "count": 13,
+        "method": "deteksi otomatis (erosi 13 px) + cek visual",
+        "centersPx": [[1582, 536], [1930, 536], [2262, 536], [2594, 536], [2928, 536], [590, 2504], [928, 2504], [1260, 2504], [1596, 2504], [1926, 2504], [933, 2984], [1269, 2984], [1605, 2984]]
+      },
+      "drawnContent": ["dinding", "kolom", "pintu", "tangga", "lift", "kaca fasad", "kursi kuliah (simbol)", "sanitair", "area bersilang X memanjang di sisi koridor timur (arti tidak tertulis: kemungkinan void/skylight)"],
+      "obstructions": "13 ikon Wi-Fi menutupi nomor ruang kuliah.",
+      "confidence": "MEDIUM",
+      "confidenceNote": "Fungsi ruang pelayanan terbaca jelas; nomor ruang kuliah tidak terbaca.",
+      "extractionStatus": "inventoried"
+    },
+    {
+      "file": "Lantai-2-BSD3.jpg",
+      "sourcePath": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah/Lantai-2-BSD3.jpg",
+      "format": "JPEG (JFIF, progresif, RGB 8-bit, 72 dpi)",
+      "pixelSize": [3586, 3390],
+      "bytes": 432107,
+      "sha256": "68614226462a92862d787f29d37c3cca51e04a85d13e11e5e3cb6378a309359c",
+      "page": null,
+      "pageNote": "Raster satu gambar; tidak ada halaman.",
+      "floorId": "lantai-2",
+      "floorLabelOnPlan": "Lantai 2 (+5.00)",
+      "levelM": 5.0,
+      "calibration": {
+        "method": "dimension-string",
+        "note": "Satu-satunya denah dengan rantai dimensi (tepi bawah). Residu terbesar di X7 (garis as ganda 2096/2104 px).",
+        "pxPerCm": 0.3904,
+        "xOriginPx": 534.3,
+        "maxResidualCm": 10.2,
+        "xAxesPx": [534, 624, 846, 1158, 1471, 1783, 2100, 2252, 2408, 2565, 2720, 3032],
+        "yAxesPx": [230, 387, 677, 816, 1107, 1207, 1419, 1753, 1988, 2200, 2300, 2591, 2730, 3023, 3110]
+      },
+      "availableDimensions": "Rantai dimensi barat–timur antar 12 as: 227.5, 572.5, 800, 800, 800, 800, 400, 400, 400, 400, 800 cm (total 6400 cm). Tidak ada dimensi utara–selatan, tebal dinding, lebar pintu, atau tinggi plafon.",
+      "labels": {
+        "clear": [
+          "LAB PUSTAKA HUKUM +5.00", "LAB LBH +5.00", "LAB SIMULASI PENGADILAN +5.00", "SEKRETARIAT HUKUM +5.00",
+          "LAB KOMPUTER +5.00", "R.KERJA FP SOSIAL +5.00", "LAB DIAGNOSTIK +5.00", "R.D.KLMPK KCL 1 +5.00", "R.D.KLMPK KCL 2 +5.00", "KONSL. ANAK +5.00",
+          "LAB KOMPUTER (LAB GAMBAR) +5.00", "LAB KOMPUTER (ELEKTRO) +5.00", "R. TEK. INFORMASI, SERVER, CCTV +5.00",
+          "TOILET WANITA", "TOILET PRIA", "TOILET ACCESSIBLE", "JANITOR", "R.ME", "R.ME 2", "GUDANG", "LIFT 1", "TANGGA 1", "TANGGA 2",
+          "FIRE STAIRS 1", "FIRE LOBBY 1", "FIRE LIFT 1", "FIRE STAIRS 2", "FIRE LOBBY 2", "FIRE LIFT 2", "FIRE STAIRS 3", "FIRE LOBBY 3", "FIRE LIFT 3"
+        ],
+        "partial": [
+          "LAB KOMPUTER (LA…STATISTIK) +5.00", "LAB KOMPUTER (…BAHASA) +5.00", "LAB KOMPUTER (LA…) +5.00",
+          "Ruang timur laut sayap utara (label tertutup ikon Wi-Fi)", "Ruang tenggara sayap utara \"R… …ERAN\" (tertutup)",
+          "2 ruang kuliah sayap utara bagian selatan (label tertutup)",
+          "Label kecil: RUANG LABORAN, R. SERVER, R. KEPALA LAB, RUANG DOSEN/ASISTEN (teks kecil, sebagian tidak terbaca)"
+        ]
+      },
+      "wifiIcons": {
+        "count": 5,
+        "method": "4 deteksi otomatis + 1 ikon kecil diverifikasi visual (menempel dinding, lolos dari detektor)",
+        "centersPx": [[2882, 375], [1440, 888], [1754, 888], [2882, 891], [2550, 880]]
+      },
+      "drawnContent": ["dinding", "kolom", "pintu", "tangga", "lift", "kaca fasad", "meja komputer & meja lab (simbol)", "sanitair", "void halaman tengah (tanpa lantai)", "area bersilang X memanjang (kemungkinan void/skylight)", "blok hitam pejal di sisi tenggara (arti tidak tertulis)"],
+      "obstructions": "5 ikon Wi-Fi menutupi beberapa label ruang.",
+      "confidence": "HIGH",
+      "confidenceNote": "Satu-satunya denah dengan dimensi tertulis; label lab sebagian besar terbaca.",
+      "extractionStatus": "inventoried"
+    },
+    {
+      "file": "Lantai-4-BSD3.jpg",
+      "sourcePath": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah/Lantai-4-BSD3.jpg",
+      "format": "JPEG (JFIF, progresif, RGB 8-bit, 72 dpi)",
+      "pixelSize": [4767, 3390],
+      "bytes": 439963,
+      "sha256": "20f3db0221fd45cce9eb4a415a54f369646ae9f1b78d1264aa29528e75047059",
+      "page": null,
+      "pageNote": "Raster satu gambar; kanvas lebih lebar (4767 px) — gambar bergeser ke kanan dibanding Dasar/L1/L2.",
+      "floorId": "lantai-4",
+      "floorLabelOnPlan": "Lantai 4 (+12.00)",
+      "levelM": 12.0,
+      "calibration": {
+        "method": "shared-grid-transfer",
+        "pxPerCm": 0.3898,
+        "xOriginPx": 1149.0,
+        "maxResidualCm": 1.8,
+        "xAxesPx": [1149, 1237, 1461, 1773, 2085, 2397, 2709, 2864, 3020, 3176, 3332, 3644],
+        "yAxesPx": [262, 420, 709, 847, 1138, 1237, 1450, 1782, 2017, 2230, 2328, 2619, 2758, 3048, 3137]
+      },
+      "availableDimensions": "Tidak ada rantai dimensi; label elevasi +12.00.",
+      "labels": {
+        "clear": [
+          "KITCHEN +12.00", "COLD ROOM PANGAN +12.00", "FOOD TECH LAB A +12.00", "FOOD TECH LAB B +12.00", "FOOD TECH LAB C +12.00", "FOOD TECH LAB D +12.00",
+          "R. TIMBANG PANGAN +12.00", "R. TEKNISI +12.00", "GUDANG 1 +12.00", "GUDANG 2 +12.00", "AUTOKLAF PANGAN +12.00", "INSTRUMENT PANGAN +12.00",
+          "KORIDOR FTB +12.00", "KORIDOR +12.00",
+          "LAB SIST. KERJA & ERGONOMI +12.00", "LAB KONST. MESIN & PERANCANGAN +12.00", "LAB FISIKA +12.00", "LAB PENELITIAN & TUGAS AKHIR ELEKTRO +12.00",
+          "TOILET WANITA", "TOILET PRIA", "TOILET ACCESSIBLE", "JANITOR", "R.ME", "R.ME 2", "GUDANG", "LIFT 1", "TANGGA 1", "TANGGA 2",
+          "FIRE STAIRS 1", "FIRE LOBBY 1", "FIRE LIFT 1", "FIRE STAIRS 2", "FIRE LOBBY 2", "FIRE LIFT 2", "FIRE STAIRS 3", "FIRE LOBBY 3", "FIRE LIFT 3"
+        ],
+        "partial": [
+          "LAB TELE…KOMUNIKASI +12.00 (terpotong batas tile; kemungkinan LAB TELEKOMUNIKASI)",
+          "Ruang tenggara sayap selatan (label tertutup ikon Wi-Fi)",
+          "Label kecil: RUANG KEPALA LAB, RUANG KOMPUTER, RUANG DISKUSI, AREA ASISTEN, RUANG ALAT, AREA RSG (teks kecil, sebagian tidak terbaca)"
+        ]
+      },
+      "wifiIcons": { "count": 1, "method": "deteksi otomatis + cek visual", "centersPx": [[3182, 2852]] },
+      "drawnContent": ["dinding", "kolom", "pintu ganda", "tangga", "lift", "kaca fasad", "meja lab, kitchen set, lemari (simbol)", "sanitair", "void halaman tengah", "area bersilang X memanjang", "area arsir di sayap utara (antara FOOD TECH LAB B dan A; arti tidak tertulis)"],
+      "obstructions": "1 ikon Wi-Fi.",
+      "confidence": "HIGH",
+      "confidenceNote": "Hampir semua label terbaca; skala dari grid bersama.",
+      "extractionStatus": "inventoried"
+    },
+    {
+      "file": "Lantai-5-BSD3.jpg",
+      "sourcePath": "docs/Atma_Jaya_BSD_3D_Modeling_Reference_Pack/denah/Lantai-5-BSD3.jpg",
+      "format": "JPEG (JFIF, progresif, RGB 8-bit, 72 dpi)",
+      "pixelSize": [4767, 3389],
+      "bytes": 435187,
+      "sha256": "0b6c1d0bb255d78d1cd9e35b8a6e78717b166b09270c69af863ad2db0c04e7e2",
+      "page": null,
+      "pageNote": "Raster satu gambar; kanvas lebar 4767 px.",
+      "floorId": "lantai-5",
+      "floorLabelOnPlan": "Lantai 5 (+15.50)",
+      "levelM": 15.5,
+      "calibration": {
+        "method": "shared-grid-transfer",
+        "pxPerCm": 0.4151,
+        "xOriginPx": 1102.0,
+        "maxResidualCm": 2.0,
+        "xAxesPx": [1102, 1196, 1434, 1766, 2099, 2430, 2763, 2928, 3095, 3260, 3426, 3758],
+        "yAxesPx": [156, 324, 632, 779, 1088, 1194, 1420, 1774, 2025, 2249, 2356, 2664, 2812, 3121, 3215]
+      },
+      "availableDimensions": "Tidak ada rantai dimensi; label elevasi +15.50.",
+      "labels": {
+        "clear": [
+          "R. SENSORI +15.50", "TEACHING LAB A +15.50", "TEACHING LAB B +15.50", "MIKROSKOP A +15.50", "MIKROSKOP B +15.50", "LOKER +15.50",
+          "KORIDOR FTB +15.50", "KORIDOR", "ATAP",
+          "LAB PERANCANGAN & OTOMASI SIST INDUSTRI +15.50", "LAB SISTEM PRODUKSI +15.50", "LAB INOVASI SISTEM INDUSTRI +15.50", "WORKSHOP FT INDUSTRI +15.50",
+          "TOILET WANITA", "TOILET PRIA", "TOILET ACCESSIBLE", "JANITOR", "R.ME", "R.ME 2", "GUDANG", "LIFT 1", "TANGGA 1", "TANGGA 2",
+          "FIRE STAIRS 1", "FIRE LOBBY 1", "FIRE LIFT 1", "FIRE STAIRS 2", "FIRE LOBBY 2", "FIRE LIFT 2", "FIRE STAIRS 3", "FIRE LOBBY 3", "FIRE LIFT 3"
+        ],
+        "partial": [
+          "R. KULIA… …L 19 +15.50 (sebagian tertutup ikon Wi-Fi)", "R. PENYIMPANAN MODUL +15.50 (teks kecil)", "R. PRAK … (teks kecil)",
+          "Label kecil: R. SERVER, R. KEPALA LAB, RUANG DISKUSI, AREA ASISTEN, GALERI/RUANG TUNGGU, ADMIN, ZONA ALAT-ALAT LAB OTOMASI"
+        ]
+      },
+      "wifiIcons": { "count": 1, "method": "deteksi otomatis + cek visual", "centersPx": [[3262, 2913]] },
+      "drawnContent": ["dinding", "kolom", "pintu ganda", "tangga", "lift", "kaca fasad", "meja lab, loker, meja heksagonal (simbol)", "sanitair", "void halaman tengah", "area bersilang X memanjang", "atap (strip utara)"],
+      "obstructions": "1 ikon Wi-Fi.",
+      "confidence": "HIGH",
+      "confidenceNote": "Hampir semua label terbaca; skala dari grid bersama.",
+      "extractionStatus": "inventoried"
+    }
+  ],
+  "missingFloors": [
+    { "floorId": "lantai-3", "note": "Tidak ada denah. Elevasi tidak tertulis (perkiraan +8,50 bila L2–L4 dibagi rata)." },
+    { "floorId": "lantai-6", "note": "Tidak ada denah." },
+    { "floorId": "lantai-7", "note": "Tidak ada denah. Data ruang (perpustakaan, ruang rapat) hanya dari S04." },
+    { "floorId": "lantai-8", "note": "Tidak ada denah. Kapel hanya dari S04/S09." }
+  ],
+  "roomNumberCorrelation": {
+    "status": "ESTIMATED",
+    "note": "Jumlah ikon Wi-Fi dibandingkan dengan daftar ruangan S04 per lantai. Kecocokan jumlah BUKAN pemetaan nomor ruang: urutan nomor → ruang tidak boleh ditebak.",
+    "floors": [
+      { "floorId": "lantai-dasar", "wifiIcons": 12, "s04Entries": 14, "s04Names": "AG102–AG111, AG201-A/B, AG202-A/B", "assessment": "Konsisten bila R. KUL. BESAR 1 & 2 (ada label ZONE 2) = AG201 & AG202 yang dibagi A/B: 10 + 2 ikon ↔ 10 + 4 entri. Belum terverifikasi." },
+      { "floorId": "lantai-1", "wifiIcons": 13, "s04Entries": 13, "s04Names": "A102–A114", "assessment": "Jumlah cocok." },
+      { "floorId": "lantai-2", "wifiIcons": 5, "s04Entries": 15, "s04Names": "A2105–A2107, A2112–A2115, A2201–A2208", "assessment": "TIDAK cocok — konflik terbuka." },
+      { "floorId": "lantai-4", "wifiIcons": 1, "s04Entries": 1, "s04Names": "A4206", "assessment": "Jumlah cocok." },
+      { "floorId": "lantai-5", "wifiIcons": 1, "s04Entries": 1, "s04Names": "A5206", "assessment": "Jumlah cocok (ruang \"R. KULIA… …L 19\")." }
+    ]
+  },
+  "conflicts": [
+    { "id": "C1", "topic": "Jumlah lantai", "detail": "S01: 8 lantai; OSM building:levels = 9; denah memakai Lantai Dasar + Lantai 1…: Dasar + L1–L8 = 9 level. Data places.ts mencatat konflik ini; denah tidak menyelesaikannya karena L6–L8 tidak tersedia." },
+    { "id": "C2", "topic": "Tinggi lantai", "detail": "places.ts memakai massing 9 × 4,0 m (ESTIMATED). Denah menunjukkan elevasi −3,50 / ±0,00 / +5,00 / +12,00 / +15,50 — tinggi antarlantai 3,5 / 5,0 / (7,0 untuk 2 lantai) / 3,5 m. Massing perlu diganti dengan elevasi dari denah." },
+    { "id": "C3", "topic": "Nomor ruang vs denah", "detail": "Denah memakai nama fungsi (R. KUL. KECIL 3, LAB FISIKA, …) sedangkan S04 memakai kode (A102, AG201-A, …). Tidak ada tabel padanan." },
+    { "id": "C4", "topic": "Lantai 2: jumlah ruang S04", "detail": "S04 mencantumkan 15 entri untuk Lantai 2, denah Lantai 2 hanya memuat 5 ikon Wi-Fi. Mungkin S04 \"Lantai 2\" mencakup gedung/sayap lain, atau denah/daftar berbeda tahun." },
+    { "id": "C5", "topic": "Lebar bangunan", "detail": "Antar-as X1–X12 = 64,0 m (dimensi tertulis) vs footprint OSM ±62,8–63,4 m pada sumbu bangunan (sudah termasuk fasad). Selisih 1–2 m; footprint OSM adalah tracing citra dan kurang akurat dari dimensi tertulis." },
+    { "id": "C6", "topic": "Usia data", "detail": "Kemungkinan denah 2020 (S04). Fungsi ruang dapat sudah berubah." }
+  ],
+  "missingInformation": [
+    "Denah Lantai 3, 6, 7, 8 dan atap.",
+    "Dimensi utara–selatan (jarak as Y) — saat ini diukur dari piksel (ESTIMATED).",
+    "Tebal dinding, lebar bukaan pintu/jendela, tinggi ambang & tinggi plafon.",
+    "Panah utara / orientasi tertulis.",
+    "Potongan & tampak (section/elevation) untuk tinggi fasad, parapet, kanopi.",
+    "Nomor ruang untuk ruang yang tertutup ikon Wi-Fi; padanan kode S04 ↔ ruang denah.",
+    "Arti simbol bersilang X memanjang (void/skylight?) dan area arsir/blok hitam.",
+    "Material & warna fasad (untuk PBR) — tidak ada pada denah."
+  ]
+}

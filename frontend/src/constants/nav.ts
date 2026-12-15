@@ -22,6 +22,7 @@ import {
   CalendarDays,
   Bell,
   IdCard,
+  Map as MapIcon,
 } from 'lucide-react'
 import type { NavItem } from '@/types/navigation'
 import { ROUTES } from '@/constants/routes'
@@ -30,6 +31,8 @@ import { KEU_NAV_ITEM } from '@/keu/adminNav'
 import { KEU } from '@/keu/routes'
 
 const DASHBOARD_ITEM: NavItem = { label: 'Dashboard', path: ROUTES.dashboard, icon: LayoutDashboard }
+
+const CAMPUS_MAP_ITEM: NavItem = { label: '3D Campus Map', path: ROUTES.petaKampus, icon: MapIcon }
 
 /**
  * `permission` di tiap child mengikuti persis gate baca yang backend pakai
@@ -112,6 +115,8 @@ export const TENANT_BUSINESS_NAV_ITEMS: NavItem[] = [
   { label: 'Alumni', path: ROUTES.alumni, icon: UserCheck, permission: 'alumni.read' },
   { label: 'Pengumuman', path: ROUTES.pengumuman, icon: Megaphone, permission: 'announcements.read' },
   { label: 'Laporan', path: ROUTES.laporan, icon: BarChart3, permission: 'reports.read' },
+  // Sengaja tanpa `permission`: informasi umum kampus, terbuka untuk semua yang login.
+  CAMPUS_MAP_ITEM,
 ]
 
 /** Menu pengguna tenant biasa (admin universitas, dosen, mahasiswa, dst) — tidak berubah, selalu di tenant sendiri. */
@@ -189,6 +194,7 @@ export const PORTAL_NAV_ITEMS: NavItem[] = [
   { label: 'Ujian', path: ROUTES.portal.ujian, icon: ClipboardCheck, permission: 'exam_participation.read' },
   { label: 'Keuangan', path: KEU.portal.home, icon: Wallet, permission: 'student_finance.read' },
   { label: 'Kalender', path: ROUTES.portal.kalender, icon: CalendarDays, permission: 'student_portal.read' },
+  CAMPUS_MAP_ITEM,
   { label: 'Pengajuan', path: ROUTES.portal.pengajuan, icon: FileText, permission: 'student_requests.read' },
   { label: 'Pengumuman', path: ROUTES.portal.pengumuman, icon: Megaphone, permission: 'student_portal.read' },
   { label: 'Notifikasi', path: ROUTES.portal.notifikasi, icon: Bell },

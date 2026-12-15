@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Accessibility, ChevronRight, GraduationCap, Menu, MessageSquare, X } from 'lucide-react'
+import { Accessibility, Box, ChevronRight, GraduationCap, Menu, MessageSquare, X } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { PMB } from '@/pmb/routes'
 import { useLandingI18n } from '../../i18n'
@@ -9,7 +9,7 @@ import { useActiveSection, useScrolled } from '../../hooks/useScroll'
 import { useLandingUi } from '../../store/ui'
 import { useA11y } from '../../store/a11y'
 import { LANDING_PATHS, SECTION_IDS, normalizePath } from '../../paths'
-import { NAV_ITEMS, SPY_SECTIONS, childCurrent, isNavActive } from '../../data/navigation'
+import { NAV_ITEMS, SPY_SECTIONS, childCurrent, isNavActive, pageCurrent } from '../../data/navigation'
 import { Button, IconButton } from '../ui/Button'
 import { buttonClass } from '../ui/buttonClass'
 import { Drawer } from '../ui/Overlay'
@@ -76,6 +76,12 @@ export function Navbar() {
                 <li key={item.key} className="flex">
                   {'items' in item ? (
                     <NavGroupMenu item={item} path={path} active={isActive} activeSection={active} />
+                  ) : 'path' in item ? (
+                    // Short label: the header container is capped at 90rem, so the full one (tooltip + accessible name) never fits beside the other seven.
+                    <Link to={item.path} aria-current={pageCurrent(item, path)} aria-label={m.nav[item.key]} title={m.nav[item.key]} className={navLinkClass(isActive)}>
+                      <span aria-hidden>{m.nav.campusMapShort}</span>
+                      <NavUnderline active={isActive} />
+                    </Link>
                   ) : (
                     <SectionLink section={item.target} aria-current={isActive ? 'location' : undefined} className={navLinkClass(isActive)}>
                       {m.nav[item.key]}
@@ -196,6 +202,19 @@ function MobileMenu({
                 )
               }
               const isActive = isNavActive(item, path, active)
+              if ('path' in item) {
+                return (
+                  <li key={item.key}>
+                    <Link to={item.path} onClick={onClose} aria-current={pageCurrent(item, path)} className={mobileLinkClass(isActive)}>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <Box size={18} aria-hidden className="shrink-0 opacity-80" />
+                        {m.nav[item.key]}
+                      </span>
+                      <ChevronRight size={17} aria-hidden className="text-lp-subtle" />
+                    </Link>
+                  </li>
+                )
+              }
               return (
                 <li key={item.key}>
                   <SectionLink

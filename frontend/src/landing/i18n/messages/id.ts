@@ -67,6 +67,9 @@ export const id = {
     ukm: 'Unit Kegiatan Mahasiswa',
     faculties: 'Fakultas',
     academicCycle: 'Siklus Akademik',
+    campusMap: 'Peta Kampus 3D',
+    /** Desktop navbar label (eight items and the wordmark must fit in 90rem); `campusMap` is its tooltip, accessible name and the label in the mobile menu and footer. */
+    campusMapShort: 'Peta 3D',
     alumni: 'Alumni',
     alumniOverview: 'Overview',
     alumniDirectory: 'Direktori Alumni',
@@ -1319,6 +1322,26 @@ export const id = {
       ofGoal: 'dari {goal} · {donors} donatur',
       voicesEyebrow: 'Suara Kontributor',
       voicesTitle: 'Mengapa Mereka Kembali',
+    },
+  },
+  /** /peta-kampus (3D Campus Map, src/campus-map) and its home-page teaser. */
+  campusMap: {
+    metaTitle: '3D Campus Map | OneAtma',
+    metaDescription:
+      'Peta kampus 3D interaktif Universitas Katolik Indonesia Atma Jaya: jelajahi gedung, lihat detail dan lantai, cari fasilitas, dan bagikan tautan ke lokasi tertentu — tanpa perlu login.',
+    eyebrow: 'Peta kampus interaktif',
+    title: '3D Campus Map',
+    intro: 'Jelajahi gedung dan fasilitas kampus dalam tampilan 3D — tanpa perlu login.',
+    /** Shown on the English and Chinese site only: the map's own interface is Indonesian. */
+    languageNote: '',
+    loading: 'Memuat peta kampus…',
+    teaser: {
+      eyebrow: '3D Campus Map',
+      title: 'Jelajahi Kampus dalam 3D',
+      body: 'Lihat lingkungan kampus, jelajahi gedung, dan temukan fasilitas Universitas Katolik Indonesia Atma Jaya secara interaktif.',
+      cta: 'Buka Peta Kampus 3D',
+      points: ['Cari gedung dan fasilitas', 'Lihat detail gedung dan lantainya', 'Bagikan tautan langsung ke suatu lokasi'],
+      note: 'Tanpa login — langsung dari browser.',
     },
   },
   cta: {

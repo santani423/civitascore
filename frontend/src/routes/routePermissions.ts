@@ -3,6 +3,7 @@ import { ROUTES } from '@/constants/routes'
 import type { NavItem } from '@/types/navigation'
 import { PMB_DETAIL_ROUTE_PERMISSIONS } from '@/pmb/adminNav'
 import { KEU_DETAIL_ROUTE_PERMISSIONS } from '@/keu/adminNav'
+import { CAMPUS_MAP_ADMIN_PERMISSION } from '@/campus-map/permissions'
 
 /**
  * `path -> permission` derived straight from the nav items that already
@@ -60,6 +61,7 @@ const DETAIL_ROUTE_PERMISSIONS: Record<string, string | string[]> = {
   [ROUTES.perpustakaanDetail]: 'books.read',
   [ROUTES.alumniDetail]: 'alumni.read',
   [ROUTES.pengumumanDetail]: 'announcements.read',
+  [ROUTES.petaKampusKelola]: CAMPUS_MAP_ADMIN_PERMISSION,
 }
 
 for (const [path, permission] of Object.entries({ ...DETAIL_ROUTE_PERMISSIONS, ...PMB_DETAIL_ROUTE_PERMISSIONS, ...KEU_DETAIL_ROUTE_PERMISSIONS })) {

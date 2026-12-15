@@ -16,6 +16,9 @@ export const LANDING_PATHS = {
   alumniCareers: '/komunitas-alumni/karier',
   alumniStories: '/komunitas-alumni/kisah',
   alumniContributions: '/komunitas-alumni/kontribusi',
+  // 3D Campus Map (src/campus-map) — public; same path as ROUTES.petaKampus. Its admin tool
+  // /peta-kampus/kelola is not a landing path: it stays behind ProtectedRoute in App.tsx.
+  campusMap: '/peta-kampus',
   privacy: '/kebijakan-privasi',
   terms: '/syarat-layanan',
 } as const
