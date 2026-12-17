@@ -1,0 +1,1362 @@
+{
+  "floorId": "lantai-1",
+  "note": "Koreksi tangan untuk extract.py. Koordinat dalam piksel denah asli Lantai-1-BSD3.jpg (x ke kanan, y ke bawah). Setiap entri di sini adalah keputusan manusia yang tercatat; nilai otomatis ada di keluaran.",
+  "floorToFloorM": {
+    "value": 5.0,
+    "confidence": "VERIFIED",
+    "basis": "Elevasi tertulis ±0.00 (Lantai 1) dan +5.00 (Lantai 2)."
+  },
+  "slabThicknessM": 0.25,
+  "minNetworkPx": 600,
+  "splitBarStepsPx": 6,
+  "excludeBoxes": [
+    {
+      "id": "daun-pintu-kul-sedang-u2",
+      "box": [
+        2055,
+        858,
+        2068,
+        916
+      ],
+      "note": "Daun pintu terbuka (garis 4 px) ruang kuliah utara ke-2 terbaca sebagai dinding dan memotong koridor — dibuang."
+    }
+  ],
+  "excludeFurnitureBoxes": [],
+  "extraWalls": [
+    {
+      "id": "timur-fire-lift-2-bawah",
+      "px": [
+        [
+          764,
+          1118
+        ],
+        [
+          764,
+          1172
+        ]
+      ],
+      "thicknessPx": 14,
+      "kind": "interior",
+      "note": "Ujung selatan dinding timur Fire Lift 2 (garis ganda di samping kolom) tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-baa-mpr",
+      "px": [
+        [
+          1651,
+          1006
+        ],
+        [
+          1651,
+          1165
+        ]
+      ],
+      "thicknessPx": 4,
+      "kind": "interior",
+      "note": "Garis tunggal (partisi ringan; jenis tidak tertulis) antara BAA dan MPR — dilacak tangan."
+    },
+    {
+      "id": "barat-kuliah-s6-tengah",
+      "px": [
+        [
+          765,
+          3019
+        ],
+        [
+          765,
+          3039
+        ]
+      ],
+      "thicknessPx": 12,
+      "kind": "interior",
+      "note": "Garis dinding terputus 3–4 px oleh teks putih tersembunyi di atas gambar (artefak), sisa potongan < 24 px tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "barat-kuliah-s6-bawah",
+      "px": [
+        [
+          765,
+          3159
+        ],
+        [
+          765,
+          3216
+        ]
+      ],
+      "thicknessPx": 14,
+      "kind": "interior",
+      "note": "Ujung selatan dinding barat ruang kuliah (di samping kolom) tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-kuliah-s7-s8-atas",
+      "px": [
+        [
+          1433,
+          2889
+        ],
+        [
+          1433,
+          3048
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "partisi-ro-bank-v",
+      "px": [
+        [
+          1933,
+          2889
+        ],
+        [
+          1933,
+          3015
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Partisi garis ganda Ruang RO – Bank (sisi timur RO) — dilacak tangan."
+    },
+    {
+      "id": "partisi-ro-bank-h",
+      "px": [
+        [
+          1771,
+          3009
+        ],
+        [
+          1938,
+          3009
+        ]
+      ],
+      "thicknessPx": 12,
+      "kind": "interior",
+      "note": "Partisi garis ganda Ruang RO – Bank (sisi selatan RO) — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-kecil-s1-s2",
+      "px": [
+        [
+          766,
+          2510
+        ],
+        [
+          766,
+          2731
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-kecil-s2-s3",
+      "px": [
+        [
+          1099,
+          2683
+        ],
+        [
+          1099,
+          2731
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-kecil-s3-s4",
+      "px": [
+        [
+          1433,
+          2670
+        ],
+        [
+          1433,
+          2731
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-kecil-s4-s5",
+      "px": [
+        [
+          1766,
+          2454
+        ],
+        [
+          1766,
+          2731
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "timur-kul-kecil-s5",
+      "px": [
+        [
+          2100,
+          2628
+        ],
+        [
+          2100,
+          2719
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "selatan-kul-kecil-s3",
+      "px": [
+        [
+          1449,
+          2759
+        ],
+        [
+          1542,
+          2759
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding selatan ruang kuliah (antara kolom dan pintu) tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-sedang-u1-u2",
+      "px": [
+        [
+          1766,
+          808
+        ],
+        [
+          1766,
+          839
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Garis dinding terputus 3–4 px oleh teks putih tersembunyi di atas gambar (artefak), sisa potongan < 24 px tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-sedang-u2-u3",
+      "px": [
+        [
+          2099,
+          802
+        ],
+        [
+          2099,
+          839
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Garis dinding terputus 3–4 px oleh teks putih tersembunyi di atas gambar (artefak), sisa potongan < 24 px tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-sedang-u3-u4-utara",
+      "px": [
+        [
+          2433,
+          410
+        ],
+        [
+          2433,
+          689
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Dinding/partisi garis ganda tertutup simbol papan tulis hijau di sisi ruang kuliah sehingga tidak terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-sedang-u3-u4-selatan",
+      "px": [
+        [
+          2433,
+          736
+        ],
+        [
+          2433,
+          839
+        ]
+      ],
+      "thicknessPx": 11,
+      "kind": "interior",
+      "note": "Garis dinding terputus 3–4 px oleh teks putih tersembunyi di atas gambar (artefak), sisa potongan < 24 px tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "partisi-kul-sedang-u4-u5",
+      "px": [
+        [
+          2766,
+          805
+        ],
+        [
+          2766,
+          839
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Garis dinding terputus 3–4 px oleh teks putih tersembunyi di atas gambar (artefak), sisa potongan < 24 px tidak lolos detektor — dilacak tangan."
+    },
+    {
+      "id": "timur-kul-sedang-u5",
+      "px": [
+        [
+          3111,
+          687
+        ],
+        [
+          3111,
+          871
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "exterior",
+      "note": "Dinding luar timur ruang kuliah paling timur (garis pejal) tidak lolos detektor di dekat garis kisi/balkon — dilacak tangan."
+    },
+    {
+      "id": "timur-fire-lobby-2-utara",
+      "px": [
+        [
+          766,
+          868
+        ],
+        [
+          766,
+          891
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Potongan dinding timur Fire Lobby 2 antara kolom dan segmen terdeteksi — dilacak tangan."
+    },
+    {
+      "id": "selatan-kuliah-s6-sudut",
+      "px": [
+        [
+          756,
+          3217
+        ],
+        [
+          786,
+          3217
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "exterior",
+      "note": "Sudut barat daya ruang kuliah (sambungan dinding luar ke dinding barat) — dilacak tangan."
+    }
+  ],
+  "closures": [
+    {
+      "id": "batas-selatan-wudhu",
+      "px": [
+        [
+          2430,
+          2826
+        ],
+        [
+          2783,
+          2826
+        ]
+      ],
+      "note": "Batas ruang VIRTUAL (bukan dinding): area Wudhu Pria/Wanita terbuka ke selatan pada denah; hanya untuk memisahkan poligon ruang."
+    }
+  ],
+  "openingOverrides": [
+    {
+      "at": [
+        1228,
+        2759
+      ],
+      "kind": "door",
+      "swing": 1,
+      "note": "Busur pintu jelas pada denah; terbaca sebagai jendela karena garis ambang — dikoreksi tangan."
+    },
+    {
+      "at": [
+        714,
+        3217
+      ],
+      "kind": "none",
+      "note": "Deteksi 'pintu ganda' palsu di dinding luar selatan Fire Lift 3 (denah: dinding pejal menerus) — dibuang."
+    },
+    {
+      "at": [
+        2099,
+        1200
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: pertemuan dinding tebal dengan elemen berarsir tegak (tanpa busur). Ditemukan lewat uji tabrakan jalan (check-geometry.ts): dinding menerus di denah → celah disambung sebagai dinding."
+    },
+    {
+      "at": [
+        2592,
+        2635
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah garis tipis di sisi timur selasar kecil R. ME (antara ujung garis tipis dan dinding shaft). Di baliknya dinding tebal bergaris ganda menerus ke Toilet Pria — tidak ada lintasan; busur terdekat milik pintu shaft di sisi selatan selasar. Garis tipisnya memang terputus di denah, jadi celah TIDAK disambung. Ditemukan lewat uji tabrakan jalan (check-geometry.ts)."
+    },
+    {
+      "at": [
+        2735,
+        988
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu ganda: pita dinding tebal di atas bilik WC menerus di denah (tanpa busur) → celah disambung sebagai dinding. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2438,
+        2745
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: menembus blok kolom berarsir. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2608,
+        1233
+      ],
+      "kind": "none",
+      "note": "Bukan bukaan: garis di DALAM Toilet Accessible (di samping simbol kloset). Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2570,
+        2759
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: pita dinding ganda antara shaft dan Toilet Pria menerus di denah → celah disambung sebagai dinding. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        709,
+        3073
+      ],
+      "kind": "none",
+      "note": "Bukan pintu ganda: melintang ruang kosong Fire Lobby (tidak ada garis di denah). Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        655,
+        3201
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: celah di dalam pita dinding tebal tangga darurat (dipotong garis arsir/miring) — dinding menerus di denah → celah disambung sebagai dinding. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2617,
+        988
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: celah di antara puncak simbol wastafel pada pita dinding yang menerus di denah → celah disambung sebagai dinding. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2577,
+        1101
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah antara sekat bilik dan simbol kloset. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2577,
+        1159
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah antara sekat bilik dan simbol kloset. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2608,
+        1169
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: garis melintang di antara simbol kloset dan pita dinding bilik. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    }
+  ],
+  "extraOpenings": [
+    {
+      "id": "pintu-kul-kecil-s1",
+      "kind": "door",
+      "axis": "h",
+      "line": 2759,
+      "g0": 690,
+      "g1": 749,
+      "t": 10,
+      "swing": 1,
+      "note": "Pintu ruang kuliah paling barat (busur ke koridor) di ujung dinding dekat kolom; templat otomatis gagal — dilacak tangan."
+    },
+    {
+      "id": "pintu-bak",
+      "kind": "door",
+      "axis": "h",
+      "line": 1008,
+      "g0": 2222,
+      "g1": 2260,
+      "t": 8,
+      "swing": 1,
+      "hinge": "b",
+      "note": "Pintu BAK dengan garis ambang putus-putus (terbaca sebagai dinding oleh detektor) — dilacak tangan."
+    },
+    {
+      "id": "pintu-toilet-accessible-utara",
+      "kind": "door",
+      "axis": "v",
+      "line": 2514,
+      "g0": 1216,
+      "g1": 1250,
+      "t": 10,
+      "swing": -1,
+      "note": "Pintu Toilet Accessible (utara), busur ke barat — dilacak tangan."
+    },
+    {
+      "id": "pintu-toilet-accessible-selatan",
+      "kind": "door",
+      "axis": "v",
+      "line": 2436,
+      "g0": 2455,
+      "g1": 2489,
+      "t": 8,
+      "swing": 1,
+      "note": "Bukaan Toilet Accessible (selatan) bergaris tipis; busur di dalam toilet — dilacak tangan."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "lobby-utama",
+      "name": "Lobby Utama",
+      "labelOnPlan": "LOBBY UTAMA ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        910,
+        760
+      ],
+      "maxAreaM2": 260
+    },
+    {
+      "id": "lobby-baa",
+      "name": "Lobby BAA",
+      "labelOnPlan": "LOBBY BAA ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        1090,
+        1010
+      ],
+      "maxAreaM2": 260
+    },
+    {
+      "id": "fire-stairs-2",
+      "name": "Fire Stairs 2",
+      "labelOnPlan": "FIRE STAIRS 2",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        590,
+        1000
+      ],
+      "maxAreaM2": 40
+    },
+    {
+      "id": "fire-lobby-2",
+      "name": "Fire Lobby 2",
+      "labelOnPlan": "FIRE LOBBY 2 ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        712,
+        950
+      ],
+      "maxAreaM2": 20
+    },
+    {
+      "id": "fire-lift-2",
+      "name": "Fire Lift 2",
+      "labelOnPlan": "FIRE LIFT 2",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        712,
+        1115
+      ],
+      "maxAreaM2": 12
+    },
+    {
+      "id": "r-kul-sedang-u1",
+      "name": "R. Kul. Sedang (sayap utara, ke-1 dari barat)",
+      "labelOnPlan": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        1594,
+        780
+      ],
+      "maxAreaM2": 120,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-sedang-u2",
+      "name": "R. Kul. Sedang (sayap utara, ke-2 dari barat)",
+      "labelOnPlan": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        1930,
+        780
+      ],
+      "maxAreaM2": 120,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-sedang-u3",
+      "name": "R. Kul. Sedang (sayap utara, ke-3 dari barat)",
+      "labelOnPlan": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        2264,
+        780
+      ],
+      "maxAreaM2": 120,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-sedang-u4",
+      "name": "R. Kul. Sedang (sayap utara, ke-4 dari barat)",
+      "labelOnPlan": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        2597,
+        780
+      ],
+      "maxAreaM2": 120,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-sedang-u5",
+      "name": "R. Kul. Sedang (sayap utara, ke-5 dari barat)",
+      "labelOnPlan": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        2933,
+        780
+      ],
+      "maxAreaM2": 120,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "baa",
+      "name": "BAA",
+      "labelOnPlan": "BAA ±0.00",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        1490,
+        1100
+      ],
+      "maxAreaM2": 60,
+      "note": "Singkatan tidak dijabarkan pada denah."
+    },
+    {
+      "id": "mpr",
+      "name": "MPR",
+      "labelOnPlan": "MPR",
+      "labelStatus": "clear",
+      "category": "unknown",
+      "seed": [
+        1820,
+        1110
+      ],
+      "maxAreaM2": 90,
+      "note": "Singkatan tidak dijabarkan pada denah; fungsi tidak ditafsirkan."
+    },
+    {
+      "id": "bak",
+      "name": "BAK",
+      "labelOnPlan": "BAK ±0.00",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        2160,
+        1100
+      ],
+      "maxAreaM2": 50,
+      "note": "Singkatan tidak dijabarkan pada denah."
+    },
+    {
+      "id": "r-me-2",
+      "name": "R. ME 2",
+      "labelOnPlan": "R. ME 2",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        2470,
+        1080
+      ],
+      "maxAreaM2": 20,
+      "polygonPx": [
+        [
+          2434,
+          987
+        ],
+        [
+          2515,
+          987
+        ],
+        [
+          2515,
+          1118
+        ],
+        [
+          2434,
+          1118
+        ]
+      ],
+      "note": "Poligon dilacak tangan (ruang sempit berisi shaft bersilang)."
+    },
+    {
+      "id": "toilet-wanita",
+      "name": "Toilet Wanita",
+      "labelOnPlan": "TOILET WANITA ±0.00",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        2640,
+        1060
+      ],
+      "maxAreaM2": 70,
+      "polygonPx": [
+        [
+          2517,
+          987
+        ],
+        [
+          2760,
+          987
+        ],
+        [
+          2760,
+          1252
+        ],
+        [
+          2645,
+          1252
+        ],
+        [
+          2645,
+          1168
+        ],
+        [
+          2517,
+          1168
+        ]
+      ],
+      "note": "Poligon dilacak tangan: bilik toilet memecah raster menjadi sel-sel kecil."
+    },
+    {
+      "id": "toilet-accessible-utara",
+      "name": "Toilet Accessible (utara)",
+      "labelOnPlan": "TOILET ACCESSIBLE",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        2580,
+        1215
+      ],
+      "maxAreaM2": 15
+    },
+    {
+      "id": "bpps",
+      "name": "BPPS",
+      "labelOnPlan": "BPPS ±0.00",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        2930,
+        1080
+      ],
+      "maxAreaM2": 80,
+      "note": "Singkatan tidak dijabarkan pada denah."
+    },
+    {
+      "id": "koridor",
+      "name": "Koridor",
+      "labelOnPlan": "KORIDOR ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        2330,
+        1780
+      ],
+      "maxAreaM2": 560,
+      "note": "Satu ruang sirkulasi menerus (sayap utara – tulang timur – sayap selatan) bila tidak ada pintu di antaranya."
+    },
+    {
+      "id": "tangga-2",
+      "name": "Tangga 2",
+      "labelOnPlan": "TANGGA 2",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        2600,
+        1380
+      ],
+      "maxAreaM2": 80
+    },
+    {
+      "id": "gudang",
+      "name": "Gudang",
+      "labelOnPlan": "GUDANG ±0.00",
+      "labelStatus": "clear",
+      "category": "storage",
+      "seed": [
+        2500,
+        1560
+      ],
+      "maxAreaM2": 30
+    },
+    {
+      "id": "lift-1",
+      "name": "Lift 1",
+      "labelOnPlan": "LIFT 1",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        2490,
+        1665
+      ],
+      "maxAreaM2": 12
+    },
+    {
+      "id": "fire-lobby-1",
+      "name": "Fire Lobby 1",
+      "labelOnPlan": "FIRE LOBBY 1 ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        2540,
+        1890
+      ],
+      "maxAreaM2": 25
+    },
+    {
+      "id": "fire-lift-1",
+      "name": "Fire Lift 1",
+      "labelOnPlan": "FIRE LIFT 1",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        2715,
+        1900
+      ],
+      "maxAreaM2": 12
+    },
+    {
+      "id": "fire-stairs-1",
+      "name": "Fire Stairs 1",
+      "labelOnPlan": "FIRE STAIRS 1",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        2600,
+        2020
+      ],
+      "maxAreaM2": 40
+    },
+    {
+      "id": "tangga-1",
+      "name": "Tangga 1",
+      "labelOnPlan": "TANGGA 1",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        2600,
+        2220
+      ],
+      "maxAreaM2": 80
+    },
+    {
+      "id": "toilet-accessible-selatan",
+      "name": "Toilet Accessible (selatan)",
+      "labelOnPlan": "TOILET ACCESSIBLE ±0.00",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        2480,
+        2475
+      ],
+      "maxAreaM2": 15
+    },
+    {
+      "id": "janitor",
+      "name": "Janitor",
+      "labelOnPlan": "JANITOR ±0.00",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        2480,
+        2580
+      ],
+      "maxAreaM2": 15
+    },
+    {
+      "id": "r-me",
+      "name": "R. ME",
+      "labelOnPlan": "R. ME ±0.00",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        2470,
+        2690
+      ],
+      "maxAreaM2": 15
+    },
+    {
+      "id": "toilet-pria",
+      "name": "Toilet Pria",
+      "labelOnPlan": "TOILET PRIA ±0.00",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        2680,
+        2600
+      ],
+      "maxAreaM2": 70,
+      "polygonPx": [
+        [
+          2615,
+          2425
+        ],
+        [
+          2712,
+          2425
+        ],
+        [
+          2712,
+          2492
+        ],
+        [
+          2768,
+          2492
+        ],
+        [
+          2768,
+          2752
+        ],
+        [
+          2615,
+          2752
+        ]
+      ],
+      "note": "Poligon dilacak tangan: bilik toilet memecah raster; shaft bersilang di sudut timur laut dikecualikan."
+    },
+    {
+      "id": "wudhu-pria",
+      "name": "Wudhu Pria",
+      "labelOnPlan": "WUDHU PRIA",
+      "labelStatus": "clear",
+      "category": "worship",
+      "seed": [
+        2500,
+        2790
+      ],
+      "maxAreaM2": 20
+    },
+    {
+      "id": "wudhu-wanita",
+      "name": "Wudhu Wanita",
+      "labelOnPlan": "WUDHU WANITA",
+      "labelStatus": "clear",
+      "category": "worship",
+      "seed": [
+        2690,
+        2790
+      ],
+      "maxAreaM2": 20
+    },
+    {
+      "id": "mushola",
+      "name": "Mushola",
+      "labelOnPlan": "MUSHOLA ±0.00 (PRIA / WANITA, SEKAT)",
+      "labelStatus": "clear",
+      "category": "worship",
+      "seed": [
+        2520,
+        3050
+      ],
+      "maxAreaM2": 80,
+      "note": "Denah menandai sisi PRIA dan WANITA dengan SEKAT di tengah; satu ruang."
+    },
+    {
+      "id": "r-kul-kecil-s1",
+      "name": "R. Kul. Kecil (sayap selatan baris utara, ke-1 dari barat)",
+      "labelOnPlan": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        593,
+        2650
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-kecil-s2",
+      "name": "R. Kul. Kecil (sayap selatan baris utara, ke-2 dari barat)",
+      "labelOnPlan": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        930,
+        2650
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-kecil-s3",
+      "name": "R. Kul. Kecil (sayap selatan baris utara, ke-3 dari barat)",
+      "labelOnPlan": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        1264,
+        2650
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-kecil-s4",
+      "name": "R. Kul. Kecil (sayap selatan baris utara, ke-4 dari barat)",
+      "labelOnPlan": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        1597,
+        2650
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kul-kecil-s5",
+      "name": "R. Kul. Kecil (sayap selatan baris utara, ke-5 dari barat)",
+      "labelOnPlan": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        1931,
+        2650
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "OBSERVED",
+      "s04Code": null,
+      "note": "S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kuliah-s6",
+      "name": "Ruang kuliah (sayap selatan baris selatan, ke-1 dari barat)",
+      "labelOnPlan": "±0.00 (nama tertutup ikon Wi-Fi)",
+      "labelStatus": "obscured",
+      "category": "classroom",
+      "seed": [
+        934,
+        3110
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "ESTIMATED",
+      "s04Code": null,
+      "note": "Simbol kursi kuliah berderet dan ikon hotspot. S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kuliah-s7",
+      "name": "Ruang kuliah (sayap selatan baris selatan, ke-2 dari barat)",
+      "labelOnPlan": "±0.00 (nama tertutup ikon Wi-Fi)",
+      "labelStatus": "obscured",
+      "category": "classroom",
+      "seed": [
+        1264,
+        3110
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "ESTIMATED",
+      "s04Code": null,
+      "note": "Simbol kursi kuliah berderet dan ikon hotspot. S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "r-kuliah-s8",
+      "name": "Ruang kuliah (sayap selatan baris selatan, ke-3 dari barat)",
+      "labelOnPlan": "±0.00 (nama tertutup ikon Wi-Fi)",
+      "labelStatus": "obscured",
+      "category": "classroom",
+      "seed": [
+        1597,
+        3110
+      ],
+      "maxAreaM2": 90,
+      "nameConfidence": "ESTIMATED",
+      "s04Code": null,
+      "note": "Simbol kursi kuliah berderet dan ikon hotspot. S04 mencantumkan A102–A114 (13 kode) untuk Lantai 1 dan denah memuat 13 ikon Wi-Fi di ruang kuliah; padanan kode per ruang TIDAK terbaca (nomor tertutup ikon) — kode tidak diisikan."
+    },
+    {
+      "id": "ruang-ro",
+      "name": "Ruang RO",
+      "labelOnPlan": "RUANG RO ±0.00",
+      "labelStatus": "clear",
+      "category": "unknown",
+      "seed": [
+        1850,
+        2945
+      ],
+      "maxAreaM2": 20,
+      "note": "Singkatan \"RO\" tidak dijabarkan pada denah; fungsi tidak ditafsirkan."
+    },
+    {
+      "id": "bank",
+      "name": "Bank",
+      "labelOnPlan": "BANK ±0.00",
+      "labelStatus": "clear",
+      "category": "public-service",
+      "seed": [
+        1960,
+        3120
+      ],
+      "maxAreaM2": 80
+    },
+    {
+      "id": "fire-stairs-3",
+      "name": "Fire Stairs 3",
+      "labelOnPlan": "FIRE STAIRS 3",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        590,
+        3000
+      ],
+      "maxAreaM2": 40
+    },
+    {
+      "id": "fire-lobby-3",
+      "name": "Fire Lobby 3",
+      "labelOnPlan": "FIRE LOBBY 3 ±0.00",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        710,
+        2990
+      ],
+      "maxAreaM2": 20
+    },
+    {
+      "id": "fire-lift-3",
+      "name": "Fire Lift 3",
+      "labelOnPlan": "FIRE LIFT 3",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        710,
+        3160
+      ],
+      "maxAreaM2": 12
+    }
+  ],
+  "stairs": [
+    {
+      "id": "fire-stairs-2",
+      "name": "Fire Stairs 2",
+      "boxPx": [
+        521,
+        847,
+        653,
+        1170
+      ],
+      "runAxis": "y",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "tangga-2",
+      "name": "Tangga 2",
+      "boxPx": [
+        2453,
+        1264,
+        2773,
+        1504
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "fire-stairs-1",
+      "name": "Fire Stairs 1",
+      "boxPx": [
+        2480,
+        1964,
+        2725,
+        2087
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "tangga-1",
+      "name": "Tangga 1",
+      "boxPx": [
+        2453,
+        2102,
+        2773,
+        2333
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "fire-stairs-3",
+      "name": "Fire Stairs 3",
+      "boxPx": [
+        521,
+        2889,
+        648,
+        3216
+      ],
+      "runAxis": "y",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    }
+  ],
+  "lifts": [
+    {
+      "id": "lift-1",
+      "name": "Lift 1",
+      "boxPx": [
+        2438,
+        1604,
+        2544,
+        1728
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "fire-lift-1",
+      "name": "Fire Lift 1",
+      "boxPx": [
+        2662,
+        1847,
+        2773,
+        1949
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "fire-lift-2",
+      "name": "Fire Lift 2",
+      "boxPx": [
+        662,
+        1059,
+        761,
+        1170
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "fire-lift-3",
+      "name": "Fire Lift 3",
+      "boxPx": [
+        662,
+        3102,
+        756,
+        3212
+      ],
+      "confidence": "OBSERVED"
+    }
+  ],
+  "voids": [
+    {
+      "id": "jalur-bersilang",
+      "name": "Jalur bersilang X di sisi barat koridor",
+      "boxPx": [
+        2100,
+        1172,
+        2260,
+        2737
+      ],
+      "confidence": "UNKNOWN",
+      "note": "Simbol X memanjang tanpa keterangan (sama seperti Lantai 2, 4, 5). Kemungkinan void/skylight — tidak ditafsirkan. Ditampilkan sebagai zona netral berarsir, tanpa lantai."
+    }
+  ],
+  "zones": [],
+  "notes": [
+    "Denah adalah peta lokasi hotspot Wi-Fi (kemungkinan 2020, S04): fungsi ruang bisa sudah berubah.",
+    "Tinggi pintu, ambang & kepala jendela, dan tebal pelat tidak tertulis — memakai nilai ESTIMATED di kode render."
+  ],
+  "stairBoxesAsBoundaries": true,
+  "slabExcludeBoxes": [
+    {
+      "id": "landscape-barat-laut",
+      "boxPx": [
+        410,
+        820,
+        515,
+        1175
+      ],
+      "note": "Bagian area berlabel LANDSCAPE −1.50 (jalur barat Fire Stairs 2) — elevasi −1.50, bukan pelat Lantai 1."
+    },
+    {
+      "id": "landscape-barat-laut-selatan",
+      "boxPx": [
+        410,
+        1172,
+        780,
+        1310
+      ],
+      "note": "Area berlabel LANDSCAPE −1.50 di selatan Fire Stairs 2 / Fire Lift 2 — elevasi −1.50, bukan pelat Lantai 1."
+    }
+  ]
+}

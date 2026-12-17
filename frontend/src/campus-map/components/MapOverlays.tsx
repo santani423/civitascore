@@ -1,10 +1,12 @@
 import { useLayoutEffect, useState, type RefObject } from 'react'
-import { ChevronUp, Info, Loader2, TriangleAlert } from 'lucide-react'
+import { ChevronUp, Info, Lamp, Loader2, TriangleAlert } from 'lucide-react'
 import { useThemeStore } from '@/stores/themeStore'
 import { cn } from '@/utils/cn'
 import { useModelCoverage } from '../hooks/useModelCoverage'
 import { CATEGORY_META } from '../lib/labels'
 import { SCENE_THEMES } from '../lib/sceneTheme'
+import { ROOM_CATEGORY_LABEL } from '../building/labels'
+import { findDetailedFloor, floorIdOfRoom, useFloorPlan } from '../building/registry'
 import { useCampusMapStore } from '../store/campusMapStore'
 import { useCampusMap } from './CampusMapContext'
 
@@ -13,6 +15,11 @@ export function HoverTooltip({ containerRef }: { containerRef: RefObject<HTMLEle
   const { data } = useCampusMap()
   const hoveredId = useCampusMapStore((s) => s.hoveredId)
   const pointer = useCampusMapStore((s) => s.pointer)
+  // Ruang yang disorot bisa berada di lantai lain (mode potongan/dollhouse): lantainya dari ID ruang.
+  const detailSpec = useCampusMapStore((s) =>
+    findDetailedFloor(s.selectedId, (s.hoveredId?.startsWith('room:') ? floorIdOfRoom(s.hoveredId.slice(5)) : null) ?? s.selectedFloorId),
+  )
+  const plan = useFloorPlan(detailSpec)
   const [origin, setOrigin] = useState({ left: 0, top: 0 })
 
   useLayoutEffect(() => {
@@ -24,7 +31,12 @@ export function HoverTooltip({ containerRef }: { containerRef: RefObject<HTMLEle
 
   let title: string
   let subtitle: string
-  if (hoveredId.startsWith('context:')) {
+  if (hoveredId.startsWith('room:')) {
+    const room = plan?.status === 'ready' ? plan.data.rooms.find((item) => item.id === hoveredId.slice(5)) : undefined
+    if (!room) return null
+    title = room.name
+    subtitle = `${ROOM_CATEGORY_LABEL[room.category]} · ± ${room.areaM2.toLocaleString('id-ID')} m² · klik untuk detail`
+  } else if (hoveredId.startsWith('context:')) {
     const building = data.site.contextBuildings.find((item) => `context:${item.id}` === hoveredId)
     if (!building) return null
     title = building.label
@@ -106,6 +118,8 @@ export function MapLegend({ onAbout }: { onAbout: () => void }) {
   const { data } = useCampusMap()
   const palette = SCENE_THEMES[useThemeStore((s) => s.theme)]
   const [open, setOpen] = useState(false)
+  const lamps = useCampusMapStore((s) => s.illustrativeLights)
+  const setLamps = useCampusMapStore((s) => s.setIllustrativeLights)
   const coverage = useModelCoverage()
   const buildingCount = data.places.filter((place) => place.kind === 'building').length
   const areaCount = data.places.length - buildingCount
@@ -133,6 +147,15 @@ export function MapLegend({ onAbout }: { onAbout: () => void }) {
           <li className="flex items-center gap-2">
             <span className="size-3 shrink-0 rounded-full" style={{ background: palette.shrub }} aria-hidden />
             Vegetasi ilustratif (bukan posisi tanaman asli)
+          </li>
+          <li>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={lamps} onChange={(event) => setLamps(event.target.checked)} className="size-3" />
+              <Lamp className="size-3 shrink-0" aria-hidden />
+              <span>
+                Lampu luar <strong className="font-semibold text-amber-700 dark:text-amber-300">ILUSTRATIF</strong> (posisi tidak bersumber)
+              </span>
+            </label>
           </li>
         </ul>
       )}

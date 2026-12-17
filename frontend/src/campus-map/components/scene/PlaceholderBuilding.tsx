@@ -1,11 +1,26 @@
 import { useMemo } from 'react'
 import { Detailed } from '@react-three/drei'
+import { Mesh } from 'three'
 import { useDisposable } from '../../hooks/useDisposable'
 import { extrudeFootprint, footprintRings } from '../../lib/sceneGeometry'
 import type { SceneTheme } from '../../lib/sceneTheme'
 import type { CampusPlace, FloorInfo, LocalPolygon } from '../../types'
 import type { PlaceVisualState } from './types'
 import { usePickHandlers } from './usePickHandlers'
+
+/**
+ * Lantai berdenah tampil di dalam massa ini: massa di bawah berhenti di bawah
+ * pelat lantai (elevasi denah, bukan pita 4 m), pelat sorotan diganti model
+ * denah, massa di atas transparan (atau disembunyikan di mode potongan/interior)
+ * dan tidak menangkap klik supaya ruang di bawahnya bisa dipilih.
+ */
+export interface DetailIsolation {
+  base: number
+  top: number
+  hideAbove: boolean
+}
+
+const NO_RAYCAST = () => null
 
 export interface PlaceholderBuildingProps {
   place: CampusPlace
@@ -14,6 +29,7 @@ export interface PlaceholderBuildingProps {
   theme: SceneTheme
   state: PlaceVisualState
   floor: FloorInfo | null
+  detail?: DetailIsolation | null
   castShadow: boolean
   /** true = sedang menunggu model GLB (ditampilkan sebagai placeholder sementara). */
   pending?: boolean
@@ -26,7 +42,7 @@ const DETAIL_DISTANCE = 520
  * Massa placeholder: footprint OSM diekstrusi setinggi estimasi.
  * BUKAN model bangunan asli — panel detail & legenda menyatakannya.
  */
-export function PlaceholderBuilding({ place, origin, theme, state, floor, castShadow, pending = false }: PlaceholderBuildingProps) {
+export function PlaceholderBuilding({ place, origin, theme, state, floor, detail = null, castShadow, pending = false }: PlaceholderBuildingProps) {
   const handlers = usePickHandlers(place.id, place.pickable)
   const massing = place.massing!
   const levelCount = massing.levelCount
@@ -39,7 +55,21 @@ export function PlaceholderBuilding({ place, origin, theme, state, floor, castSh
     [place.parts, origin],
   )
 
+  const detailBase = detail?.base ?? null
+  const detailTop = detail?.top ?? null
+  const hideAbove = detail?.hideAbove ?? false
   const bodies = useDisposable(() => {
+    if (detailBase !== null && detailTop !== null) {
+      return {
+        // Lantai berdenah di/di bawah muka tanah (mis. Lantai Dasar) atau dollhouse: tidak ada massa di bawahnya.
+        solid: detailBase > 0.05 ? footprints.map((footprint) => extrudeFootprint(footprint, detailBase)) : [],
+        slab: [],
+        ghost:
+          !hideAbove && massing.height - detailTop > 0.1
+            ? footprints.map((footprint) => extrudeFootprint(footprint, massing.height - detailTop, detailTop))
+            : [],
+      }
+    }
     if (isolatedOrder === null) return { solid: footprints.map((footprint) => extrudeFootprint(footprint, massing.height)), slab: [], ghost: [] }
     const slabBase = isolatedOrder * levelHeight
     const slabTop = slabBase + levelHeight
@@ -48,14 +78,15 @@ export function PlaceholderBuilding({ place, origin, theme, state, floor, castSh
       slab: footprints.map((footprint) => extrudeFootprint(footprint, levelHeight * 0.96, slabBase)),
       ghost: massing.height - slabTop > 0.1 ? footprints.map((footprint) => extrudeFootprint(footprint, massing.height - slabTop, slabTop)) : [],
     }
-  }, [footprints, massing.height, levelHeight, isolatedOrder])
+  }, [footprints, massing.height, levelHeight, isolatedOrder, detailBase, detailTop, hideAbove])
 
   const lines = useDisposable(() => {
     const elevations = levelCount > 0 ? Array.from({ length: levelCount + 1 }, (_, index) => index * levelHeight) : [0, massing.height]
     return footprints.map((footprint) => footprintRings(footprint, elevations))
   }, [footprints, levelCount, levelHeight, massing.height])
 
-  const highlight = state.selected ? theme.accent : state.hovered ? theme.hover : null
+  // Saat lantai rinci tampil, massa di bawahnya netral agar tidak mewarnai model.
+  const highlight = detail ? null : state.selected ? theme.accent : state.hovered ? theme.hover : null
   const ghosted = state.dimmed || isolatedOrder !== null
   const bodyOpacity = state.dimmed ? 0.16 : unknownHeight || pending ? 0.6 : 1
   const edgeColor = state.selected ? theme.accent : theme.buildingEdge
@@ -83,12 +114,12 @@ export function PlaceholderBuilding({ place, origin, theme, state, floor, castSh
       ))}
 
       {bodies.ghost.map((geometry, index) => (
-        <mesh key={`ghost-${index}`} geometry={geometry}>
+        <mesh key={`ghost-${index}`} geometry={geometry} raycast={detail ? NO_RAYCAST : Mesh.prototype.raycast}>
           <meshStandardMaterial color={theme.building} transparent opacity={0.18} depthWrite={false} roughness={0.9} />
         </mesh>
       ))}
 
-      {!state.dimmed && (
+      {!state.dimmed && !detail && (
         <Detailed distances={[0, DETAIL_DISTANCE]}>
           <group>
             {lines.map((geometry, index) => (

@@ -10,7 +10,7 @@ import { ConfidenceBadge } from './Provenance'
  * Dialog yang dirender DI DALAM elemen peta (bukan portal ke <body>) supaya
  * tetap terlihat saat peta dalam mode layar penuh.
  */
-export function MapDialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function MapDialog({ title, onClose, wide = false, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
   const titleId = useId()
   const closeRef = useRef<HTMLButtonElement>(null)
 
@@ -34,7 +34,7 @@ export function MapDialog({ title, onClose, children }: { title: string; onClose
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-full w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-popover animate-rise-in"
+        className={`flex max-h-full w-full ${wide ? 'max-w-5xl' : 'max-w-xl'} flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-popover animate-rise-in`}
       >
         <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
           <h2 id={titleId} className="text-base font-semibold text-ink-primary">

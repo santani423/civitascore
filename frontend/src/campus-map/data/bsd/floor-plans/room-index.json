@@ -1,0 +1,2213 @@
+{
+ "schemaVersion": 1,
+ "generatedBy": "frontend/scripts/campus-map/floor-plans/check-geometry.ts --write-index",
+ "placeId": "building-a",
+ "note": "Ruang hasil rekonstruksi denah (ID sama dengan JSON lantai). Bukan inventaris S04.",
+ "rooms": [
+  {
+   "id": "lantai-dasar-r-r-kul-utara-1",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. (sayap utara, ke-1 dari barat)",
+   "label": "R. KUL. K… (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 58,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-utara-2",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. (sayap utara, ke-2 dari barat)",
+   "label": "R. KU… (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 55.9,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-kecil-3",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kecil 3",
+   "label": "R. KUL. KECIL 3 −3.50",
+   "category": "classroom",
+   "areaM2": 55.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-kecil-4",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kecil 4",
+   "label": "R. KUL. KECIL 4 −3.50",
+   "category": "classroom",
+   "areaM2": 55.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-timur-laut",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. …edang (sudut timur laut)",
+   "label": "R. KUL. …EDANG (awal kata tertutup ikon Wi-Fi; kemungkinan SEDANG)",
+   "category": "classroom",
+   "areaM2": 79.3,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-koridor-utara",
+   "floorId": "lantai-dasar",
+   "name": "Koridor sayap utara",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 172.7,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-tengah-1",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kec… (deret tengah, ke-1 dari barat)",
+   "label": "R. KUL. KEC… −3.50 (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.6,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-tengah-2",
+   "floorId": "lantai-dasar",
+   "name": "Ruang kuliah (deret tengah, ke-2 dari barat)",
+   "label": "…6 atau …8 (awalan tertutup ikon Wi-Fi; digit akhir kabur)",
+   "category": "classroom",
+   "areaM2": 56.4,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-kecil-7",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kecil 7",
+   "label": "R. KUL. KECIL 7 −3.50",
+   "category": "classroom",
+   "areaM2": 56.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-tengah-4",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kec… (deret tengah, ke-4 dari barat)",
+   "label": "R. KUL. KEC… −3.50 (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-inkubator-bisnis-ftb",
+   "floorId": "lantai-dasar",
+   "name": "Inkubator Bisnis FTB",
+   "label": "INKUBATOR BISNIS FTB −3.50",
+   "category": "office",
+   "areaM2": 26.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-timur-2",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Kecil … (timur, selatan R. Kul. …edang)",
+   "label": "R. KUL. KECIL … (digit tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 58.1,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-stairs-2",
+   "floorId": "lantai-dasar",
+   "name": "Fire Stairs 2",
+   "label": "FIRE STAIRS 2 −3.50",
+   "category": "stair",
+   "areaM2": 24.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lobby-2",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lobby 2",
+   "label": "FIRE LOBBY 2 −3.50",
+   "category": "circulation",
+   "areaM2": 8.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lift-2",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lift 2",
+   "label": "FIRE LIFT 2 −3.50",
+   "category": "lift",
+   "areaM2": 4.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-toilet-wanita",
+   "floorId": "lantai-dasar",
+   "name": "Toilet Wanita",
+   "label": "TOILET WANITA −3.50",
+   "category": "toilet",
+   "areaM2": 38.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-me-2",
+   "floorId": "lantai-dasar",
+   "name": "R. ME 2",
+   "label": "R. ME 2 −3.50",
+   "category": "service",
+   "areaM2": 3.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-toilet-accessible-utara",
+   "floorId": "lantai-dasar",
+   "name": "Toilet Accessible (utara)",
+   "label": "TOILET ACCESSIBLE −3.50",
+   "category": "toilet",
+   "areaM2": 2.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-tangga-2",
+   "floorId": "lantai-dasar",
+   "name": "Tangga 2",
+   "label": "TANGGA 2 −3.50",
+   "category": "stair",
+   "areaM2": 47.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ruang-gas",
+   "floorId": "lantai-dasar",
+   "name": "Ruang Gas",
+   "label": "RUANG GAS −3.50",
+   "category": "service",
+   "areaM2": 6.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-lift-1",
+   "floorId": "lantai-dasar",
+   "name": "Lift 1",
+   "label": "LIFT 1 −3.50",
+   "category": "lift",
+   "areaM2": 4.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lobby-1",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lobby 1",
+   "label": "FIRE LOBBY 1 −3.50",
+   "category": "circulation",
+   "areaM2": 11,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lift-1",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lift 1",
+   "label": "FIRE LIFT 1",
+   "category": "lift",
+   "areaM2": 3.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-stairs-1",
+   "floorId": "lantai-dasar",
+   "name": "Fire Stairs 1",
+   "label": "FIRE STAIRS 1 −3.50",
+   "category": "stair",
+   "areaM2": 22.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-tangga-1",
+   "floorId": "lantai-dasar",
+   "name": "Tangga 1",
+   "label": "TANGGA 1 −3.50",
+   "category": "stair",
+   "areaM2": 24.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-copy-center-barat",
+   "floorId": "lantai-dasar",
+   "name": "Ruang \"… Copy Center\" (barat)",
+   "label": "… COPY CENTER (teks kuning kecil, tidak terbaca utuh)",
+   "category": "unknown",
+   "areaM2": 7.2,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-copy-center-timur",
+   "floorId": "lantai-dasar",
+   "name": "Ruang \"… Copy Center\" (timur)",
+   "label": "… COPY CENTER (teks kuning kecil, tidak terbaca utuh)",
+   "category": "unknown",
+   "areaM2": 11.4,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-dasar-r-toilet-accessible-selatan",
+   "floorId": "lantai-dasar",
+   "name": "Toilet Accessible (selatan)",
+   "label": "TOILET ACCESSIBLE −3.50",
+   "category": "toilet",
+   "areaM2": 2.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-janitor",
+   "floorId": "lantai-dasar",
+   "name": "Janitor",
+   "label": "JANITOR −3.50",
+   "category": "service",
+   "areaM2": 2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-me",
+   "floorId": "lantai-dasar",
+   "name": "R. ME",
+   "label": "R. ME −3.50",
+   "category": "service",
+   "areaM2": 4.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-toilet-pria",
+   "floorId": "lantai-dasar",
+   "name": "Toilet Pria",
+   "label": "TOILET PRIA −3.50",
+   "category": "toilet",
+   "areaM2": 15.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-pilot-plan-ftb",
+   "floorId": "lantai-dasar",
+   "name": "Pilot Plan FTB",
+   "label": "PILOT PLAN FTB −3.50",
+   "category": "lab",
+   "areaM2": 91.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-terbuka",
+   "floorId": "lantai-dasar",
+   "name": "R. Terbuka",
+   "label": "R. TERBUKA −3.50",
+   "category": "open-area",
+   "areaM2": 136.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ruang-utara-bkak",
+   "floorId": "lantai-dasar",
+   "name": "Ruang (label kecil tidak terbaca, utara R. Kabiro)",
+   "label": "SB.2.01.01 (nama teks sangat kecil, tidak terbaca)",
+   "category": "unknown",
+   "areaM2": 11.1,
+   "nameConfidence": "UNKNOWN"
+  },
+  {
+   "id": "lantai-dasar-r-r-kabiro",
+   "floorId": "lantai-dasar",
+   "name": "R. Kabiro",
+   "label": "SB.2.01.02 R.KABIRO (teks kecil)",
+   "category": "office",
+   "areaM2": 6.1,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-dasar-r-bkak",
+   "floorId": "lantai-dasar",
+   "name": "BKAK",
+   "label": "BKAK −3.50",
+   "category": "office",
+   "areaM2": 17,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-koridor-selatan",
+   "floorId": "lantai-dasar",
+   "name": "Koridor sayap selatan",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 229.2,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-besar-1",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Besar 1",
+   "label": "R. KUL. BESAR 1 −3.50",
+   "category": "classroom",
+   "areaM2": 171.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-r-kul-besar-2",
+   "floorId": "lantai-dasar",
+   "name": "R. Kul. Besar 2",
+   "label": "R. KUL. BESAR 2 −3.50 (memuat label ZONE 2)",
+   "category": "classroom",
+   "areaM2": 173.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ukm-1",
+   "floorId": "lantai-dasar",
+   "name": "UKM 1",
+   "label": "UKM 1 −3.50",
+   "category": "student-activity",
+   "areaM2": 18.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ukm-2",
+   "floorId": "lantai-dasar",
+   "name": "UKM 2",
+   "label": "UKM 2 −3.50",
+   "category": "student-activity",
+   "areaM2": 18.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ukm-3",
+   "floorId": "lantai-dasar",
+   "name": "UKM 3",
+   "label": "UKM 3 −3.50",
+   "category": "student-activity",
+   "areaM2": 17.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-ukm-4",
+   "floorId": "lantai-dasar",
+   "name": "UKM 4",
+   "label": "UKM 4 −3.50",
+   "category": "student-activity",
+   "areaM2": 18.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-stairs-3",
+   "floorId": "lantai-dasar",
+   "name": "Fire Stairs 3",
+   "label": "FIRE STAIRS 3 −3.50",
+   "category": "stair",
+   "areaM2": 23.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lobby-3",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lobby 3",
+   "label": "FIRE LOBBY 3 −3.50",
+   "category": "circulation",
+   "areaM2": 10.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-dasar-r-fire-lift-3",
+   "floorId": "lantai-dasar",
+   "name": "Fire Lift 3",
+   "label": "FIRE LIFT 3 −3.50",
+   "category": "lift",
+   "areaM2": 4.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-lobby-utama",
+   "floorId": "lantai-1",
+   "name": "Lobby Utama",
+   "label": "LOBBY UTAMA ±0.00",
+   "category": "circulation",
+   "areaM2": 78.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-lobby-baa",
+   "floorId": "lantai-1",
+   "name": "Lobby BAA",
+   "label": "LOBBY BAA ±0.00",
+   "category": "circulation",
+   "areaM2": 115.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-stairs-2",
+   "floorId": "lantai-1",
+   "name": "Fire Stairs 2",
+   "label": "FIRE STAIRS 2",
+   "category": "stair",
+   "areaM2": 24.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lobby-2",
+   "floorId": "lantai-1",
+   "name": "Fire Lobby 2",
+   "label": "FIRE LOBBY 2 ±0.00",
+   "category": "circulation",
+   "areaM2": 10.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lift-2",
+   "floorId": "lantai-1",
+   "name": "Fire Lift 2",
+   "label": "FIRE LIFT 2",
+   "category": "lift",
+   "areaM2": 4.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-sedang-u1",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Sedang (sayap utara, ke-1 dari barat)",
+   "label": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 85.3,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-sedang-u2",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Sedang (sayap utara, ke-2 dari barat)",
+   "label": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 82.6,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-sedang-u3",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Sedang (sayap utara, ke-3 dari barat)",
+   "label": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 83.1,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-sedang-u4",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Sedang (sayap utara, ke-4 dari barat)",
+   "label": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 82.2,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-sedang-u5",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Sedang (sayap utara, ke-5 dari barat)",
+   "label": "R. KUL. SEDANG … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 85.2,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-baa",
+   "floorId": "lantai-1",
+   "name": "BAA",
+   "label": "BAA ±0.00",
+   "category": "office",
+   "areaM2": 17.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-mpr",
+   "floorId": "lantai-1",
+   "name": "MPR",
+   "label": "MPR",
+   "category": "unknown",
+   "areaM2": 32.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-bak",
+   "floorId": "lantai-1",
+   "name": "BAK",
+   "label": "BAK ±0.00",
+   "category": "office",
+   "areaM2": 16.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-r-me-2",
+   "floorId": "lantai-1",
+   "name": "R. ME 2",
+   "label": "R. ME 2",
+   "category": "service",
+   "areaM2": 6.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-toilet-wanita",
+   "floorId": "lantai-1",
+   "name": "Toilet Wanita",
+   "label": "TOILET WANITA ±0.00",
+   "category": "toilet",
+   "areaM2": 30.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-toilet-accessible-utara",
+   "floorId": "lantai-1",
+   "name": "Toilet Accessible (utara)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 3.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-bpps",
+   "floorId": "lantai-1",
+   "name": "BPPS",
+   "label": "BPPS ±0.00",
+   "category": "office",
+   "areaM2": 32,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-koridor",
+   "floorId": "lantai-1",
+   "name": "Koridor",
+   "label": "KORIDOR ±0.00",
+   "category": "circulation",
+   "areaM2": 421,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-tangga-2",
+   "floorId": "lantai-1",
+   "name": "Tangga 2",
+   "label": "TANGGA 2",
+   "category": "stair",
+   "areaM2": 44.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-gudang",
+   "floorId": "lantai-1",
+   "name": "Gudang",
+   "label": "GUDANG ±0.00",
+   "category": "storage",
+   "areaM2": 8.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-lift-1",
+   "floorId": "lantai-1",
+   "name": "Lift 1",
+   "label": "LIFT 1",
+   "category": "lift",
+   "areaM2": 5.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lobby-1",
+   "floorId": "lantai-1",
+   "name": "Fire Lobby 1",
+   "label": "FIRE LOBBY 1 ±0.00",
+   "category": "circulation",
+   "areaM2": 10.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lift-1",
+   "floorId": "lantai-1",
+   "name": "Fire Lift 1",
+   "label": "FIRE LIFT 1",
+   "category": "lift",
+   "areaM2": 4.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-stairs-1",
+   "floorId": "lantai-1",
+   "name": "Fire Stairs 1",
+   "label": "FIRE STAIRS 1",
+   "category": "stair",
+   "areaM2": 17.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-tangga-1",
+   "floorId": "lantai-1",
+   "name": "Tangga 1",
+   "label": "TANGGA 1",
+   "category": "stair",
+   "areaM2": 42.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-toilet-accessible-selatan",
+   "floorId": "lantai-1",
+   "name": "Toilet Accessible (selatan)",
+   "label": "TOILET ACCESSIBLE ±0.00",
+   "category": "toilet",
+   "areaM2": 3.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-janitor",
+   "floorId": "lantai-1",
+   "name": "Janitor",
+   "label": "JANITOR ±0.00",
+   "category": "service",
+   "areaM2": 3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-r-me",
+   "floorId": "lantai-1",
+   "name": "R. ME",
+   "label": "R. ME ±0.00",
+   "category": "service",
+   "areaM2": 5.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-toilet-pria",
+   "floorId": "lantai-1",
+   "name": "Toilet Pria",
+   "label": "TOILET PRIA ±0.00",
+   "category": "toilet",
+   "areaM2": 26.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-wudhu-pria",
+   "floorId": "lantai-1",
+   "name": "Wudhu Pria",
+   "label": "WUDHU PRIA",
+   "category": "worship",
+   "areaM2": 2.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-wudhu-wanita",
+   "floorId": "lantai-1",
+   "name": "Wudhu Wanita",
+   "label": "WUDHU WANITA",
+   "category": "worship",
+   "areaM2": 3.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-mushola",
+   "floorId": "lantai-1",
+   "name": "Mushola",
+   "label": "MUSHOLA ±0.00 (PRIA / WANITA, SEKAT)",
+   "category": "worship",
+   "areaM2": 60.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-kecil-s1",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Kecil (sayap selatan baris utara, ke-1 dari barat)",
+   "label": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 58.1,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-kecil-s2",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Kecil (sayap selatan baris utara, ke-2 dari barat)",
+   "label": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.3,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-kecil-s3",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Kecil (sayap selatan baris utara, ke-3 dari barat)",
+   "label": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.5,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-kecil-s4",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Kecil (sayap selatan baris utara, ke-4 dari barat)",
+   "label": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.2,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kul-kecil-s5",
+   "floorId": "lantai-1",
+   "name": "R. Kul. Kecil (sayap selatan baris utara, ke-5 dari barat)",
+   "label": "R. KUL. KECIL … (nomor tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.3,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-1-r-r-kuliah-s6",
+   "floorId": "lantai-1",
+   "name": "Ruang kuliah (sayap selatan baris selatan, ke-1 dari barat)",
+   "label": "±0.00 (nama tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-1-r-r-kuliah-s7",
+   "floorId": "lantai-1",
+   "name": "Ruang kuliah (sayap selatan baris selatan, ke-2 dari barat)",
+   "label": "±0.00 (nama tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-1-r-r-kuliah-s8",
+   "floorId": "lantai-1",
+   "name": "Ruang kuliah (sayap selatan baris selatan, ke-3 dari barat)",
+   "label": "±0.00 (nama tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 56.3,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-1-r-ruang-ro",
+   "floorId": "lantai-1",
+   "name": "Ruang RO",
+   "label": "RUANG RO ±0.00",
+   "category": "unknown",
+   "areaM2": 8.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-bank",
+   "floorId": "lantai-1",
+   "name": "Bank",
+   "label": "BANK ±0.00",
+   "category": "public-service",
+   "areaM2": 46.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-stairs-3",
+   "floorId": "lantai-1",
+   "name": "Fire Stairs 3",
+   "label": "FIRE STAIRS 3",
+   "category": "stair",
+   "areaM2": 23.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lobby-3",
+   "floorId": "lantai-1",
+   "name": "Fire Lobby 3",
+   "label": "FIRE LOBBY 3 ±0.00",
+   "category": "circulation",
+   "areaM2": 8.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-1-r-fire-lift-3",
+   "floorId": "lantai-1",
+   "name": "Fire Lift 3",
+   "label": "FIRE LIFT 3",
+   "category": "lift",
+   "areaM2": 4.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-pustaka-hukum",
+   "floorId": "lantai-2",
+   "name": "Lab Pustaka Hukum",
+   "label": "LAB PUSTAKA HUKUM +5.00",
+   "category": "lab",
+   "areaM2": 58,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-lbh",
+   "floorId": "lantai-2",
+   "name": "Lab LBH",
+   "label": "LAB LBH +5.00",
+   "category": "lab",
+   "areaM2": 56.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-simulasi-pengadilan",
+   "floorId": "lantai-2",
+   "name": "Lab Simulasi Pengadilan",
+   "label": "LAB SIMULASI PENGADILAN +5.00",
+   "category": "lab",
+   "areaM2": 86.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-utara",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (baris utara)",
+   "label": "LAB. KOMPUTER +5.00",
+   "category": "lab",
+   "areaM2": 85.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-kerja-fp-sosial",
+   "floorId": "lantai-2",
+   "name": "R. Kerja FP Sosial",
+   "label": "R.KERJA FP SOSIAL +5.00",
+   "category": "office",
+   "areaM2": 177.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-ruang-timur-laut",
+   "floorId": "lantai-2",
+   "name": "Ruang timur laut (label tertutup ikon Wi-Fi)",
+   "label": "(tertutup ikon Wi-Fi; terlihat sebagian '…AT')",
+   "category": "unknown",
+   "areaM2": 88.6,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-fire-stairs-2",
+   "floorId": "lantai-2",
+   "name": "Fire Stairs 2",
+   "label": "FIRE STAIRS 2",
+   "category": "stair",
+   "areaM2": 20.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lobby-2",
+   "floorId": "lantai-2",
+   "name": "Fire Lobby 2",
+   "label": "FIRE LOBBY 2",
+   "category": "circulation",
+   "areaM2": 9.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lift-2",
+   "floorId": "lantai-2",
+   "name": "Fire Lift 2",
+   "label": "FIRE LIFT 2",
+   "category": "lift",
+   "areaM2": 3.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-sekretariat-hukum",
+   "floorId": "lantai-2",
+   "name": "Sekretariat Hukum",
+   "label": "SEKRETARIAT HUKUM +5.00",
+   "category": "office",
+   "areaM2": 77.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-ruang-tengah-2",
+   "floorId": "lantai-2",
+   "name": "Ruang baris tengah ke-2 dari barat (label tertutup ikon Wi-Fi)",
+   "label": "(tertutup ikon Wi-Fi)",
+   "category": "unknown",
+   "areaM2": 56,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-ruang-tengah-3",
+   "floorId": "lantai-2",
+   "name": "Ruang baris tengah ke-3 dari barat (label tertutup ikon Wi-Fi)",
+   "label": "(tertutup ikon Wi-Fi)",
+   "category": "unknown",
+   "areaM2": 55.8,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-r-d-klmpk-kcl-1",
+   "floorId": "lantai-2",
+   "name": "R.D. Klmpk Kcl 1",
+   "label": "R.D.KLMPK KCL 1 +5.00",
+   "category": "unknown",
+   "areaM2": 11.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-d-klmpk-kcl-2",
+   "floorId": "lantai-2",
+   "name": "R.D. Klmpk Kcl 2",
+   "label": "R.D.KLMPK KCL 2 +5.00",
+   "category": "unknown",
+   "areaM2": 11,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-konsl-anak",
+   "floorId": "lantai-2",
+   "name": "Konsl. Anak",
+   "label": "KONSL. ANAK +5.00",
+   "category": "unknown",
+   "areaM2": 11.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-diagnostik",
+   "floorId": "lantai-2",
+   "name": "Lab Diagnostik",
+   "label": "LAB DIAGNOSTIK +5.00",
+   "category": "lab",
+   "areaM2": 9.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-area-utara-toilet-wanita",
+   "floorId": "lantai-2",
+   "name": "Area tanpa label terbaca (utara Toilet Wanita)",
+   "label": "(tertutup ikon Wi-Fi)",
+   "category": "unknown",
+   "areaM2": 21.7,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-r-me-2",
+   "floorId": "lantai-2",
+   "name": "R. ME 2",
+   "label": "R.ME 2",
+   "category": "service",
+   "areaM2": 5.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-toilet-wanita",
+   "floorId": "lantai-2",
+   "name": "Toilet Wanita",
+   "label": "TOILET WANITA",
+   "category": "toilet",
+   "areaM2": 14.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-ruang-timur-tengah",
+   "floorId": "lantai-2",
+   "name": "Ruang timur baris tengah (label tertutup ikon Wi-Fi)",
+   "label": "(tertutup ikon Wi-Fi; terlihat sebagian 'R… …URAN')",
+   "category": "unknown",
+   "areaM2": 59.1,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-toilet-accessible-utara",
+   "floorId": "lantai-2",
+   "name": "Toilet Accessible (utara)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 6.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-tangga-2",
+   "floorId": "lantai-2",
+   "name": "Tangga 2",
+   "label": "TANGGA 2",
+   "category": "stair",
+   "areaM2": 46,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-gudang",
+   "floorId": "lantai-2",
+   "name": "Gudang",
+   "label": "GUDANG",
+   "category": "storage",
+   "areaM2": 9.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lift-1",
+   "floorId": "lantai-2",
+   "name": "Lift 1",
+   "label": "LIFT 1",
+   "category": "lift",
+   "areaM2": 5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lobby-1",
+   "floorId": "lantai-2",
+   "name": "Fire Lobby 1",
+   "label": "FIRE LOBBY 1",
+   "category": "circulation",
+   "areaM2": 10.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lift-1",
+   "floorId": "lantai-2",
+   "name": "Fire Lift 1",
+   "label": "FIRE LIFT 1",
+   "category": "lift",
+   "areaM2": 3.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-stairs-1",
+   "floorId": "lantai-2",
+   "name": "Fire Stairs 1",
+   "label": "FIRE STAIRS 1",
+   "category": "stair",
+   "areaM2": 18.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-tangga-1",
+   "floorId": "lantai-2",
+   "name": "Tangga 1",
+   "label": "TANGGA 1",
+   "category": "stair",
+   "areaM2": 46,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-toilet-accessible-selatan",
+   "floorId": "lantai-2",
+   "name": "Toilet Accessible (selatan)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 3.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-janitor",
+   "floorId": "lantai-2",
+   "name": "Janitor",
+   "label": "JANITOR",
+   "category": "service",
+   "areaM2": 2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-me",
+   "floorId": "lantai-2",
+   "name": "R. ME",
+   "label": "R.ME",
+   "category": "service",
+   "areaM2": 5.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-selasar-toilet-selatan",
+   "floorId": "lantai-2",
+   "name": "Selasar tanpa label (antara Janitor dan Toilet Pria)",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 5.7,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-toilet-pria",
+   "floorId": "lantai-2",
+   "name": "Toilet Pria",
+   "label": "TOILET PRIA",
+   "category": "toilet",
+   "areaM2": 15.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-tek-informasi",
+   "floorId": "lantai-2",
+   "name": "R. Tek. Informasi, Server, CCTV",
+   "label": "R. TEK. INFORMASI, SERVER, CCTV +5.00",
+   "category": "service",
+   "areaM2": 78.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-tek-sw-1",
+   "floorId": "lantai-2",
+   "name": "Ruang kecil 'R.KA…' (sudut barat daya R. Tek. Informasi)",
+   "label": "R.KA… (tidak terbaca penuh)",
+   "category": "unknown",
+   "areaM2": 6.8,
+   "nameConfidence": "UNKNOWN"
+  },
+  {
+   "id": "lantai-2-r-r-tek-sw-2",
+   "floorId": "lantai-2",
+   "name": "R. Server (R. Tek. Informasi, tengah)",
+   "label": "R.SERVER (kabur)",
+   "category": "service",
+   "areaM2": 3.7,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-r-tek-sw-3",
+   "floorId": "lantai-2",
+   "name": "R. Server (R. Tek. Informasi, selatan)",
+   "label": "R.SERVER (kabur)",
+   "category": "service",
+   "areaM2": 3.8,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-2-r-r-gambar-teknik-manual",
+   "floorId": "lantai-2",
+   "name": "R. Gambar Teknik (Manual)",
+   "label": "R.GAMBAR TEKNIK (MANUAL)",
+   "category": "lab",
+   "areaM2": 59.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-3d-printer",
+   "floorId": "lantai-2",
+   "name": "R. 3D Printer",
+   "label": "R.3D PRINTER",
+   "category": "lab",
+   "areaM2": 6.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-lab-gambar",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (Lab Gambar)",
+   "label": "LAB KOMPUTER (LAB GAMBAR) +5.00",
+   "category": "lab",
+   "areaM2": 103.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-asisten-laboran-gambar",
+   "floorId": "lantai-2",
+   "name": "R. Asisten Laboran (Lab Gambar)",
+   "label": "R.ASISTEN LABORAN",
+   "category": "office",
+   "areaM2": 7.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-kepala-lab-gambar",
+   "floorId": "lantai-2",
+   "name": "R. Kepala Lab (Lab Gambar)",
+   "label": "R.KEPALA LAB",
+   "category": "office",
+   "areaM2": 6.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-praktikum-non-komputer",
+   "floorId": "lantai-2",
+   "name": "R. Praktikum Non Komputer",
+   "label": "R.PRAKTIKUM NON KOMPUTER",
+   "category": "lab",
+   "areaM2": 33.4,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-lab-statistik",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (Lab Statistik)",
+   "label": "LAB KOMPUTER (LAB STATISTIK) +5.00",
+   "category": "lab",
+   "areaM2": 127.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-asisten-laboran-statistik",
+   "floorId": "lantai-2",
+   "name": "R. Asisten Laboran (Lab Statistik)",
+   "label": "R.ASISTEN LABORAN",
+   "category": "office",
+   "areaM2": 5.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-server",
+   "floorId": "lantai-2",
+   "name": "R. Server",
+   "label": "R.SERVER",
+   "category": "service",
+   "areaM2": 2.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-kepala-lab-statistik",
+   "floorId": "lantai-2",
+   "name": "R. Kepala Lab (Lab Statistik)",
+   "label": "R.KEPALA LAB",
+   "category": "office",
+   "areaM2": 6.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-stairs-3",
+   "floorId": "lantai-2",
+   "name": "Fire Stairs 3",
+   "label": "FIRE STAIRS 3",
+   "category": "stair",
+   "areaM2": 24.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lobby-3",
+   "floorId": "lantai-2",
+   "name": "Fire Lobby 3",
+   "label": "FIRE LOBBY 3",
+   "category": "circulation",
+   "areaM2": 7.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-fire-lift-3",
+   "floorId": "lantai-2",
+   "name": "Fire Lift 3",
+   "label": "FIRE LIFT 3",
+   "category": "lift",
+   "areaM2": 4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-elektro",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (Elektro)",
+   "label": "LAB KOMPUTER (ELEKTRO) +5.00",
+   "category": "lab",
+   "areaM2": 106.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-asisten-laboran-elektro",
+   "floorId": "lantai-2",
+   "name": "R. Asisten Laboran (Lab Elektro)",
+   "label": "R.ASISTEN LABORAN +5.00",
+   "category": "office",
+   "areaM2": 25.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-r-kepala-lab-elektro",
+   "floorId": "lantai-2",
+   "name": "R. Kepala Lab (Lab Elektro)",
+   "label": "R.KEPALA LAB +5.00",
+   "category": "office",
+   "areaM2": 6.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-bahasa-barat",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (Bahasa) — bagian barat",
+   "label": "LAB KOMPUTER (BAHASA) +5.00 (melintang di atas dinding pemisah)",
+   "category": "lab",
+   "areaM2": 70.6,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-2-r-lab-komputer-bahasa-timur",
+   "floorId": "lantai-2",
+   "name": "Lab Komputer (Bahasa) — bagian timur",
+   "label": "LAB KOMPUTER (BAHASA) +5.00 (melintang di atas dinding pemisah)",
+   "category": "lab",
+   "areaM2": 73,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-2-r-koridor",
+   "floorId": "lantai-2",
+   "name": "Koridor",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 374,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-kitchen",
+   "floorId": "lantai-4",
+   "name": "Kitchen",
+   "label": "KITCHEN +12.00",
+   "category": "lab",
+   "areaM2": 28.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-cold-room-pangan",
+   "floorId": "lantai-4",
+   "name": "Cold Room Pangan",
+   "label": "COLD ROOM PANGAN +12.00",
+   "category": "service",
+   "areaM2": 26.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-c",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Food Tech Lab C)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 6.5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-food-tech-lab-c",
+   "floorId": "lantai-4",
+   "name": "Food Tech Lab C",
+   "label": "FOOD TECH LAB C +12.00",
+   "category": "lab",
+   "areaM2": 133,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-b",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Food Tech Lab B)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 6.4,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-food-tech-lab-b",
+   "floorId": "lantai-4",
+   "name": "Food Tech Lab B",
+   "label": "FOOD TECH LAB B +12.00",
+   "category": "lab",
+   "areaM2": 171.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-food-tech-lab-a",
+   "floorId": "lantai-4",
+   "name": "Food Tech Lab A",
+   "label": "FOOD TECH LAB A +12.00",
+   "category": "lab",
+   "areaM2": 165.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-koridor-ftb",
+   "floorId": "lantai-4",
+   "name": "Koridor FTB",
+   "label": "KORIDOR FTB +12.00",
+   "category": "circulation",
+   "areaM2": 153.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-stairs-2",
+   "floorId": "lantai-4",
+   "name": "Fire Stairs 2",
+   "label": "FIRE STAIRS 2",
+   "category": "stair",
+   "areaM2": 23.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lobby-2",
+   "floorId": "lantai-4",
+   "name": "Fire Lobby 2",
+   "label": "FIRE LOBBY 2",
+   "category": "circulation",
+   "areaM2": 7.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lift-2",
+   "floorId": "lantai-4",
+   "name": "Fire Lift 2",
+   "label": "FIRE LIFT 2",
+   "category": "lift",
+   "areaM2": 4.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-r-timbang-pangan",
+   "floorId": "lantai-4",
+   "name": "R. Timbang Pangan",
+   "label": "R. TIMBANG PANGAN +12.00",
+   "category": "lab",
+   "areaM2": 34,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-food-tech-lab-d",
+   "floorId": "lantai-4",
+   "name": "Food Tech Lab D",
+   "label": "FOOD TECH LAB D +12.00",
+   "category": "lab",
+   "areaM2": 132.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-d",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Food Tech Lab D)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 7,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-r-teknisi",
+   "floorId": "lantai-4",
+   "name": "R. Teknisi",
+   "label": "R. TEKNISI +12.00",
+   "category": "office",
+   "areaM2": 48.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-gudang-1",
+   "floorId": "lantai-4",
+   "name": "Gudang 1",
+   "label": "GUDANG 1 +12.00",
+   "category": "storage",
+   "areaM2": 25.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-koridor",
+   "floorId": "lantai-4",
+   "name": "Koridor",
+   "label": "KORIDOR +12.00",
+   "category": "circulation",
+   "areaM2": 230.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-gudang-2",
+   "floorId": "lantai-4",
+   "name": "Gudang 2",
+   "label": "GUDANG 2 +12.00",
+   "category": "storage",
+   "areaM2": 21.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-r-me-2",
+   "floorId": "lantai-4",
+   "name": "R. ME 2",
+   "label": "R.ME 2",
+   "category": "service",
+   "areaM2": 5.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-toilet-wanita",
+   "floorId": "lantai-4",
+   "name": "Toilet Wanita",
+   "label": "TOILET WANITA",
+   "category": "toilet",
+   "areaM2": 32.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-toilet-accessible-utara",
+   "floorId": "lantai-4",
+   "name": "Toilet Accessible (utara)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 2.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-tangga-2",
+   "floorId": "lantai-4",
+   "name": "Tangga 2",
+   "label": "TANGGA 2",
+   "category": "stair",
+   "areaM2": 43.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-gudang-inti",
+   "floorId": "lantai-4",
+   "name": "Gudang",
+   "label": "GUDANG",
+   "category": "storage",
+   "areaM2": 17.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-lift-1",
+   "floorId": "lantai-4",
+   "name": "Lift 1",
+   "label": "LIFT 1",
+   "category": "lift",
+   "areaM2": 5.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lobby-1",
+   "floorId": "lantai-4",
+   "name": "Fire Lobby 1",
+   "label": "FIRE LOBBY 1",
+   "category": "circulation",
+   "areaM2": 11.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lift-1",
+   "floorId": "lantai-4",
+   "name": "Fire Lift 1",
+   "label": "FIRE LIFT 1",
+   "category": "lift",
+   "areaM2": 3.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-stairs-1",
+   "floorId": "lantai-4",
+   "name": "Fire Stairs 1",
+   "label": "FIRE STAIRS 1",
+   "category": "stair",
+   "areaM2": 18.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-tangga-1",
+   "floorId": "lantai-4",
+   "name": "Tangga 1",
+   "label": "TANGGA 1",
+   "category": "stair",
+   "areaM2": 43.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-toilet-accessible-selatan",
+   "floorId": "lantai-4",
+   "name": "Toilet Accessible (selatan)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 4.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-janitor",
+   "floorId": "lantai-4",
+   "name": "Janitor",
+   "label": "JANITOR",
+   "category": "service",
+   "areaM2": 2.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-r-me",
+   "floorId": "lantai-4",
+   "name": "R. ME",
+   "label": "R.ME",
+   "category": "service",
+   "areaM2": 3.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-toilet-pria",
+   "floorId": "lantai-4",
+   "name": "Toilet Pria",
+   "label": "TOILET PRIA",
+   "category": "toilet",
+   "areaM2": 15,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-autoklaf-pangan",
+   "floorId": "lantai-4",
+   "name": "Autoklaf Pangan",
+   "label": "AUTOKLAF PANGAN +12.00",
+   "category": "lab",
+   "areaM2": 25.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-instrument-pangan",
+   "floorId": "lantai-4",
+   "name": "Instrument Pangan",
+   "label": "INSTRUMENT PANGAN +12.00",
+   "category": "lab",
+   "areaM2": 20.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-koridor-selatan",
+   "floorId": "lantai-4",
+   "name": "Koridor sayap selatan",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 82,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kerja-lab-sw",
+   "floorId": "lantai-4",
+   "name": "Ruang Kerja Lab (sayap selatan, barat)",
+   "label": "RUANG KERJA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 49.5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-sw-2",
+   "floorId": "lantai-4",
+   "name": "Ruang (label tidak terbaca)",
+   "label": null,
+   "category": "unknown",
+   "areaM2": 10.4,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-lab-sist-kerja-ergonomi",
+   "floorId": "lantai-4",
+   "name": "Lab Sist. Kerja & Ergonomi",
+   "label": "LAB SIST. KERJA & ERGONOMI +12.00",
+   "category": "lab",
+   "areaM2": 123.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-s-diskusi",
+   "floorId": "lantai-4",
+   "name": "Ruang (label kecil, kemungkinan Ruang Diskusi)",
+   "label": "RUANG DISKUSI? (teks kecil)",
+   "category": "office",
+   "areaM2": 24.6,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-s2",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Lab Sist. Kerja)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 9.4,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-s4",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Lab Telekomunikasi)",
+   "label": "RUANG KEPALA LAB",
+   "category": "office",
+   "areaM2": 7.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-lab-telekomunikasi",
+   "floorId": "lantai-4",
+   "name": "Lab Telekomunikasi",
+   "label": "LAB TELE…KOMUNIKASI +12.00 (terpotong)",
+   "category": "lab",
+   "areaM2": 129,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-fire-stairs-3",
+   "floorId": "lantai-4",
+   "name": "Fire Stairs 3",
+   "label": "FIRE STAIRS 3",
+   "category": "stair",
+   "areaM2": 25.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lobby-3",
+   "floorId": "lantai-4",
+   "name": "Fire Lobby 3",
+   "label": "FIRE LOBBY 3",
+   "category": "circulation",
+   "areaM2": 9.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-fire-lift-3",
+   "floorId": "lantai-4",
+   "name": "Fire Lift 3",
+   "label": "FIRE LIFT 3",
+   "category": "lift",
+   "areaM2": 4.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-lab-konst-mesin",
+   "floorId": "lantai-4",
+   "name": "Lab Konst. Mesin & Perancangan",
+   "label": "LAB KONST. MESIN & PERANCANGAN +12.00",
+   "category": "lab",
+   "areaM2": 72.2,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-s3",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Lab Konst. Mesin)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 8.8,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-area-asisten",
+   "floorId": "lantai-4",
+   "name": "Area Asisten",
+   "label": "AREA ASISTEN (teks kecil)",
+   "category": "office",
+   "areaM2": 9.8,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-s3b",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (selatan Lab Konst. Mesin)",
+   "label": "RUANG KEPALA LAB (teks kecil, kabur)",
+   "category": "office",
+   "areaM2": 5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-s3-bawah",
+   "floorId": "lantai-4",
+   "name": "Ruang (label tidak terbaca, selatan Lab Konst. Mesin)",
+   "label": null,
+   "category": "unknown",
+   "areaM2": 22.5,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-lab-fisika",
+   "floorId": "lantai-4",
+   "name": "Lab Fisika",
+   "label": "LAB FISIKA +12.00",
+   "category": "lab",
+   "areaM2": 85,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-lab-penelitian-ta-elektro",
+   "floorId": "lantai-4",
+   "name": "Lab Penelitian & Tugas Akhir Elektro",
+   "label": "LAB PENELITIAN & TUGAS AKHIR ELEKTRO +12.00",
+   "category": "lab",
+   "areaM2": 61.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-4-r-ruang-kepala-lab-s5",
+   "floorId": "lantai-4",
+   "name": "Ruang Kepala Lab (Lab Elektro)",
+   "label": "RUANG KEPALA LAB (teks kecil)",
+   "category": "office",
+   "areaM2": 7.2,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-4-r-ruang-tenggara",
+   "floorId": "lantai-4",
+   "name": "Ruang tenggara (label tertutup ikon Wi-Fi)",
+   "label": "+12.00 (nama tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 75.6,
+   "nameConfidence": "UNKNOWN"
+  },
+  {
+   "id": "lantai-5-r-r-sensori",
+   "floorId": "lantai-5",
+   "name": "R. Sensori",
+   "label": "R. SENSORI +15.50",
+   "category": "lab",
+   "areaM2": 58.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-mikroskop-a",
+   "floorId": "lantai-5",
+   "name": "Mikroskop A",
+   "label": "MIKROSKOP A +15.50",
+   "category": "lab",
+   "areaM2": 24.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-teaching-lab-a",
+   "floorId": "lantai-5",
+   "name": "Teaching Lab A",
+   "label": "TEACHING LAB A +15.50",
+   "category": "lab",
+   "areaM2": 284,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-loker",
+   "floorId": "lantai-5",
+   "name": "Loker",
+   "label": "LOKER +15.50",
+   "category": "storage",
+   "areaM2": 86.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-teaching-lab-b",
+   "floorId": "lantai-5",
+   "name": "Teaching Lab B",
+   "label": "TEACHING LAB B +15.50",
+   "category": "lab",
+   "areaM2": 260.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-stairs-2",
+   "floorId": "lantai-5",
+   "name": "Fire Stairs 2",
+   "label": "FIRE STAIRS 2",
+   "category": "stair",
+   "areaM2": 21.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lobby-2",
+   "floorId": "lantai-5",
+   "name": "Fire Lobby 2",
+   "label": "FIRE LOBBY 2",
+   "category": "circulation",
+   "areaM2": 9.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lift-2",
+   "floorId": "lantai-5",
+   "name": "Fire Lift 2",
+   "label": "FIRE LIFT 2",
+   "category": "lift",
+   "areaM2": 3.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-me-2",
+   "floorId": "lantai-5",
+   "name": "R. ME 2",
+   "label": "R.ME 2",
+   "category": "service",
+   "areaM2": 2.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-toilet-wanita",
+   "floorId": "lantai-5",
+   "name": "Toilet Wanita",
+   "label": "TOILET WANITA",
+   "category": "toilet",
+   "areaM2": 32.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-mikroskop-b",
+   "floorId": "lantai-5",
+   "name": "Mikroskop B",
+   "label": "MIKROSKOP B +15.50",
+   "category": "lab",
+   "areaM2": 31.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-toilet-accessible-utara",
+   "floorId": "lantai-5",
+   "name": "Toilet Accessible (utara)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 5.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-tangga-2",
+   "floorId": "lantai-5",
+   "name": "Tangga 2",
+   "label": "TANGGA 2",
+   "category": "stair",
+   "areaM2": 47.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-gudang",
+   "floorId": "lantai-5",
+   "name": "Gudang",
+   "label": "GUDANG",
+   "category": "storage",
+   "areaM2": 9.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-lift-1",
+   "floorId": "lantai-5",
+   "name": "Lift 1",
+   "label": "LIFT 1",
+   "category": "lift",
+   "areaM2": 5.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lobby-1",
+   "floorId": "lantai-5",
+   "name": "Fire Lobby 1",
+   "label": "FIRE LOBBY 1",
+   "category": "circulation",
+   "areaM2": 11.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lift-1",
+   "floorId": "lantai-5",
+   "name": "Fire Lift 1",
+   "label": "FIRE LIFT 1",
+   "category": "lift",
+   "areaM2": 4.7,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-stairs-1",
+   "floorId": "lantai-5",
+   "name": "Fire Stairs 1",
+   "label": "FIRE STAIRS 1",
+   "category": "stair",
+   "areaM2": 20.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-tangga-1",
+   "floorId": "lantai-5",
+   "name": "Tangga 1",
+   "label": "TANGGA 1",
+   "category": "stair",
+   "areaM2": 44.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-toilet-accessible-selatan",
+   "floorId": "lantai-5",
+   "name": "Toilet Accessible (selatan)",
+   "label": "TOILET ACCESSIBLE",
+   "category": "toilet",
+   "areaM2": 4.1,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-janitor",
+   "floorId": "lantai-5",
+   "name": "Janitor",
+   "label": "JANITOR",
+   "category": "service",
+   "areaM2": 2.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-me",
+   "floorId": "lantai-5",
+   "name": "R. ME",
+   "label": "R.ME",
+   "category": "service",
+   "areaM2": 5.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-selasar-toilet-selatan",
+   "floorId": "lantai-5",
+   "name": "Selasar tanpa label (antara Janitor dan Toilet Pria)",
+   "label": null,
+   "category": "circulation",
+   "areaM2": 7.3,
+   "nameConfidence": "ESTIMATED"
+  },
+  {
+   "id": "lantai-5-r-toilet-pria",
+   "floorId": "lantai-5",
+   "name": "Toilet Pria",
+   "label": "TOILET PRIA",
+   "category": "toilet",
+   "areaM2": 13.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-kuliah-19",
+   "floorId": "lantai-5",
+   "name": "R. Kuliah …19 (label sebagian tertutup ikon Wi-Fi)",
+   "label": "R. KULIA… …AL 19 +15.50 (sebagian tertutup ikon Wi-Fi)",
+   "category": "classroom",
+   "areaM2": 76.3,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-5-r-lab-perancangan-otomasi",
+   "floorId": "lantai-5",
+   "name": "Lab Perancangan & Otomasi Sist. Industri",
+   "label": "LAB PERANCANGAN & OTOMASI SIST INDUSTRI +15.50",
+   "category": "lab",
+   "areaM2": 148.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-server-perancangan",
+   "floorId": "lantai-5",
+   "name": "R. Server (Lab Perancangan)",
+   "label": "R. SERVER",
+   "category": "service",
+   "areaM2": 3.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-ruang-diskusi-perancangan",
+   "floorId": "lantai-5",
+   "name": "Ruang Diskusi (Lab Perancangan)",
+   "label": "RUANG DISKUSI",
+   "category": "unknown",
+   "areaM2": 25,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-kepala-lab-perancangan",
+   "floorId": "lantai-5",
+   "name": "R. Kepala Lab (Lab Perancangan)",
+   "label": "R. KEPALA LAB",
+   "category": "office",
+   "areaM2": 9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-prak-tata-letak-pabrik",
+   "floorId": "lantai-5",
+   "name": "R. Prak. Tata Letak Pabrik",
+   "label": "R. PRAK. TATA LETAK PABRIK",
+   "category": "lab",
+   "areaM2": 40.1,
+   "nameConfidence": "OBSERVED"
+  },
+  {
+   "id": "lantai-5-r-lab-sistem-produksi",
+   "floorId": "lantai-5",
+   "name": "Lab Sistem Produksi",
+   "label": "LAB SISTEM PRODUKSI +15.50",
+   "category": "lab",
+   "areaM2": 79.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-ruang-diskusi-produksi",
+   "floorId": "lantai-5",
+   "name": "Ruang Diskusi (Lab Sistem Produksi)",
+   "label": "RUANG DISKUSI",
+   "category": "unknown",
+   "areaM2": 25.3,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-galeri-ruang-tunggu",
+   "floorId": "lantai-5",
+   "name": "Galeri / Ruang Tunggu",
+   "label": "GALERI/RUANG TUNGGU; ADMIN",
+   "category": "circulation",
+   "areaM2": 16.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-kepala-lab-produksi",
+   "floorId": "lantai-5",
+   "name": "R. Kepala Lab (Lab Sistem Produksi)",
+   "label": "R. KEPALA LAB",
+   "category": "office",
+   "areaM2": 6.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-stairs-3",
+   "floorId": "lantai-5",
+   "name": "Fire Stairs 3",
+   "label": "FIRE STAIRS 3",
+   "category": "stair",
+   "areaM2": 23.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lobby-3",
+   "floorId": "lantai-5",
+   "name": "Fire Lobby 3",
+   "label": "FIRE LOBBY 3",
+   "category": "circulation",
+   "areaM2": 9.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-fire-lift-3",
+   "floorId": "lantai-5",
+   "name": "Fire Lift 3",
+   "label": "FIRE LIFT 3",
+   "category": "lift",
+   "areaM2": 4.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-lab-inovasi-sistem-industri",
+   "floorId": "lantai-5",
+   "name": "Lab Inovasi Sistem Industri",
+   "label": "LAB INOVASI SISTEM INDUSTRI +15.50; AREA ASISTEN",
+   "category": "lab",
+   "areaM2": 136.5,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-ruang-kepala-lab-inovasi",
+   "floorId": "lantai-5",
+   "name": "Ruang Kepala Lab (Lab Inovasi)",
+   "label": "RUANG KEPALA LAB",
+   "category": "office",
+   "areaM2": 9.4,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-diskusi-inovasi",
+   "floorId": "lantai-5",
+   "name": "R. Diskusi (Lab Inovasi)",
+   "label": "R. DISKUSI",
+   "category": "unknown",
+   "areaM2": 33.6,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-r-penyimpanan-modul",
+   "floorId": "lantai-5",
+   "name": "R. Penyimpanan Modul",
+   "label": "R. PENYIMPANAN MODUL +15.50",
+   "category": "storage",
+   "areaM2": 33.8,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-workshop-ft-industri",
+   "floorId": "lantai-5",
+   "name": "Workshop FT Industri",
+   "label": "WORKSHOP FT INDUSTRI +15.50",
+   "category": "lab",
+   "areaM2": 74,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-koridor-ftb",
+   "floorId": "lantai-5",
+   "name": "Koridor FTB",
+   "label": "KORIDOR FTB +15.50",
+   "category": "circulation",
+   "areaM2": 183.9,
+   "nameConfidence": "VERIFIED"
+  },
+  {
+   "id": "lantai-5-r-koridor",
+   "floorId": "lantai-5",
+   "name": "Koridor",
+   "label": "KORIDOR",
+   "category": "circulation",
+   "areaM2": 294.3,
+   "nameConfidence": "VERIFIED"
+  }
+ ]
+}

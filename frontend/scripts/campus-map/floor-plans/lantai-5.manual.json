@@ -1,0 +1,1572 @@
+{
+  "floorId": "lantai-5",
+  "note": "Koreksi tangan untuk extract.py. Koordinat dalam piksel denah asli Lantai-5-BSD3.jpg (x ke kanan, y ke bawah). Setiap entri di sini adalah keputusan manusia yang tercatat; nilai otomatis ada di keluaran.",
+  "floorToFloorM": {
+    "value": 3.5,
+    "confidence": "ESTIMATED",
+    "basis": "Elevasi Lantai 6 tidak tertulis; disamakan dengan +12.00 → +15.50 (Lantai 4 → 5, VERIFIED)."
+  },
+  "slabThicknessM": 0.25,
+  "minNetworkPx": 600,
+  "splitBarStepsPx": 6,
+  "excludeBoxes": [
+    {
+      "id": "daun-pintu-mikroskop-a",
+      "box": [
+        1730,
+        903,
+        1764,
+        914
+      ],
+      "note": "Daun pintu Mikroskop A (posisi terbuka, mendatar) terbaca sebagai dinding — dibuang."
+    },
+    {
+      "id": "daun-pintu-ganda-tata-letak",
+      "box": [
+        2110,
+        2561,
+        2130,
+        2571
+      ],
+      "note": "Daun atas pintu dua daun R. Prak Tata Letak Pabrik (posisi terbuka, mendatar ke barat) terbaca sebagai dinding tipis — dibuang."
+    },
+    {
+      "id": "daun-pintu-ganda-galeri-utara",
+      "box": [
+        2485,
+        2471,
+        2501,
+        2479
+      ],
+      "note": "Daun utara pintu dua daun Lab Sistem Produksi | Galeri (posisi terbuka, mendatar ke barat) terbaca sebagai dinding tipis — dibuang."
+    },
+    {
+      "id": "daun-pintu-ganda-galeri-selatan",
+      "box": [
+        2485,
+        2554,
+        2501,
+        2562
+      ],
+      "note": "Daun selatan pintu dua daun Lab Sistem Produksi | Galeri (posisi terbuka) terbaca sebagai dinding tipis — dibuang."
+    }
+  ],
+  "excludeFurnitureBoxes": [],
+  "extraWalls": [
+    {
+      "id": "sensori-lab-a-atas",
+      "px": [
+        [
+          1769,
+          335
+        ],
+        [
+          1769,
+          372
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Ujung atas dinding garis ganda R. Sensori | Teaching Lab A (x≈1766–1772) di bawah kolom — tidak lolos detektor."
+    },
+    {
+      "id": "timur-cabang-koridor-timur",
+      "px": [
+        [
+          3261,
+          1595
+        ],
+        [
+          3261,
+          1765
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Garis ganda tipis (x≈3257–3266; garis kedua x≈3291–3297) yang menutup cabang koridor antara blok lift dan Fire Lobby 1 dari ceruk luar di sisi timur. Jenisnya (dinding/kaca/railing) tidak tertulis."
+    },
+    {
+      "id": "barat-fire-lobby-1-atas",
+      "px": [
+        [
+          3098,
+          1786
+        ],
+        [
+          3098,
+          1815
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Sambungan dinding barat Fire Lobby 1 ke kolom."
+    },
+    {
+      "id": "barat-toilet-accessible-selatan",
+      "px": [
+        [
+          3097,
+          2368
+        ],
+        [
+          3097,
+          2455
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding barat Toilet Accessible (selatan): garis ganda berongga (x≈3094 & 3100) — tidak lolos detektor."
+    },
+    {
+      "id": "timur-mikroskop-a-bawah",
+      "px": [
+        [
+          1769,
+          905
+        ],
+        [
+          1769,
+          960
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding garis ganda Mikroskop A | Teaching Lab A di bawah pintu (y≈910–958)."
+    },
+    {
+      "id": "timur-fire-lobby-2",
+      "px": [
+        [
+          1434,
+          790
+        ],
+        [
+          1434,
+          830
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Sambungan dinding timur Fire Lobby 2 di bawah kolom."
+    },
+    {
+      "id": "timur-loker-bawah",
+      "px": [
+        [
+          2932,
+          750
+        ],
+        [
+          2932,
+          800
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Ujung bawah dinding timur Loker (garis ganda berongga x≈2928–2937)."
+    },
+    {
+      "id": "barat-r-me-2",
+      "px": [
+        [
+          3090,
+          1025
+        ],
+        [
+          3090,
+          1075
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding barat R. ME 2: garis ganda berongga (x≈3086–3094) — tidak lolos detektor."
+    },
+    {
+      "id": "barat-r-server-perancangan",
+      "px": [
+        [
+          1424,
+          2264
+        ],
+        [
+          1424,
+          2342
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding barat R. Server (garis ganda tipis x≈1419–1429, abu-abu terang) — tidak lolos detektor garis ganda."
+    },
+    {
+      "id": "selatan-r-server-perancangan",
+      "px": [
+        [
+          1450,
+          2368
+        ],
+        [
+          1478,
+          2368
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding selatan R. Server antara kolom dan pintu (ruas pendek, di bawah panjang minimum detektor)."
+    },
+    {
+      "id": "barat-ruang-diskusi-perancangan",
+      "px": [
+        [
+          1515,
+          2354
+        ],
+        [
+          1515,
+          2472
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Dinding barat Ruang Diskusi (Lab Perancangan), garis ganda tipis — menggantikan pintu ganda palsu."
+    },
+    {
+      "id": "timur-ruang-diskusi-perancangan",
+      "px": [
+        [
+          1766,
+          2264
+        ],
+        [
+          1766,
+          2430
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding Ruang Diskusi | R. Kepala Lab (Lab Perancangan): garis ganda x≈1760–1772 berisi arsir terang — tidak lolos detektor."
+    },
+    {
+      "id": "selatan-r-kepala-lab-perancangan-barat",
+      "px": [
+        [
+          1764,
+          2387
+        ],
+        [
+          1792,
+          2387
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Ujung barat dinding selatan R. Kepala Lab (Lab Perancangan) yang menyatu dengan garis meja — tidak lolos detektor."
+    },
+    {
+      "id": "timur-fire-lobby-3-atas",
+      "px": [
+        [
+          1435,
+          2824
+        ],
+        [
+          1435,
+          2850
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Pangkal atas dinding timur Fire Lobby 3 di bawah kolom (terputus oleh daun pintu yang digambar di sebelahnya)."
+    },
+    {
+      "id": "timur-ruang-kepala-lab-inovasi-atas",
+      "px": [
+        [
+          1558,
+          3046
+        ],
+        [
+          1558,
+          3084
+        ]
+      ],
+      "thicknessPx": 6,
+      "kind": "interior",
+      "note": "Ujung atas dinding timur Ruang Kepala Lab (Lab Inovasi), garis ganda tipis yang menempel meja."
+    },
+    {
+      "id": "barat-r-diskusi-inovasi-utara",
+      "px": [
+        [
+          2099,
+          2826
+        ],
+        [
+          2099,
+          2840
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding barat R. Diskusi (Lab Inovasi) antara kolom dan pintu utara — garis ganda tipis x≈2095–2104."
+    },
+    {
+      "id": "barat-r-diskusi-inovasi",
+      "px": [
+        [
+          2099,
+          2877
+        ],
+        [
+          2099,
+          3108
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding barat R. Diskusi (Lab Inovasi), garis ganda tipis x≈2095–2104 — tidak lolos detektor."
+    },
+    {
+      "id": "barat-r-diskusi-inovasi-selatan",
+      "px": [
+        [
+          2099,
+          3135
+        ],
+        [
+          2099,
+          3163
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding barat R. Diskusi (Lab Inovasi) antara kolom dan pintu selatan."
+    },
+    {
+      "id": "barat-r-diskusi-inovasi-ujung",
+      "px": [
+        [
+          2099,
+          3203
+        ],
+        [
+          2099,
+          3214
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Ujung dinding barat R. Diskusi (Lab Inovasi) di bawah pintu selatan."
+    },
+    {
+      "id": "timur-r-prak-tata-letak-pabrik",
+      "px": [
+        [
+          2140,
+          2262
+        ],
+        [
+          2140,
+          2567
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding R. Prak Tata Letak Pabrik | Lab Sistem Produksi: garis ganda tipis x≈2136–2145 — tidak lolos detektor."
+    },
+    {
+      "id": "selatan-lab-sistem-produksi-barat",
+      "px": [
+        [
+          2080,
+          2676
+        ],
+        [
+          2150,
+          2676
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding selatan menerus di samping kolom (menggantikan pintu ganda palsu)."
+    },
+    {
+      "id": "selatan-r-kepala-lab-produksi",
+      "px": [
+        [
+          2634,
+          2589
+        ],
+        [
+          2768,
+          2589
+        ]
+      ],
+      "thicknessPx": 7,
+      "kind": "interior",
+      "note": "Dinding R. Kepala Lab (Lab Produksi) | area Admin — menyatu dengan garis meja admin, tidak lolos detektor."
+    },
+    {
+      "id": "timur-r-kepala-lab-produksi-admin",
+      "px": [
+        [
+          2763,
+          2525
+        ],
+        [
+          2763,
+          2655
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding timur R. Kepala Lab dan area Admin (garis ganda x≈2758–2767) hingga kolom."
+    },
+    {
+      "id": "batas-r-penyimpanan-modul-workshop",
+      "px": [
+        [
+          2432,
+          2825
+        ],
+        [
+          2432,
+          3032
+        ]
+      ],
+      "thicknessPx": 10,
+      "kind": "interior",
+      "note": "Dinding R. Penyimpanan Modul | Workshop FT Industri: garis ganda tipis menerus tanpa pintu — tidak lolos detektor."
+    },
+    {
+      "id": "selatan-ruang-diskusi-perancangan",
+      "px": [
+        [
+          1512,
+          2469
+        ],
+        [
+          1675,
+          2469
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Dinding selatan Ruang Diskusi (Lab Perancangan) yang menyatu dengan bangku/lemari di bawahnya — tidak lolos detektor."
+    },
+    {
+      "id": "timur-r-prak-tata-letak-pabrik-bawah",
+      "px": [
+        [
+          2140,
+          2648
+        ],
+        [
+          2140,
+          2674
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Ujung bawah dinding R. Prak Tata Letak | Lab Sistem Produksi di bawah pintu dua daun (menyatu dengan lemari)."
+    },
+    {
+      "id": "selatan-lab-inovasi-barat",
+      "px": [
+        [
+          1432,
+          3217
+        ],
+        [
+          1772,
+          3217
+        ]
+      ],
+      "thicknessPx": 9,
+      "kind": "interior",
+      "note": "Dinding selatan Ruang Kepala Lab dan Lab Inovasi bagian barat: garis ganda y≈3212–3221 berisi arsir terang — tidak lolos detektor."
+    },
+    {
+      "id": "barat-ruang-kepala-lab-inovasi",
+      "px": [
+        [
+          1434,
+          3134
+        ],
+        [
+          1434,
+          3220
+        ]
+      ],
+      "thicknessPx": 8,
+      "kind": "interior",
+      "note": "Dinding barat Ruang Kepala Lab (Lab Inovasi) di bawah kolom, garis ganda x≈1430–1438 — tidak lolos detektor; di baliknya lajur tertutup sepanjang dinding luar."
+    }
+  ],
+  "closures": [
+    {
+      "id": "batas-utara-ujung-barat-koridor",
+      "px": [
+        [
+          1325,
+          631
+        ],
+        [
+          1432,
+          631
+        ]
+      ],
+      "note": "Batas ruang VIRTUAL di sisi utara ujung barat koridor: tepinya pita garis ganda berongga yang menerus ke barat (sama dengan Lantai 2) — sifatnya tidak tertulis."
+    },
+    {
+      "id": "ambang-toilet-wanita",
+      "px": [
+        [
+          3104,
+          1100
+        ],
+        [
+          3178,
+          1100
+        ]
+      ],
+      "note": "Batas ruang VIRTUAL pada garis ambang tipis (y≈1100) antara ceruk koridor dan ruang depan Toilet Wanita/R. ME 2 — garis tipis pada denah, bukan dinding (Toilet Wanita hanya dapat dicapai lewat sini)."
+    }
+  ],
+  "openingOverrides": [
+    {
+      "at": [
+        1518,
+        2410
+      ],
+      "kind": "none",
+      "note": "Bukan pintu ganda: dinding barat Ruang Diskusi (Lab Perancangan) digambar garis ganda tipis tanpa bukaan; busur di dekatnya milik pintu R. Server."
+    },
+    {
+      "at": [
+        1383,
+        3086
+      ],
+      "kind": "none",
+      "note": "Bukaan palsu di dalam kotak Fire Lift 3 (garis silang sangkar lift) — dibuang."
+    },
+    {
+      "at": [
+        2115,
+        2677
+      ],
+      "kind": "none",
+      "note": "Bukan pintu ganda: dinding selatan Lab Sistem Produksi menerus di samping kolom; busur terdekat milik pintu dua daun R. Prak Tata Letak."
+    },
+    {
+      "at": [
+        3090,
+        990
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: garis silang shaft di dinding barat blok R. ME 2 — dinding tebal menerus."
+    },
+    {
+      "at": [
+        3111,
+        991
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: sisi simbol shaft bersilang sempit di dalam R. ME 2."
+    },
+    {
+      "at": [
+        3111,
+        1030
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: sisi simbol shaft bersilang sempit di dalam R. ME 2."
+    },
+    {
+      "at": [
+        3125,
+        1013
+      ],
+      "kind": "none",
+      "note": "Bukan pintu ganda: sisi simbol shaft bersilang sempit di dalam R. ME 2."
+    },
+    {
+      "at": [
+        3269,
+        921
+      ],
+      "kind": "wall",
+      "note": "Bukan bukaan: celah di antara kloset pada dinding utara Toilet Wanita (dinding tebal menerus ke Teaching Lab B). Ditemukan lewat uji tabrakan jalan (check-geometry.ts): dinding menerus di denah → celah disambung sebagai dinding."
+    },
+    {
+      "at": [
+        2842,
+        1768
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: garis miring memotong dinding ganda (tanpa busur). Ditemukan lewat uji tabrakan jalan (check-geometry.ts): dinding menerus di denah → celah disambung sebagai dinding."
+    },
+    {
+      "at": [
+        2922,
+        1224
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: garis miring memotong dinding ganda tegak (tanpa busur). Ditemukan lewat uji tabrakan jalan (check-geometry.ts): dinding menerus di denah → celah disambung sebagai dinding."
+    },
+    {
+      "at": [
+        2924,
+        1166
+      ],
+      "kind": "wall",
+      "note": "Bukan pintu: garis miring memotong dinding ganda tegak (tanpa busur). Ditemukan lewat uji tabrakan jalan (check-geometry.ts): dinding menerus di denah → celah disambung sebagai dinding."
+    },
+    {
+      "at": [
+        2576,
+        526
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah di antara dua simbol peralatan berarsir gelap. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        2974,
+        582
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah garis depan deretan loker (simbol). Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        3254,
+        2553
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah garis tipis di depan dinding tebal bergaris ganda (menerus ke toilet) — tidak ada lintasan; garis tipisnya memang terputus, jadi tidak disambung. Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    },
+    {
+      "at": [
+        1767,
+        1101
+      ],
+      "kind": "none",
+      "note": "Bukan pintu: celah pita dinding tepat di bawah kolom (kolom menutup celah). Ditemukan lewat uji jalur pintu (check-geometry.ts, grid 5 cm)."
+    }
+  ],
+  "extraOpenings": [
+    {
+      "id": "pintu-teaching-lab-a",
+      "kind": "double-door",
+      "axis": "h",
+      "line": 950,
+      "g0": 1771,
+      "g1": 1856,
+      "t": 10,
+      "swing": 1,
+      "hinge": "both",
+      "note": "Pintu dua daun Teaching Lab A ke koridor (busur ke selatan)."
+    },
+    {
+      "id": "pintu-mikroskop-a",
+      "kind": "door",
+      "axis": "v",
+      "line": 1769,
+      "g0": 866,
+      "g1": 908,
+      "t": 10,
+      "swing": -1,
+      "hinge": "b",
+      "note": "Pintu Mikroskop A dari Teaching Lab A: engsel bawah, daun terbuka mendatar ke barat."
+    },
+    {
+      "id": "pintu-loker",
+      "kind": "door",
+      "axis": "h",
+      "line": 790,
+      "g0": 2668,
+      "g1": 2706,
+      "t": 10,
+      "swing": -1,
+      "hinge": "a",
+      "note": "Pintu Loker di dinding selatan: engsel barat, busur ke dalam (utara)."
+    },
+    {
+      "id": "pintu-fire-lobby-1",
+      "kind": "door",
+      "axis": "h",
+      "line": 1763,
+      "g0": 3113,
+      "g1": 3150,
+      "t": 10,
+      "swing": 1,
+      "hinge": "a",
+      "note": "Pintu Fire Lobby 1 di dinding utaranya (pola sama dengan Lantai 2)."
+    },
+    {
+      "id": "pintu-gudang",
+      "kind": "door",
+      "axis": "h",
+      "line": 1655,
+      "g0": 3208,
+      "g1": 3257,
+      "t": 10,
+      "swing": -1,
+      "hinge": "b",
+      "note": "Pintu Gudang di sisi selatan antara kotak lift dan dinding timur (pola sama dengan Lantai 2)."
+    },
+    {
+      "id": "pintu-fire-lobby-2",
+      "kind": "door",
+      "axis": "h",
+      "line": 772,
+      "g0": 1381,
+      "g1": 1419,
+      "t": 10,
+      "swing": 1,
+      "hinge": "b",
+      "note": "Pintu Fire Lobby 2 di dinding utaranya: engsel timur, daun terbuka tegak ke selatan."
+    },
+    {
+      "id": "pintu-ceruk-teaching-lab-b",
+      "kind": "double-door",
+      "axis": "v",
+      "line": 2931,
+      "g0": 797,
+      "g1": 878,
+      "t": 10,
+      "swing": -1,
+      "hinge": "both",
+      "note": "Pintu dua daun dari ceruk barat daya Teaching Lab B ke Koridor FTB (busur ke barat; daun terbuka rebah mendatar)."
+    },
+    {
+      "id": "pintu-r-server-perancangan",
+      "kind": "door",
+      "axis": "h",
+      "line": 2368,
+      "g0": 1478,
+      "g1": 1510,
+      "t": 9,
+      "swing": -1,
+      "hinge": "b",
+      "note": "Pintu R. Server: engsel timur, daun terbuka ke utara menempel dinding Ruang Diskusi."
+    },
+    {
+      "id": "pintu-ruang-diskusi-perancangan",
+      "kind": "door",
+      "axis": "h",
+      "line": 2469,
+      "g0": 1722,
+      "g1": 1760,
+      "t": 8,
+      "swing": -1,
+      "hinge": "b",
+      "note": "Pintu Ruang Diskusi (Lab Perancangan) ke lab: engsel timur, busur ke utara."
+    },
+    {
+      "id": "pintu-r-kepala-lab-perancangan",
+      "kind": "door",
+      "axis": "h",
+      "line": 2387,
+      "g0": 1888,
+      "g1": 1928,
+      "t": 10,
+      "swing": -1,
+      "hinge": "b",
+      "note": "Pintu R. Kepala Lab (Lab Perancangan): engsel timur, daun terbuka ke utara menempel dinding timur."
+    },
+    {
+      "id": "pintu-ruang-kepala-lab-inovasi",
+      "kind": "door",
+      "axis": "h",
+      "line": 3051,
+      "g0": 1440,
+      "g1": 1481,
+      "t": 10,
+      "swing": 1,
+      "hinge": "a",
+      "note": "Pintu Ruang Kepala Lab (Lab Inovasi): engsel barat, daun terbuka ke selatan menempel dinding barat."
+    },
+    {
+      "id": "pintu-utara-r-diskusi-inovasi",
+      "kind": "door",
+      "axis": "v",
+      "line": 2099,
+      "g0": 2840,
+      "g1": 2877,
+      "t": 9,
+      "swing": 1,
+      "hinge": "a",
+      "note": "Pintu utara R. Diskusi (Lab Inovasi): engsel utara, daun terbuka mendatar ke timur."
+    },
+    {
+      "id": "pintu-selatan-r-diskusi-inovasi",
+      "kind": "door",
+      "axis": "v",
+      "line": 2099,
+      "g0": 3163,
+      "g1": 3203,
+      "t": 9,
+      "swing": 1,
+      "hinge": "b",
+      "note": "Pintu selatan R. Diskusi (Lab Inovasi): engsel selatan, daun terbuka mendatar ke timur."
+    },
+    {
+      "id": "pintu-ganda-r-prak-tata-letak-pabrik",
+      "kind": "double-door",
+      "axis": "v",
+      "line": 2140,
+      "g0": 2567,
+      "g1": 2648,
+      "t": 10,
+      "swing": -1,
+      "hinge": "both",
+      "note": "Pintu dua daun R. Prak Tata Letak Pabrik | Lab Sistem Produksi: engsel di kedua ujung, busur ke barat."
+    },
+    {
+      "id": "pintu-ruang-diskusi-produksi",
+      "kind": "door",
+      "axis": "h",
+      "line": 2469,
+      "g0": 2520,
+      "g1": 2560,
+      "t": 8,
+      "swing": -1,
+      "hinge": "a",
+      "note": "Pintu Ruang Diskusi (Lab Produksi) ke Galeri: engsel barat, busur ke utara."
+    },
+    {
+      "id": "pintu-r-kepala-lab-produksi",
+      "kind": "door",
+      "axis": "v",
+      "line": 2638,
+      "g0": 2549,
+      "g1": 2587,
+      "t": 8,
+      "swing": 1,
+      "hinge": "b",
+      "note": "Pintu R. Kepala Lab (Lab Produksi) dari Galeri: engsel selatan, busur ke timur."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r-sensori",
+      "name": "R. Sensori",
+      "labelOnPlan": "R. SENSORI +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        1600,
+        560
+      ]
+    },
+    {
+      "id": "mikroskop-a",
+      "name": "Mikroskop A",
+      "labelOnPlan": "MIKROSKOP A +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        1680,
+        880
+      ]
+    },
+    {
+      "id": "teaching-lab-a",
+      "name": "Teaching Lab A",
+      "labelOnPlan": "TEACHING LAB A +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        2200,
+        905
+      ]
+    },
+    {
+      "id": "loker",
+      "name": "Loker",
+      "labelOnPlan": "LOKER +15.50",
+      "labelStatus": "clear",
+      "category": "storage",
+      "seed": [
+        2700,
+        700
+      ]
+    },
+    {
+      "id": "teaching-lab-b",
+      "name": "Teaching Lab B",
+      "labelOnPlan": "TEACHING LAB B +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        3500,
+        870
+      ]
+    },
+    {
+      "id": "fire-stairs-2",
+      "name": "Fire Stairs 2",
+      "labelOnPlan": "FIRE STAIRS 2",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        1257,
+        910
+      ]
+    },
+    {
+      "id": "fire-lobby-2",
+      "name": "Fire Lobby 2",
+      "labelOnPlan": "FIRE LOBBY 2",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        1380,
+        880
+      ]
+    },
+    {
+      "id": "fire-lift-2",
+      "name": "Fire Lift 2",
+      "labelOnPlan": "FIRE LIFT 2",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        1381,
+        1036
+      ]
+    },
+    {
+      "id": "r-me-2",
+      "name": "R. ME 2",
+      "labelOnPlan": "R.ME 2",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        3150,
+        1010
+      ],
+      "polygonPx": [
+        [
+          3104,
+          978
+        ],
+        [
+          3176,
+          978
+        ],
+        [
+          3176,
+          1044
+        ],
+        [
+          3104,
+          1044
+        ]
+      ],
+      "note": "Poligon dilacak tangan: ruang berisi dua simbol shaft bersilang yang memecah raster."
+    },
+    {
+      "id": "toilet-wanita",
+      "name": "Toilet Wanita",
+      "labelOnPlan": "TOILET WANITA",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        3260,
+        960
+      ],
+      "polygonPx": [
+        [
+          3104,
+          1048
+        ],
+        [
+          3180,
+          1048
+        ],
+        [
+          3180,
+          918
+        ],
+        [
+          3418,
+          918
+        ],
+        [
+          3418,
+          1180
+        ],
+        [
+          3308,
+          1180
+        ],
+        [
+          3308,
+          1100
+        ],
+        [
+          3104,
+          1100
+        ]
+      ],
+      "note": "Poligon dilacak tangan: bilik toilet memecah raster; mencakup ruang depan di selatan R. ME 2 (pintu masuk tanpa daun)."
+    },
+    {
+      "id": "mikroskop-b",
+      "name": "Mikroskop B",
+      "labelOnPlan": "MIKROSKOP B +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        3600,
+        1004
+      ]
+    },
+    {
+      "id": "toilet-accessible-utara",
+      "name": "Toilet Accessible (utara)",
+      "labelOnPlan": "TOILET ACCESSIBLE",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        3240,
+        1142
+      ],
+      "polygonPx": [
+        [
+          3182,
+          1104
+        ],
+        [
+          3300,
+          1104
+        ],
+        [
+          3300,
+          1182
+        ],
+        [
+          3182,
+          1182
+        ]
+      ],
+      "note": "Poligon dilacak tangan: simbol kloset dan lingkaran putar memecah raster."
+    },
+    {
+      "id": "tangga-2",
+      "name": "Tangga 2",
+      "labelOnPlan": "TANGGA 2",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        3260,
+        1310
+      ]
+    },
+    {
+      "id": "gudang",
+      "name": "Gudang",
+      "labelOnPlan": "GUDANG",
+      "labelStatus": "clear",
+      "category": "storage",
+      "seed": [
+        3170,
+        1480
+      ]
+    },
+    {
+      "id": "lift-1",
+      "name": "Lift 1",
+      "labelOnPlan": "LIFT 1",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        3153,
+        1590
+      ]
+    },
+    {
+      "id": "fire-lobby-1",
+      "name": "Fire Lobby 1",
+      "labelOnPlan": "FIRE LOBBY 1",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        3200,
+        1800
+      ]
+    },
+    {
+      "id": "fire-lift-1",
+      "name": "Fire Lift 1",
+      "labelOnPlan": "FIRE LIFT 1",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        3378,
+        1813
+      ]
+    },
+    {
+      "id": "fire-stairs-1",
+      "name": "Fire Stairs 1",
+      "labelOnPlan": "FIRE STAIRS 1",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        3243,
+        1946
+      ]
+    },
+    {
+      "id": "tangga-1",
+      "name": "Tangga 1",
+      "labelOnPlan": "TANGGA 1",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        3267,
+        2138
+      ]
+    },
+    {
+      "id": "toilet-accessible-selatan",
+      "name": "Toilet Accessible (selatan)",
+      "labelOnPlan": "TOILET ACCESSIBLE",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        3150,
+        2400
+      ]
+    },
+    {
+      "id": "janitor",
+      "name": "Janitor",
+      "labelOnPlan": "JANITOR",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        3150,
+        2488
+      ]
+    },
+    {
+      "id": "r-me",
+      "name": "R. ME",
+      "labelOnPlan": "R.ME",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        3152,
+        2596
+      ]
+    },
+    {
+      "id": "selasar-toilet-selatan",
+      "name": "Selasar tanpa label (antara Janitor dan Toilet Pria)",
+      "labelOnPlan": null,
+      "labelStatus": "none",
+      "category": "circulation",
+      "seed": [
+        3230,
+        2464
+      ]
+    },
+    {
+      "id": "toilet-pria",
+      "name": "Toilet Pria",
+      "labelOnPlan": "TOILET PRIA",
+      "labelStatus": "clear",
+      "category": "toilet",
+      "seed": [
+        3322,
+        2540
+      ]
+    },
+    {
+      "id": "r-kuliah-19",
+      "name": "R. Kuliah …19 (label sebagian tertutup ikon Wi-Fi)",
+      "labelOnPlan": "R. KULIA… …AL 19 +15.50 (sebagian tertutup ikon Wi-Fi)",
+      "labelStatus": "partial",
+      "category": "classroom",
+      "seed": [
+        3262,
+        3006
+      ],
+      "nameConfidence": "OBSERVED",
+      "note": "Label sebagian tertutup ikon Wi-Fi (peta hotspot S04). Kode S04 lantai ini 'A5206' tidak dapat dipastikan menunjuk ruang ini — tidak ditetapkan."
+    },
+    {
+      "id": "lab-perancangan-otomasi",
+      "name": "Lab Perancangan & Otomasi Sist. Industri",
+      "labelOnPlan": "LAB PERANCANGAN & OTOMASI SIST INDUSTRI +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        1330,
+        2620
+      ],
+      "note": "Bagian barat bertuliskan 'ZONA ALAT-ALAT LAB OTOMASI' tanpa batas fisik pada denah — dihitung sebagai bagian lab."
+    },
+    {
+      "id": "r-server-perancangan",
+      "name": "R. Server (Lab Perancangan)",
+      "labelOnPlan": "R. SERVER",
+      "labelStatus": "clear",
+      "category": "service",
+      "seed": [
+        1460,
+        2310
+      ]
+    },
+    {
+      "id": "ruang-diskusi-perancangan",
+      "name": "Ruang Diskusi (Lab Perancangan)",
+      "labelOnPlan": "RUANG DISKUSI",
+      "labelStatus": "clear",
+      "category": "unknown",
+      "seed": [
+        1745,
+        2440
+      ]
+    },
+    {
+      "id": "r-kepala-lab-perancangan",
+      "name": "R. Kepala Lab (Lab Perancangan)",
+      "labelOnPlan": "R. KEPALA LAB",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        1800,
+        2372
+      ]
+    },
+    {
+      "id": "r-prak-tata-letak-pabrik",
+      "name": "R. Prak. Tata Letak Pabrik",
+      "labelOnPlan": "R. PRAK. TATA LETAK PABRIK",
+      "labelStatus": "partial",
+      "category": "lab",
+      "seed": [
+        2000,
+        2600
+      ],
+      "nameConfidence": "OBSERVED"
+    },
+    {
+      "id": "lab-sistem-produksi",
+      "name": "Lab Sistem Produksi",
+      "labelOnPlan": "LAB SISTEM PRODUKSI +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        2470,
+        2420
+      ]
+    },
+    {
+      "id": "ruang-diskusi-produksi",
+      "name": "Ruang Diskusi (Lab Sistem Produksi)",
+      "labelOnPlan": "RUANG DISKUSI",
+      "labelStatus": "clear",
+      "category": "unknown",
+      "seed": [
+        2560,
+        2300
+      ]
+    },
+    {
+      "id": "galeri-ruang-tunggu",
+      "name": "Galeri / Ruang Tunggu",
+      "labelOnPlan": "GALERI/RUANG TUNGGU; ADMIN",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        2575,
+        2620
+      ],
+      "note": "Area berlabel 'ADMIN' (meja admin di bawah R. Kepala Lab) terbuka ke Galeri tanpa dinding pemisah — digabung, tidak dibuat batas karangan."
+    },
+    {
+      "id": "r-kepala-lab-produksi",
+      "name": "R. Kepala Lab (Lab Sistem Produksi)",
+      "labelOnPlan": "R. KEPALA LAB",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        2700,
+        2492
+      ]
+    },
+    {
+      "id": "fire-stairs-3",
+      "name": "Fire Stairs 3",
+      "labelOnPlan": "FIRE STAIRS 3",
+      "labelStatus": "clear",
+      "category": "stair",
+      "seed": [
+        1256,
+        2960
+      ]
+    },
+    {
+      "id": "fire-lobby-3",
+      "name": "Fire Lobby 3",
+      "labelOnPlan": "FIRE LOBBY 3",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        1375,
+        2900
+      ]
+    },
+    {
+      "id": "fire-lift-3",
+      "name": "Fire Lift 3",
+      "labelOnPlan": "FIRE LIFT 3",
+      "labelStatus": "clear",
+      "category": "lift",
+      "seed": [
+        1381,
+        3073
+      ]
+    },
+    {
+      "id": "lab-inovasi-sistem-industri",
+      "name": "Lab Inovasi Sistem Industri",
+      "labelOnPlan": "LAB INOVASI SISTEM INDUSTRI +15.50; AREA ASISTEN",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        2050,
+        3150
+      ],
+      "note": "Bagian selatan bertuliskan 'AREA ASISTEN' tanpa dinding pemisah pada denah (hanya garis as) — dihitung sebagai bagian lab, tidak dibuat batas karangan."
+    },
+    {
+      "id": "ruang-kepala-lab-inovasi",
+      "name": "Ruang Kepala Lab (Lab Inovasi)",
+      "labelOnPlan": "RUANG KEPALA LAB",
+      "labelStatus": "clear",
+      "category": "office",
+      "seed": [
+        1500,
+        3120
+      ]
+    },
+    {
+      "id": "r-diskusi-inovasi",
+      "name": "R. Diskusi (Lab Inovasi)",
+      "labelOnPlan": "R. DISKUSI",
+      "labelStatus": "clear",
+      "category": "unknown",
+      "seed": [
+        2180,
+        3150
+      ]
+    },
+    {
+      "id": "r-penyimpanan-modul",
+      "name": "R. Penyimpanan Modul",
+      "labelOnPlan": "R. PENYIMPANAN MODUL +15.50",
+      "labelStatus": "clear",
+      "category": "storage",
+      "seed": [
+        2340,
+        3100
+      ]
+    },
+    {
+      "id": "workshop-ft-industri",
+      "name": "Workshop FT Industri",
+      "labelOnPlan": "WORKSHOP FT INDUSTRI +15.50",
+      "labelStatus": "clear",
+      "category": "lab",
+      "seed": [
+        2600,
+        3100
+      ]
+    },
+    {
+      "id": "koridor-ftb",
+      "name": "Koridor FTB",
+      "labelOnPlan": "KORIDOR FTB +15.50",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        2800,
+        1050
+      ],
+      "maxAreaM2": 400,
+      "note": "Ruas utara (sayap utara) sampai pintu dua daun di pertemuan dengan ruas timur."
+    },
+    {
+      "id": "koridor",
+      "name": "Koridor",
+      "labelOnPlan": "KORIDOR",
+      "labelStatus": "clear",
+      "category": "circulation",
+      "seed": [
+        3000,
+        1700
+      ],
+      "maxAreaM2": 500,
+      "note": "Ruas timur berlabel 'KORIDOR', menerus ke sayap selatan tanpa pintu; dipisahkan dari Koridor FTB oleh pintu dua daun (y≈1097)."
+    }
+  ],
+  "stairs": [
+    {
+      "id": "fire-stairs-2",
+      "name": "Fire Stairs 2",
+      "boxPx": [
+        1191,
+        773,
+        1323,
+        1048
+      ],
+      "runAxis": "y",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "tangga-2",
+      "name": "Tangga 2",
+      "boxPx": [
+        3085,
+        1193,
+        3434,
+        1428
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "fire-stairs-1",
+      "name": "Fire Stairs 1",
+      "boxPx": [
+        3100,
+        1885,
+        3386,
+        2008
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "tangga-1",
+      "name": "Tangga 1",
+      "boxPx": [
+        3100,
+        2023,
+        3434,
+        2253
+      ],
+      "runAxis": "x",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    },
+    {
+      "id": "fire-stairs-3",
+      "name": "Fire Stairs 3",
+      "boxPx": [
+        1191,
+        2806,
+        1322,
+        3114
+      ],
+      "runAxis": "y",
+      "landingSide": "max",
+      "confidence": "OBSERVED",
+      "treadConfidence": "ESTIMATED"
+    }
+  ],
+  "lifts": [
+    {
+      "id": "fire-lift-2",
+      "name": "Fire Lift 2",
+      "boxPx": [
+        1332,
+        986,
+        1430,
+        1087
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "lift-1",
+      "name": "Lift 1",
+      "boxPx": [
+        3100,
+        1523,
+        3207,
+        1640
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "fire-lift-1",
+      "name": "Fire Lift 1",
+      "boxPx": [
+        3323,
+        1761,
+        3434,
+        1865
+      ],
+      "confidence": "OBSERVED"
+    },
+    {
+      "id": "fire-lift-3",
+      "name": "Fire Lift 3",
+      "boxPx": [
+        1332,
+        3018,
+        1430,
+        3129
+      ],
+      "confidence": "OBSERVED"
+    }
+  ],
+  "voids": [
+    {
+      "id": "jalur-bersilang",
+      "name": "Jalur bersilang X di sisi barat koridor timur",
+      "boxPx": [
+        2768,
+        1098,
+        2920,
+        2662
+      ],
+      "confidence": "UNKNOWN",
+      "note": "Simbol X memanjang tanpa keterangan (juga di Lantai 1, 2, 4). Kemungkinan void/skylight — tidak ditafsirkan."
+    }
+  ],
+  "zones": [],
+  "notes": [
+    "Denah adalah peta lokasi hotspot Wi-Fi (kemungkinan 2020, S04): fungsi ruang bisa sudah berubah.",
+    "Tinggi pintu, ambang & kepala jendela, dan tebal pelat tidak tertulis — memakai nilai ESTIMATED di kode render."
+  ],
+  "hairPairMaxRun": 5,
+  "hairPairGapMin": 1,
+  "stairBoxesAsBoundaries": true,
+  "slabExcludeBoxes": [
+    {
+      "id": "atap-utara",
+      "boxPx": [
+        2090,
+        140,
+        3775,
+        306
+      ],
+      "note": "Bidang berlabel 'ATAP' di utara Teaching Lab B: atap bangunan/lantai di bawah, bukan pelat Lantai 5."
+    }
+  ]
+}

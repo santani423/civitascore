@@ -14,8 +14,11 @@ export function PlaceLabelLayer({ registry }: { registry: LabelRegistry }) {
   const categories = useCampusMapStore((s) => s.categories)
   const showLabels = useCampusMapStore((s) => s.showLabels)
   const select = useCampusMapStore((s) => s.select)
+  // Di dalam ruang, label gedung lain akan tembus dinding; di rumah boneka (Potongan), label lantai
+  // menggantikannya dan label kampus hanya menumpuk di atas tumpukan lantai: sembunyikan.
+  const hidden = useCampusMapStore((s) => s.detailMode === 'interior' || s.detailMode === 'cutaway')
 
-  if (!showLabels) return null
+  if (!showLabels || hidden) return null
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>

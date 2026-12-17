@@ -1,13 +1,31 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { MapPinOff, Search, X } from 'lucide-react'
+import { Badge, type BadgeVariant } from '@/components/ui/Badge'
 import { useOutsideClick } from '@/hooks/useOutsideClick'
 import { cn } from '@/utils/cn'
 import { CATEGORY_META } from '../lib/labels'
-import { QUICK_SEARCHES, searchHitKey, searchPlaces, type SearchHit } from '../lib/search'
+import { planRoomsAvailable, usePlanRoomIndex } from '../lib/roomIndex'
+import { QUICK_SEARCHES, searchHitKey, searchPlaces, type PlaceHit, type SearchHit } from '../lib/search'
 import { useCampusMapStore } from '../store/campusMapStore'
 import { useCampusMap } from './CampusMapContext'
 
 const MAX_RESULTS = 10
+
+/** Lencana status lokasi: daftar nama/inventaris tidak boleh tampak seperti geometri. */
+function statusBadge(hit: PlaceHit): { text: string; variant: BadgeVariant } | null {
+  switch (hit.status) {
+    case 'plan':
+      return { text: 'Geometri denah', variant: 'success' }
+    case 'unplaced':
+      return { text: hit.source === 'inventory' ? 'Inventaris S04 · posisi belum dipetakan' : 'Posisi di denah belum dipetakan', variant: 'neutral' }
+    case 'no-plan':
+      return { text: hit.source === 'inventory' ? 'Inventaris S04 · lantai tanpa denah' : 'Lantai tanpa denah', variant: 'warning' }
+    case 'unverified':
+      return { text: 'Lantai belum terverifikasi', variant: 'neutral' }
+    default:
+      return null
+  }
+}
 
 /**
  * Pencarian gedung/area/fasilitas/ruangan (combobox ARIA). Memilih hasil
@@ -23,8 +41,14 @@ export function CampusSearch({ className, onPicked }: { className?: string; onPi
   const listId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // Indeks ruang denah (BSD saja) dimuat malas saat kolom pencarian pertama kali dipakai.
+  const [engaged, setEngaged] = useState(false)
+  const planRooms = usePlanRoomIndex(engaged && planRoomsAvailable(data.campus))
 
-  const allHits = useMemo(() => searchPlaces(data.places, query, data.campus.unmappedFacilities), [data.places, data.campus.unmappedFacilities, query])
+  const allHits = useMemo(
+    () => searchPlaces(data.places, query, data.campus.unmappedFacilities, planRooms),
+    [data.places, data.campus.unmappedFacilities, query, planRooms],
+  )
   const hits = allHits.slice(0, MAX_RESULTS)
   const showList = open && query.trim().length > 0
   const showQuick = open && query.trim().length === 0
@@ -83,8 +107,12 @@ export function CampusSearch({ className, onPicked }: { className?: string; onPi
             setQuery(event.target.value)
             setActive(0)
             setOpen(true)
+            setEngaged(true)
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true)
+            setEngaged(true)
+          }}
           onKeyDown={onKeyDown}
           className="h-10 w-full rounded-lg border border-border-strong bg-surface pl-9 pr-9 text-sm text-ink-primary shadow-card placeholder:text-ink-tertiary focus:border-cm-accent focus:outline-none focus:ring-2 focus:ring-cm-accent/40 [&::-webkit-search-cancel-button]:hidden"
         />
@@ -164,6 +192,7 @@ export function CampusSearch({ className, onPicked }: { className?: string; onPi
                 )
               }
               const Icon = CATEGORY_META[hit.place.category].icon
+              const badge = statusBadge(hit)
               return (
                 <li
                   key={searchHitKey(hit)}
@@ -186,6 +215,11 @@ export function CampusSearch({ className, onPicked }: { className?: string; onPi
                     <span className="block truncate text-xs text-ink-secondary">
                       {hit.context ?? CATEGORY_META[hit.place.category].label}
                     </span>
+                    {badge && (
+                      <Badge variant={badge.variant} className="mt-1 px-1.5 py-0 text-[10px]" data-hit-status={hit.status}>
+                        {badge.text}
+                      </Badge>
+                    )}
                   </span>
                 </li>
               )

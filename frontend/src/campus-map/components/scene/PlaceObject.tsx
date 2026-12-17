@@ -8,7 +8,7 @@ import type { CampusPlace, FloorInfo, ModelAsset, ModelLod, ModelManifest } from
 import { ErrorBoundary } from '../ErrorBoundary'
 import { AreaPlace } from './AreaPlace'
 import { GltfModel, type GltfModelProps } from './GltfPlaceModel'
-import { PlaceholderBuilding } from './PlaceholderBuilding'
+import { PlaceholderBuilding, type DetailIsolation } from './PlaceholderBuilding'
 import type { PlaceVisualState } from './types'
 
 export interface PlaceObjectProps {
@@ -21,6 +21,8 @@ export interface PlaceObjectProps {
   theme: SceneTheme
   state: PlaceVisualState
   floor: FloorInfo | null
+  /** Lantai berdenah sedang tampil di tempat ini → isolasi memakai elevasi denah. */
+  detail?: DetailIsolation | null
   shadows: boolean
   onModelLoaded: () => void
 }
@@ -36,7 +38,7 @@ export interface PlaceObjectProps {
  * Komponen interaksi (hover, klik, highlight) sama untuk ketiganya, jadi
  * mengganti placeholder dengan GLB tidak mengubah apa pun di luar file ini.
  */
-export function PlaceObject({ place, origin, center, asset, decoders, theme, state, floor, shadows, onModelLoaded }: PlaceObjectProps) {
+export function PlaceObject({ place, origin, center, asset, decoders, theme, state, floor, detail = null, shadows, onModelLoaded }: PlaceObjectProps) {
   const reportModelError = useCampusMapStore((s) => s.reportModelError)
   const handleError = useCallback(
     (message: string) => reportModelError(place.id, message || 'File model tidak dapat dimuat.'),
@@ -48,7 +50,7 @@ export function PlaceObject({ place, origin, center, asset, decoders, theme, sta
   }
 
   const placeholder = place.massing ? (
-    <PlaceholderBuilding place={place} origin={origin} theme={theme} state={state} floor={floor} castShadow={shadows} />
+    <PlaceholderBuilding place={place} origin={origin} theme={theme} state={state} floor={floor} detail={detail} castShadow={shadows} />
   ) : null
 
   if (!asset) return placeholder

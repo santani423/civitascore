@@ -21,6 +21,10 @@ import { MobileSheet } from './MobileSheet'
 import { PlaceLabelLayer } from './PlaceLabelLayer'
 import { PlaceDetail } from './PlaceDetail'
 import { CategoryFilter, PlaceDirectory } from './PlaceDirectory'
+import { useSelectedDetail } from '../building/hooks'
+import { startWalk, stopWalk, walkDirectionOf } from './walkInput'
+import { DetailControls } from './DetailFloor'
+import { PlanDialogContent } from './plan/PlanDialogContent'
 
 // three.js + R3F + drei hanya diunduh saat peta benar-benar dibuka.
 const CampusScene = lazy(() => import('./scene/CampusScene'))
@@ -53,6 +57,7 @@ export function CampusMapShell({ bundle }: { bundle: CampusMapBundle }) {
   const openDialog = useCampusMapStore((s) => s.openDialog)
   const select = useCampusMapStore((s) => s.select)
   const selectedPlace = data.places.find((place) => place.id === selectedId) ?? null
+  const detailSpec = useSelectedDetail()
 
   // Memilih tempat (dari peta/pencarian) membuka panel bawah di mobile.
   const [lastSelectedId, setLastSelectedId] = useState(selectedId)
@@ -101,22 +106,34 @@ export function CampusMapShell({ bundle }: { bundle: CampusMapBundle }) {
 
   const onMapKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.target !== event.currentTarget) return
-    const camera = useCampusMapStore.getState().cameraApi
+    const state = useCampusMapStore.getState()
+    const camera = state.cameraApi
     if (!camera) return
+    // Mode interior: panah / W A S D = berjalan (dengan tabrakan dinding, lihat walkInput.ts); Shift + panah = menoleh.
+    const interior = state.detailMode === 'interior' && detailSpec !== null
+    if (interior && !event.shiftKey) {
+      const direction = walkDirectionOf(event.key)
+      if (direction) {
+        if (!event.repeat) startWalk(direction)
+        event.preventDefault()
+        return
+      }
+    }
+    const step = PAN_STEP
     switch (event.key) {
       case 'ArrowLeft':
         if (event.shiftKey) camera.rotate(15)
-        else camera.pan(-PAN_STEP, 0)
+        else camera.pan(-step, 0)
         break
       case 'ArrowRight':
         if (event.shiftKey) camera.rotate(-15)
-        else camera.pan(PAN_STEP, 0)
+        else camera.pan(step, 0)
         break
       case 'ArrowUp':
-        camera.pan(0, PAN_STEP)
+        camera.pan(0, step)
         break
       case 'ArrowDown':
-        camera.pan(0, -PAN_STEP)
+        camera.pan(0, -step)
         break
       case '+':
       case '=':
@@ -173,6 +190,11 @@ export function CampusMapShell({ bundle }: { bundle: CampusMapBundle }) {
           tabIndex={0}
           aria-label="Peta 3D kampus. Tombol panah untuk menggeser, Shift + panah untuk memutar, plus atau minus untuk zoom, 0 untuk reset."
           onKeyDown={onMapKeyDown}
+          onKeyUp={(event) => {
+            const direction = walkDirectionOf(event.key)
+            if (direction) stopWalk(direction)
+          }}
+          onBlur={() => stopWalk()}
           className="relative min-w-0 flex-1 overflow-hidden bg-surface-hover outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cm-accent"
         >
           {canRender3D ? (
@@ -208,6 +230,10 @@ export function CampusMapShell({ bundle }: { bundle: CampusMapBundle }) {
               <PlaceLabelLayer registry={labels} />
               <MapStatusOverlay />
               <HoverTooltip containerRef={mapRef} />
+
+              {detailSpec && !(sheetExpanded && !isDesktop) && (
+                <DetailControls key={isDesktop ? 'desktop' : 'compact'} quality={quality} compact={!isDesktop} className={cn('absolute left-3 z-20', isDesktop ? 'top-3' : 'top-16')} />
+              )}
 
               {isDesktop ? (
                 <CompassIndicator className="absolute right-3 top-3 z-20" />
@@ -245,8 +271,12 @@ export function CampusMapShell({ bundle }: { bundle: CampusMapBundle }) {
         </section>
 
         {dialog && (
-          <MapDialog title={dialog === 'help' ? 'Petunjuk kontrol 3D' : 'Sumber & akurasi data'} onClose={() => openDialog(null)}>
-            {dialog === 'help' ? <ControlsHelp /> : <DataSourcesPanel />}
+          <MapDialog
+            title={dialog === 'help' ? 'Petunjuk kontrol 3D' : dialog === 'plan' ? `Denah ${detailSpec?.label ?? ''} — asli & overlay rekonstruksi` : 'Sumber & akurasi data'}
+            wide={dialog === 'plan'}
+            onClose={() => openDialog(null)}
+          >
+            {dialog === 'help' ? <ControlsHelp /> : dialog === 'plan' ? <PlanDialogContent spec={detailSpec} /> : <DataSourcesPanel />}
           </MapDialog>
         )}
       </div>

@@ -11,4 +11,9 @@ export const MAP_URL_PARAMS = {
   place: 'lokasi',
   floor: 'lantai',
   room: 'ruang',
+  /** Mode lantai berdenah: `potongan` | `interior` (tanpa parameter = tampilan gedung). */
+  view: 'tampilan',
 } as const
+
+/** Nilai URL ↔ mode store (DetailMode). */
+export const VIEW_PARAM_VALUES = { cutaway: 'potongan', interior: 'interior' } as const

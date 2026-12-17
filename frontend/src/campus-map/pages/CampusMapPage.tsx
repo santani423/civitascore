@@ -10,13 +10,14 @@ import { CampusMapShell } from '../components/CampusMapShell'
 import { CampusMapStateView } from '../components/CampusMapStateView'
 import { useCampusMapData, type CampusMapLoad } from '../hooks/useCampusMapData'
 import { MAP_FRAME_HEIGHT } from '../lib/layout'
-import { MAP_URL_PARAMS } from '../lib/urlParams'
+import { findDetailedFloor } from '../building/registry'
+import { MAP_URL_PARAMS, VIEW_PARAM_VALUES } from '../lib/urlParams'
 import { useCanManageCampusMap } from '../permissions'
 import { useCampusMapStore } from '../store/campusMapStore'
 import type { CampusMapData } from '../types'
 import '../styles/campus-map.css'
 
-const { campus: CAMPUS_PARAM, place: PLACE_PARAM, floor: FLOOR_PARAM, room: ROOM_PARAM } = MAP_URL_PARAMS
+const { campus: CAMPUS_PARAM, place: PLACE_PARAM, floor: FLOOR_PARAM, room: ROOM_PARAM, view: VIEW_PARAM } = MAP_URL_PARAMS
 
 /** Pilihan awal dari URL (id yang tidak dikenal diabaikan). */
 function applySelectionFromUrl(data: CampusMapData) {
@@ -24,8 +25,17 @@ function applySelectionFromUrl(data: CampusMapData) {
   const place = data.places.find((item) => item.id === params.get(PLACE_PARAM))
   if (!place) return
   const floor = place.levels.find((level) => level.id === params.get(FLOOR_PARAM)) ?? null
-  const room = floor?.rooms.find((item) => item.id === params.get(ROOM_PARAM)) ?? null
-  useCampusMapStore.getState().select(place.id, floor?.id ?? null, room?.id ?? null)
+  const detailed = floor ? findDetailedFloor(place.id, floor.id) : null
+  const roomParam = params.get(ROOM_PARAM)
+  // Ruang dari denah (`<lantai>-r-…`) baru divalidasi saat data denah dimuat (panel menampilkan "tidak ditemukan").
+  const room =
+    floor?.rooms.find((item) => item.id === roomParam)?.id ??
+    (detailed && roomParam && /^[a-z0-9-]+$/.test(roomParam) && roomParam.startsWith(`${floor?.id}-r-`) ? roomParam : null)
+  const store = useCampusMapStore.getState()
+  store.select(place.id, floor?.id ?? null, room)
+  const view = params.get(VIEW_PARAM)
+  if (detailed && view === VIEW_PARAM_VALUES.cutaway) store.setDetailMode('cutaway')
+  else if (detailed && view === VIEW_PARAM_VALUES.interior) store.setDetailMode('interior')
 }
 
 function writeParam(params: URLSearchParams, key: string, value: string | null) {
@@ -59,11 +69,19 @@ export function CampusMapPage({ header }: { header?: ReactNode }) {
   useEffect(
     () =>
       useCampusMapStore.subscribe((next, previous) => {
-        if (next.selectedId === previous.selectedId && next.selectedFloorId === previous.selectedFloorId && next.selectedRoomId === previous.selectedRoomId) return
+        if (
+          next.selectedId === previous.selectedId &&
+          next.selectedFloorId === previous.selectedFloorId &&
+          next.selectedRoomId === previous.selectedRoomId &&
+          next.detailMode === previous.detailMode
+        )
+          return
         const params = new URLSearchParams(window.location.search)
         writeParam(params, PLACE_PARAM, next.selectedId)
         writeParam(params, FLOOR_PARAM, next.selectedId ? next.selectedFloorId : null)
         writeParam(params, ROOM_PARAM, next.selectedId && next.selectedFloorId ? next.selectedRoomId : null)
+        const detailed = findDetailedFloor(next.selectedId, next.selectedFloorId)
+        writeParam(params, VIEW_PARAM, detailed && next.detailMode !== 'overview' ? VIEW_PARAM_VALUES[next.detailMode] : null)
         if (params.toString() !== window.location.search.replace(/^\?/, '')) setSearchParams(params, { replace: true })
       }),
     [setSearchParams],
@@ -79,7 +97,7 @@ export function CampusMapPage({ header }: { header?: ReactNode }) {
   const switchCampus = (campusId: string) => {
     const params = new URLSearchParams(window.location.search)
     params.set(CAMPUS_PARAM, campusId)
-    for (const key of [PLACE_PARAM, FLOOR_PARAM, ROOM_PARAM]) params.delete(key)
+    for (const key of [PLACE_PARAM, FLOOR_PARAM, ROOM_PARAM, VIEW_PARAM]) params.delete(key)
     setSearchParams(params, { replace: true })
   }
 

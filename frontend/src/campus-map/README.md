@@ -30,7 +30,8 @@ Peta dipilih per kode universitas di `data/registry.ts`. Universitas yang tidak 
 | `lokasi-kampus` | id kampus (bila universitas punya lebih dari satu) | `bsd` |
 | `lokasi` | id tempat | `building-a` |
 | `lantai` | id lantai | `lantai-7` |
-| `ruang` | id ruang | `lantai-1-kelas-a102` |
+| `ruang` | id ruang | `lantai-1-kelas-a102`, `lantai-4-r-koridor` (ruang dari denah) |
+| `tampilan` | mode lantai berdenah: `potongan` atau `interior` (kosong = Gedung) | `tampilan=potongan` |
 
 `?kampus=` sengaja tidak dipakai peta karena itu parameter kode universitas publik milik PMB. Contoh deep link: `/peta-kampus?lokasi=building-a&lantai=lantai-7`.
 
@@ -49,8 +50,12 @@ src/campus-map/
 │   ├── CampusSearch.tsx, PlaceDirectory.tsx, PlaceDetail.tsx, CampusOverview.tsx, RoutePanel.tsx
 │   ├── MapToolbar.tsx, MapNavigator.tsx, MapOverlays.tsx, PlaceLabelLayer.tsx, MapDialogs.tsx
 │   ├── MobileSheet.tsx, CampusFallback.tsx, Provenance.tsx, ErrorBoundary.tsx
+│   ├── DetailFloor.tsx         # kontrol mode lantai berdenah (pengaturan terlipat di ponsel) + panel denah/inspektur ruang
+│   ├── plan/                   # PlanViewer (denah 2D + overlay ruang, sinkron dengan 3D)
 │   ├── admin/                  # GlbWorkbench, GlbPreview, ManifestCheck, ModelStatusTable
 │   └── scene/                  # semua kode three.js (hanya ada di chunk lazy)
+├── building/                   # rekonstruksi lantai dari denah: registry (tanpa three), archGeometry (pembangun murni), BuildingDetail (R3F)
+├── render/                     # preset kualitas, materi PBR, transisi siang/malam, efek pascaproses
 ├── data/
 │   ├── registry.ts             # kode universitas → kampus (mode lokal)
 │   └── bsd/                    # data kurasi Kampus 3 BSD + floor-plans/ (inventaris denah)
@@ -59,6 +64,8 @@ src/campus-map/
 public/models/campus/uaj/bsd/manifest.json   # daftar model GLB
 scripts/campus-map/extract-osm.mjs           # ekstraksi footprint OpenStreetMap
 scripts/campus-map/floor-plans/analyze.py    # analisis denah raster (alat dev, Python + Pillow)
+scripts/campus-map/floor-plans/extract.py    # ekstraksi denah → floor-plans/<lantai>.json (+ <lantai>.manual.json); Dasar, 1, 2, 4, 5
+scripts/campus-map/floor-plans/check-geometry.ts # pemeriksaan geometri, uji jalur pintu & tabrakan; --write-index → room-index.json
 scripts/campus-map/e2e/run.cjs               # uji end-to-end (Playwright)
 ```
 
@@ -162,11 +169,13 @@ Satu request sudah cukup; patuhi kebijakan penggunaan OSM.
   - LOD GLB berdasarkan jarak;
   - GLB di-cache (`lib/gltfCache.ts`).
 - Geometry, material, dan texture dibuang saat komponen dilepas (`useDisposable`).
+- Lantai berdenah Gedung A (Dasar, 1, 2, 4, 5) punya preset kualitas sendiri (`render/qualityPresets.ts`: Hemat, Seimbang, Tinggi, Ultra). Data denah dimuat lazy per lantai; pembangun geometri, tekstur, HDRI, dan efek pascaproses ada di chunk terpisah yang baru diunduh saat lantai berdenah tampil. Indeks ruang pencarian (`room-index.json`) baru diunduh saat kotak pencarian dipakai. Di mode Potongan, lantai selain yang terpilih memakai LOD `shell` (tanpa perabot, tanpa bayangan); lantai di atas lantai terpilih hanya digambar sebagai pelat tembus pandang tanpa klik; label lantai yang bertumpuk dijarangkan (`FloorLabelDeclutter`) dan diringkas di layar sempit. Lihat `docs/campus-map/REKONSTRUKSI-SEMUA-LANTAI.md`.
 - Hasil Playwright headless (SwiftShader) **bukan** ukuran performa GPU sebenarnya. Adegan pertama di sana butuh ±40 detik CPU. Performa perangkat fisik belum diukur.
 
 ## Pengujian
 
 - Tipe & lint: `npx tsc -b`, `npx oxlint src/campus-map src/landing`.
+- Geometri lantai berdenah: `node scripts/campus-map/floor-plans/check-geometry.ts`.
 - End-to-end (dev server lokal; semua API di-mock dan lalu lintas non-localhost diblokir):
 
   ```sh
@@ -174,7 +183,7 @@ Satu request sudah cukup; patuhi kebijakan penggunaan OSM.
     node scripts/campus-map/e2e/run.cjs [grup,grup]
   ```
 
-- Grup yang tersedia: `desktop`, `glb`, `badmanifest`, `nowebgl`, `mobile`, `student`, `tenant`, `rooms`, `route`, `lod`, `admin`, `visitor`, `regression`, `api`. Grup `api` butuh server kedua dengan `VITE_CAMPUS_MAP_SOURCE=api`.
+- Grup yang tersedia: `desktop`, `glb`, `badmanifest`, `nowebgl`, `mobile`, `student`, `tenant`, `rooms`, `detail` (Lantai 4 berdenah), `floors` (semua lantai berdenah: indeks ruang & ID stabil, pencarian lintas lantai, isolasi, status lantai, rumah boneka, tabrakan jalan, tema, mobile), `route`, `lod`, `admin`, `visitor`, `regression`, `api`. Grup `api` butuh server kedua dengan `VITE_CAMPUS_MAP_SOURCE=api`.
 
 ## Data yang masih dibutuhkan
 

@@ -24,6 +24,11 @@ import { RouteLayer } from './RouteLayer'
 import { SiteGround } from './SiteGround'
 import { usePickHandlers } from './usePickHandlers'
 import { Vegetation } from './Vegetation'
+import { DayNightDriver } from '../../render/dayNight'
+import { useQualitySettings, useSelectedDetail } from '../../building/hooks'
+import { DetailedFloorLayer } from './DetailedFloorLayer'
+import { SceneLights } from './SceneLights'
+import { IllustrativeLamps } from './IllustrativeLamps'
 
 export interface CampusSceneProps {
   data: CampusMapData
@@ -42,6 +47,9 @@ export interface CampusSceneProps {
  */
 export default function CampusScene({ data, manifest, router, theme, quality, labels, onContextLost }: CampusSceneProps) {
   const palette = SCENE_THEMES[theme]
+  const illustrativeLights = useCampusMapStore((s) => s.illustrativeLights)
+  const settings = useQualitySettings(quality)
+  const lampLimit = Math.min(settings.outdoorLamps, quality.tier === 'low' ? 80 : quality.tier === 'medium' ? 160 : 400)
   const [modelVersion, setModelVersion] = useState(0)
   const [loadedLayers, setLoadedLayers] = useState<string[]>([])
   const bumpModels = useCallback(() => setModelVersion((version) => version + 1), [])
@@ -91,7 +99,10 @@ export default function CampusScene({ data, manifest, router, theme, quality, la
       gl={{ antialias: quality.antialias, powerPreference: 'high-performance', alpha: false }}
       className="!absolute inset-0"
       style={{ touchAction: 'none' }}
-      onCreated={({ gl }) => {
+      onCreated={(state) => {
+        const { gl } = state
+        // Hanya dev: akses adegan untuk uji e2e/QA visual (renderer.info, objek per nama). Dibuang saat build.
+        if (import.meta.env.DEV) (window as unknown as { __campusMapScene?: typeof state }).__campusMapScene = state
         gl.domElement.addEventListener('webglcontextlost', (event) => {
           event.preventDefault()
           onContextLost()
@@ -101,21 +112,8 @@ export default function CampusScene({ data, manifest, router, theme, quality, la
     >
       <color attach="background" args={[palette.background]} />
       <fog attach="fog" args={[palette.background, 1700, 3800]} />
-      <hemisphereLight args={[palette.hemiSky, palette.hemiGround, palette.hemiIntensity]} />
-      <directionalLight
-        position={[260, 420, 180]}
-        intensity={palette.sunIntensity}
-        castShadow={quality.shadows}
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-380}
-        shadow-camera-right={380}
-        shadow-camera-top={380}
-        shadow-camera-bottom={-380}
-        shadow-camera-near={10}
-        shadow-camera-far={1400}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.6}
-      />
+      <DayNightDriver theme={theme} reducedMotion={quality.reducedMotion} />
+      <SceneLights palette={palette} quality={quality} />
 
       <SiteGround site={data.site} theme={palette} hide={hidden} />
       {!hidden.includes('vegetation') && (
@@ -128,6 +126,7 @@ export default function CampusScene({ data, manifest, router, theme, quality, la
         />
       )}
       {!hidden.includes('context-buildings') && <ContextBuildings site={data.site} theme={palette} shadows={quality.shadows} />}
+      {illustrativeLights && <IllustrativeLamps data={data} limit={lampLimit} />}
 
       <SiteLayers
         layers={manifest.site}
@@ -140,6 +139,7 @@ export default function CampusScene({ data, manifest, router, theme, quality, la
       />
 
       <Places data={data} manifest={manifest} bounds={bounds} theme={palette} shadows={quality.shadows} onModelLoaded={bumpModels} />
+      <DetailedFloorLayer quality={quality} places={data.places} onBuilt={bumpModels} />
 
       <RouteLayer router={router} theme={palette} />
       <RoomMarker places={data.places} theme={palette} />
@@ -173,6 +173,9 @@ function Places({
   const hoveredId = useCampusMapStore((s) => s.hoveredId)
   const selectedFloorId = useCampusMapStore((s) => s.selectedFloorId)
   const categories = useCampusMapStore((s) => s.categories)
+  const detailMode = useCampusMapStore((s) => s.detailMode)
+  const isolatedRoomId = useCampusMapStore((s) => s.isolatedRoomId)
+  const detailSpec = useSelectedDetail()
 
   return (
     <>
@@ -192,6 +195,16 @@ function Places({
             theme={theme}
             state={{ selected, hovered: place.id === hoveredId, dimmed: !selected && !isCategoryActive(categories, place.category) }}
             floor={floor}
+            detail={
+              detailSpec && detailSpec.placeId === place.id
+                ? {
+                    // Dollhouse (Potongan): massa disembunyikan seluruhnya — semua lantai tampil bertumpuk.
+                    base: detailMode === 'cutaway' ? 0 : detailSpec.sceneElevation.value - 0.25,
+                    top: detailSpec.sceneElevation.value + detailSpec.assumptions.ceilingHeight.value,
+                    hideAbove: detailMode !== 'overview' || isolatedRoomId !== null,
+                  }
+                : null
+            }
             shadows={shadows}
             onModelLoaded={onModelLoaded}
           />
@@ -275,11 +288,13 @@ function ShadowBaker({ version }: { version: number }) {
   const selectedFloorId = useCampusMapStore((s) => s.selectedFloorId)
   const selectedId = useCampusMapStore((s) => s.selectedId)
   const categories = useCampusMapStore((s) => s.categories)
+  const detailMode = useCampusMapStore((s) => s.detailMode)
+  const qualityPreset = useCampusMapStore((s) => s.qualityPreset)
   useEffect(() => {
     gl.shadowMap.autoUpdate = false
     gl.shadowMap.needsUpdate = true
     invalidate()
-  }, [gl, invalidate, version, selectedFloorId, selectedId, categories])
+  }, [gl, invalidate, version, selectedFloorId, selectedId, categories, detailMode, qualityPreset])
   return null
 }
 
