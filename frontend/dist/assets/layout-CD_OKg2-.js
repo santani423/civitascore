@@ -1,0 +1,1 @@
+var e=`h-[calc(100dvh-var(--lp-nav-h,4rem)-5.5rem)] min-h-[420px] sm:h-[calc(100dvh-var(--lp-nav-h,4.5rem)-11rem)] sm:min-h-[460px] lg:min-h-[560px]`;export{e as t};
