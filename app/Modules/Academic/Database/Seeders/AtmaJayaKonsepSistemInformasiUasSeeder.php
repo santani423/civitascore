@@ -3,8 +3,10 @@
 namespace Modules\Academic\Database\Seeders;
 
 use App\Support\Tenancy\TenantContext;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Modules\Academic\Enums\AnswerKeyStatus;
 use Modules\Academic\Models\Course;
 use Modules\Academic\Models\QuestionBankItem;
 use Modules\Academic\Models\QuestionBankItemOption;
@@ -13,25 +15,53 @@ use Modules\Tenancy\Models\University;
 /**
  * Soal UAS (Ujian Akhir Semester) mata kuliah SFT 101 Concept of Information
  * System (Konsep Sistem Informasi) di Universitas Katolik Indonesia Atma Jaya
- * (kode UAJ), dosen Ir. Eugenius Kau Suni, S.T., M.T. Sumber: dokumen
- * "Soal UAS Konsep Sistem Informasi.docx" — 20 soal pilihan ganda A–E.
- * Pertanyaan dan opsi disalin persis dari dokumen (termasuk "...." dan
- * apostrof lurus pada "Porter's"); kunci jawaban ("answer") adalah kunci
- * resmi di bagian akhir dokumen, bukan tebakan. "topic" adalah pengelompokan
- * materi dari dosen. QUESTIONS dikunci nomor soal sumber (1–20).
+ * (kode UAJ), dosen Ir. Eugenius Kau Suni, S.T., M.T. Sumber satu-satunya:
+ * "Soal UAS Konsep Sistem Informasi-rev1.pdf" — 40 soal pilihan ganda, semua
+ * dengan 5 opsi (200 opsi):
  *
- * Dokumen tidak mencantumkan bobot nilai: setiap soal diberi 5 poin supaya
- * 20 soal berjumlah 100.
+ * - QUESTIONS (bagian utama, nomor 1–20): opsi A–E. "answer" adalah kunci
+ *   resmi dari bagian "Kunci Jawaban" dokumen; soal disimpan terverifikasi.
+ * - ADDITIONAL_QUESTIONS (bagian "Tambahan Soal", nomor 1–20 = soal 21–40):
+ *   opsi a–e. Dokumen TIDAK memuat kunci resmi untuk bagian ini. "answer"
+ *   adalah kunci KANDIDAT hasil analisis isi soal (sama dengan opsi yang
+ *   dicetak tebal di dokumen), jadi soal disimpan dengan status
+ *   AnswerKeyStatus::PendingVerification: tampil di Bank Soal, tetapi tidak
+ *   dapat diterapkan ke ujian sampai dosen memverifikasi kuncinya.
+ *
+ * Teks disalin dari dokumen apa adanya, termasuk ejaan yang keliru (mis.
+ * "Meningatkan", "Produden", "dab", "Thread of Substitutes") — perbaikan
+ * diserahkan ke dosen. Yang dirapikan hanya tata letak: baris PDF digabung
+ * menjadi satu kalimat ("multi-" di akhir baris + "vendor" = "multi-vendor"),
+ * spasi ganda dan spasi di ujung dirapatkan. Opsi disimpan menurut urutannya
+ * (order_index), jadi label dokumen yang keliru (tambahan 7: a, b, b, d, e;
+ * 8: a, b, d, d, e; 9: a, b, c, d, d; 17: a, b, c, c, e) tampil sebagai A–E;
+ * huruf "answer" mengikuti urutan itu. "topic" memakai kategori yang sudah
+ * ada, ditambah Artificial Intelligence, Supply Chain Management, dan Human
+ * Resource Information System.
+ *
+ * Dokumen tidak mencantumkan bobot nilai: setiap soal diberi 5 poin. Skor
+ * ujian dihitung sebagai persentase poin, jadi bobot ini hanya berarti
+ * "setiap soal sama berat".
  *
  * Mata kuliah SFT 101 dibuat AtmaJayaStudentSeeder (harus jalan lebih
  * dulu — lihat DemoUniversitiesSeeder).
  *
- * Idempotent dan tidak menimpa data: soal dicari per (university_id,
- * course_id, question_text) dengan firstOrNew, dan opsi jawaban hanya
- * dibuat ketika soalnya baru dibuat — perubahan dosen lewat halaman Bank
- * Soal (opsi, kunci, poin, kategori) tidak dikembalikan saat seeder diulang.
- * Soal lain di Bank Soal tidak disentuh. Semua penulisan dalam satu
- * transaksi, jadi kegagalan di tengah tidak meninggalkan soal tanpa opsi.
+ * SINKRONISASI, aman diulang. Setiap soal punya source_key tetap
+ * (sourceKey(), mis. "uas-ksi/tambahan/07"); soal dari seeder versi pertama
+ * (belum ber-source_key) dikenali dari teksnya lalu diadopsi — tidak ada soal
+ * kembar. Untuk soal yang sudah ada:
+ * - Isi yang berasal dari dokumen disamakan dengan dokumen: teks soal, teks
+ *   dan urutan opsi (opsi diganti seluruhnya bila berbeda), serta kunci
+ *   resmi soal utama.
+ * - Soal tambahan yang isinya berubah kembali ke kunci kandidat dan status
+ *   perlu verifikasi (verifikasi lama berlaku untuk isi lama). Bila isinya
+ *   sudah sama dengan dokumen, kunci dan status verifikasi dari dosen
+ *   dipertahankan.
+ * - Kategori, poin, dan mata kuliah (tidak ada di dokumen) tidak disentuh.
+ * - Soal yang sudah sama dengan dokumen tidak ditulis ulang sama sekali.
+ * Ujian yang sudah menerapkan soal ini tidak berubah: penerapan ke ujian
+ * menyalin soal (lihat QuestionBankService::applyToExam()). Soal lain di
+ * Bank Soal tidak disentuh. Semua penulisan dalam satu transaksi.
  * Jalankan terpisah:
  * php artisan db:seed --class="Modules\\Academic\\Database\\Seeders\\AtmaJayaKonsepSistemInformasiUasSeeder"
  */
@@ -43,9 +73,15 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
 
     public const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
+    public const SECTION_MAIN = 'utama';
+
+    public const SECTION_ADDITIONAL = 'tambahan';
+
     /**
+     * Bagian utama, dikunci nomor soal 1–20; "options" berurutan A–E;
+     * "answer" = huruf kunci resmi dokumen.
+     *
      * @var array<int, array{topic: string, text: string, options: array<int, string>, answer: string}>
-     *                                                                                                  Dikunci nomor soal; "options" berurutan A–E; "answer" = huruf kunci jawaban.
      */
     public const QUESTIONS = [
         1 => [
@@ -290,6 +326,264 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Bagian "Tambahan Soal", dikunci nomor soal 1–20 (= soal 21–40);
+     * "options" berurutan (tampil A–E); "answer" = huruf kunci KANDIDAT —
+     * bukan kunci resmi, disimpan dengan status perlu verifikasi.
+     *
+     * @var array<int, array{topic: string, text: string, options: array<int, string>, answer: string}>
+     */
+    public const ADDITIONAL_QUESTIONS = [
+        1 => [
+            'topic' => 'Database dan SQL',
+            'text' => 'Serangkaian aktivitas, kebijakan, prosedur, dan teknologi yang digunakan organisasi untuk mengelola data sepanjang siklus hidupnya adalah',
+            'options' => [
+                'Manajemen Data',
+                'Pemeliharaan Data',
+                'Penyimpanan Data',
+                'Pengelolaan Informasi',
+                'Semua Benar',
+            ],
+            'answer' => 'A',
+        ],
+        2 => [
+            'topic' => 'Database dan SQL',
+            'text' => 'Kumpulan data yang disimpan secara terstruktur dan saling berhubungan sehingga dapat dikelola, diakses, diperbarui, dan digunakan untuk memenuhi kebutuhan informasi suatu organisasi adalah',
+            'options' => [
+                'Record',
+                'Database',
+                'File',
+                'Field',
+                'Semua Benar',
+            ],
+            'answer' => 'B',
+        ],
+        3 => [
+            'topic' => 'Database dan SQL',
+            'text' => 'Salah satu perangkat lunak (software) Database Management System (DBMS) yang digunakan untuk membuat, mengelola, menyimpan, mengakses, memperbarui, dan mengendalikan basis data adalah kecuali',
+            'options' => [
+                'MySQL',
+                'Microsoft SQL Server',
+                'Oracle',
+                'Python',
+                'Semua Benar',
+            ],
+            'answer' => 'D',
+        ],
+        4 => [
+            'topic' => 'Porter\'s Five Forces',
+            'text' => 'Yang tidak termasuk dalam lima kekuatan utama Porter\'s Five Forces adalah',
+            'options' => [
+                'Threat of New Entrants',
+                'Bargaining Power of Suppliers',
+                'Bargaining Power of Buyers',
+                'Threat of Rivalry Suppliers',
+                'Rivalry Among Competitors',
+            ],
+            'answer' => 'D',
+        ],
+        5 => [
+            'topic' => 'Transaction Processing System',
+            'text' => 'Sistem yang mencatat, memproses, dan menyimpan data transaksi rutin, adalah',
+            'options' => [
+                'Transaction Processing System',
+                'Structured Daily Recording',
+                'Transaction Reporting System',
+                'Automatic Operating System',
+                'Semua Benar',
+            ],
+            'answer' => 'A',
+        ],
+        // Kandidat ambigu: C ("Mendukung Pengambilan Keputusan") juga dapat dibela.
+        6 => [
+            'topic' => 'Transaction Processing System',
+            'text' => 'Apa manfaat Transaction Processing System (TPS) bagi organisasi?',
+            'options' => [
+                'Meningatkan Pendapatan',
+                'Layanan lebih cepat dan rapi',
+                'Mendukung Pengambilan Keputusan',
+                'Mengubah sistem database',
+                'Layanan produksi sistem',
+            ],
+            'answer' => 'B',
+        ],
+        // Label opsi di dokumen: a, b, b, d, e (tanpa c) — disimpan menurut urutan, tampil A–E.
+        7 => [
+            'topic' => 'Artificial Intelligence',
+            'text' => 'Teknologi yang memungkinkan komputer dan mesin untuk mensimulasikan pembelajaran, pemahaman, pemecahan masalah, pengambilan keputusan, kreativitas, dan otonomi manusia adalah',
+            'options' => [
+                'Decision Support system',
+                'Artificial intelligence',
+                'Human Capital Learning',
+                'Learning and problem-solving',
+                'Decision Making system',
+            ],
+            'answer' => 'B',
+        ],
+        // Label opsi di dokumen: a, b, d, d, e (tanpa c) — disimpan menurut urutan, tampil A–E.
+        8 => [
+            'topic' => 'Artificial Intelligence',
+            'text' => 'Yang tidak termasuk dalam kecerdasan buatan adalah',
+            'options' => [
+                'Machine Learning',
+                'Deep Learning',
+                'Natural Language Processing (NLP)',
+                'State Intelligence Agency',
+                'Generative AI',
+            ],
+            'answer' => 'D',
+        ],
+        // Label opsi di dokumen: a, b, c, d, d (opsi kelima berlabel d) — disimpan menurut urutan, tampil A–E.
+        9 => [
+            'topic' => 'Customer Relationship Management',
+            'text' => 'Yang termasuk komponen dari Customer Relationship Management (CRM) adalah',
+            'options' => [
+                'People, Process, and Technology',
+                'Technology, Capital, and Relation',
+                'People, Low, and Systems',
+                'Regulation, Conceptual, and Technology',
+                'Regulation, Process, and Technology',
+            ],
+            'answer' => 'A',
+        ],
+        10 => [
+            'topic' => 'Internet of Things',
+            'text' => 'Jaringan benda fisik yang dilengkapi sensor, perangkat lunak, dan konektivitas, sehingga dapat mengumpulkan dan bertukar data lewat internet adalah',
+            'options' => [
+                'Wi-Fi',
+                'IoT',
+                'Cloud',
+                'LoRa',
+                'Machine',
+            ],
+            'answer' => 'B',
+        ],
+        11 => [
+            'topic' => 'Internet of Things',
+            'text' => 'Sensor tanah di suatu lahan pertanian yang mengatur penyiraman otomatis merupakan salah satu contoh dari penerapan :',
+            'options' => [
+                'Artificial intelligence',
+                'Transaction Processing System',
+                'Internet of Things',
+                'Smart Learning',
+                'Semua Benar',
+            ],
+            'answer' => 'C',
+        ],
+        // Kandidat ambigu: urutan A (sensor–aktuator) juga dipakai sebagian literatur.
+        12 => [
+            'topic' => 'Internet of Things',
+            'text' => 'Berikut ini adalah tahapan dan cara kerja Internet of Things (IoT)',
+            'options' => [
+                'Sensor - Kirim Data - Proses Data - Kirim Data - Tindakan',
+                'Kumpul Data - Kirim Data - Proses Data - Analisis dan Keputusan - Penyajian Informasi',
+                'Kirim Data - Transfer Data - Proses Data - Analisis dan Keputusan - Penyajian Informasi',
+                'Tindakan (Action) - Sensor - Proses Data - Analisis Data - Sajikan Informasi',
+                'Semua Benar',
+            ],
+            'answer' => 'B',
+        ],
+        13 => [
+            'topic' => 'Customer Relationship Management',
+            'text' => 'Strategi tingkat korporasi yang berfokus pada pembangunan dan pemeliharaan hubungan jangka panjang dengan pelanggan adalah',
+            'options' => [
+                'Customer Relationship Management (CRM)',
+                'Transaction Processing System (TPS)',
+                'Database Management System (DBMS)',
+                'Supply Chain Management (SCM)',
+                'Transaction Processing Unit (TPU)',
+            ],
+            'answer' => 'A',
+        ],
+        14 => [
+            'topic' => 'Supply Chain Management',
+            'text' => 'Pihak yang terlibat dalam kegiatan yang berkaitan dengan Supply Chain Management (SCM) adalah',
+            'options' => [
+                'Pemasok, Produsen, dan Customer',
+                'Distributor Retail, dan Market',
+                'Pengecer, Custumer, dan Finance',
+                'Produsen, Warehouse, dan Market',
+                'Konsumen, Produden, dan Finance',
+            ],
+            'answer' => 'A',
+        ],
+        15 => [
+            'topic' => 'Supply Chain Management',
+            'text' => 'Fungsi dari Supply Chain Management yang memilih pemasok dan memastikan bahan baku tersedia sesuai standar kualitas adalah',
+            'options' => [
+                'Planning',
+                'Inventory Management',
+                'Procurement',
+                'Production Management',
+                'Execution',
+            ],
+            'answer' => 'C',
+        ],
+        16 => [
+            'topic' => 'Office Automation System',
+            'text' => 'Sistem yang terkait dengan penggunaan perangkat komputer, jaringan internet, dan aplikasi untuk mengerjakan pekerjaan administrasi kantor secara otomatis dan terintegrasi adalah',
+            'options' => [
+                'Customer Relationship Management (CRM)',
+                'Transaction Processing System (TPS)',
+                'Office Automation System (OAS)',
+                'Supply Chain Management (SCM)',
+                'Education Learning Center (ELC)',
+            ],
+            'answer' => 'C',
+        ],
+        // Label opsi di dokumen: a, b, c, c, e (tanpa d) — disimpan menurut urutan, tampil A–E.
+        17 => [
+            'topic' => 'Human Resource Information System',
+            'text' => 'Penggabungan strategis antara teknologi informasi dan manajemen sumber daya manusia untuk mengelola data serta aktivitas karyawan secara efisien, dalam bidang sistem informasi disebut sebagai',
+            'options' => [
+                'Human Resource Information System (HRIS)',
+                'Information System of Human Development (ISHD)',
+                'Employee Planning and Development System (EPDS)',
+                'Human Resource Development System (HRDS)',
+                'Information Management System (IMS)',
+            ],
+            'answer' => 'A',
+        ],
+        // Kandidat ambigu: A dan C juga berisi fitur HRIS, dan E ("Semua Benar") ikut menjadi pilihan.
+        18 => [
+            'topic' => 'Human Resource Information System',
+            'text' => 'Pada suatu sistem informasi sumber daya manusia, fitur Utama yang sangat penting dan diperlukan adalah :',
+            'options' => [
+                'Fitur cuti, absensi, dan pelaporan kerja rutin',
+                'Rekturtmen dan pendaftaran, pengelolan gaji dan jadwal, serta layanan mandiri karyawan',
+                'Usulan kenaikan gaji, penilaian kinerja tahunan, dan pencatatan kehadiran',
+                'Integrasi tandatangan elektronik, cuti kehamilan dan libur Panjang, pedaftaran ulang',
+                'Semua Benar',
+            ],
+            'answer' => 'B',
+        ],
+        // Kandidat ambigu: D (Hyper Personalization) juga terkait rekomendasi produk.
+        19 => [
+            'topic' => 'Artificial Intelligence',
+            'text' => 'Penggunaan model machine learning untuk memprediksi hasil analisis termasuk memdapatkan rekomendasi suatu produk termasuk',
+            'options' => [
+                'Predictive Analytics',
+                'Inventory Management',
+                'Omnichannel Seamless',
+                'Hyper Personalization',
+                'Big Data Analysis',
+            ],
+            'answer' => 'A',
+        ],
+        20 => [
+            'topic' => 'Porter\'s Five Forces',
+            'text' => 'Penerapan strategi sistem informasi untuk menekan ketergantungan pada satu pemasok melalui transparansi harga, lelang elektronik, dan otomatisasi pengadaan dengan memanfaatkan E-Procurement dab Supply Chain Management (SCM) multi-vendor adalah cara terbaik menghadapi :',
+            'options' => [
+                'Bargaining Power of Suppliers',
+                'Bargaining Power of Buyers',
+                'Thread of Substitutes',
+                'Threat of New Entrans',
+                'The Power of Substitution',
+            ],
+            'answer' => 'A',
+        ],
+    ];
+
     public function run(): void
     {
         $university = University::query()->where('code', 'UAJ')->firstOrFail();
@@ -305,6 +599,12 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
         }
     }
 
+    /** Penanda tetap satu soal sumber, mis. "uas-ksi/utama/01" atau "uas-ksi/tambahan/20". */
+    public static function sourceKey(string $section, int $number): string
+    {
+        return sprintf('uas-ksi/%s/%02d', $section, $number);
+    }
+
     private function seed(University $university): void
     {
         $course = Course::query()
@@ -313,33 +613,119 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             ->firstOrFail();
 
         // Satu timestamp untuk seluruh batch: daftar Bank Soal diurutkan
-        // created_at lalu id (ULID, monoton), jadi soal tetap tampil urut
-        // nomor 1–20 walau impor melewati batas detik.
-        $importedAt = now();
+        // created_at lalu id (ULID, monoton), jadi soal baru tetap tampil
+        // urut utama 1–20 lalu tambahan 1–20 walau impor melewati batas detik.
+        $syncedAt = now();
 
-        foreach (self::QUESTIONS as $question) {
-            $item = QuestionBankItem::query()->firstOrNew(
-                ['university_id' => $university->id, 'course_id' => $course->id, 'question_text' => $question['text']],
-                ['topic' => $question['topic'], 'points' => self::POINTS],
-            );
+        foreach (self::QUESTIONS as $number => $question) {
+            $this->sync($university, $course, self::sourceKey(self::SECTION_MAIN, $number), $question, true, $syncedAt);
+        }
 
-            if ($item->exists) {
-                continue;
+        foreach (self::ADDITIONAL_QUESTIONS as $number => $question) {
+            $this->sync($university, $course, self::sourceKey(self::SECTION_ADDITIONAL, $number), $question, false, $syncedAt);
+        }
+    }
+
+    /**
+     * @param  array{topic: string, text: string, options: array<int, string>, answer: string}  $question
+     * @param  bool  $officialKey  true = "answer" kunci resmi dokumen; false = kunci kandidat yang perlu diverifikasi dosen.
+     */
+    private function sync(University $university, Course $course, string $sourceKey, array $question, bool $officialKey, CarbonImmutable $syncedAt): void
+    {
+        $item = QuestionBankItem::query()
+            ->where('university_id', $university->id)
+            ->where('source_key', $sourceKey)
+            ->first()
+            // Hasil seeder versi pertama: belum punya source_key, dikenali dari teksnya.
+            ?? QuestionBankItem::query()
+                ->where('university_id', $university->id)
+                ->where('course_id', $course->id)
+                ->whereNull('source_key')
+                ->where('question_text', $question['text'])
+                ->oldest()
+                ->orderBy('id')
+                ->first();
+
+        if ($item === null) {
+            $this->create($university, $course, $sourceKey, $question, $officialKey, $syncedAt);
+
+            return;
+        }
+
+        $item->source_key = $sourceKey;
+        $item->question_text = $question['text'];
+        $textChanged = $item->isDirty('question_text');
+
+        $options = $item->options()->orderBy('order_index')->get();
+        $optionsChanged = $options->pluck('option_text')->all() !== $question['options'];
+        $keyChanged = false;
+
+        if ($optionsChanged) {
+            $item->options()->delete();
+            $this->createOptions($university, $item, $question);
+        } elseif ($officialKey) {
+            $correctIndex = array_search($question['answer'], self::OPTION_LETTERS, true);
+
+            foreach ($options->values() as $index => $option) {
+                $option->is_correct = $index === $correctIndex;
+
+                if ($option->isDirty('is_correct')) {
+                    $option->save();
+                    $keyChanged = true;
+                }
             }
+        }
 
-            $item->created_at = $importedAt;
-            $item->updated_at = $importedAt;
-            $item->save();
+        if ($officialKey) {
+            $item->answer_key_status = AnswerKeyStatus::Verified;
+        } elseif ($textChanged || $optionsChanged) {
+            $item->answer_key_status = AnswerKeyStatus::PendingVerification;
+        }
 
-            foreach ($question['options'] as $index => $optionText) {
-                QuestionBankItemOption::query()->create([
-                    'university_id' => $university->id,
-                    'question_bank_item_id' => $item->id,
-                    'option_text' => $optionText,
-                    'is_correct' => self::OPTION_LETTERS[$index] === $question['answer'],
-                    'order_index' => $index,
-                ]);
-            }
+        // updated_at hanya bergerak bila isi soal benar-benar berubah — bukan
+        // saat soal lama sekadar diberi source_key atau sudah sama dengan dokumen.
+        if ($textChanged || $optionsChanged || $keyChanged || $item->isDirty('answer_key_status')) {
+            $item->updated_at = $syncedAt;
+        }
+
+        $item->timestamps = false;
+        $item->save();
+    }
+
+    /**
+     * @param  array{topic: string, text: string, options: array<int, string>, answer: string}  $question
+     */
+    private function create(University $university, Course $course, string $sourceKey, array $question, bool $officialKey, CarbonImmutable $syncedAt): void
+    {
+        $item = new QuestionBankItem([
+            'university_id' => $university->id,
+            'course_id' => $course->id,
+            'topic' => $question['topic'],
+            'source_key' => $sourceKey,
+            'question_text' => $question['text'],
+            'points' => self::POINTS,
+            'answer_key_status' => $officialKey ? AnswerKeyStatus::Verified : AnswerKeyStatus::PendingVerification,
+        ]);
+        $item->created_at = $syncedAt;
+        $item->updated_at = $syncedAt;
+        $item->save();
+
+        $this->createOptions($university, $item, $question);
+    }
+
+    /**
+     * @param  array{topic: string, text: string, options: array<int, string>, answer: string}  $question
+     */
+    private function createOptions(University $university, QuestionBankItem $item, array $question): void
+    {
+        foreach ($question['options'] as $index => $optionText) {
+            QuestionBankItemOption::query()->create([
+                'university_id' => $university->id,
+                'question_bank_item_id' => $item->id,
+                'option_text' => $optionText,
+                'is_correct' => self::OPTION_LETTERS[$index] === $question['answer'],
+                'order_index' => $index,
+            ]);
         }
     }
 }

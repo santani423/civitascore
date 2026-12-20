@@ -1013,25 +1013,41 @@ function QuestionBankPickerModal({
           <p className="p-4 text-sm text-ink-secondary">Tidak ada soal ditemukan di bank soal.</p>
         ) : (
           <div className="divide-y divide-border">
-            {items.map((item) => (
-              <label
-                key={item.id}
-                className="flex cursor-pointer items-start gap-3 p-3 text-sm hover:bg-surface-hover"
-              >
-                <Checkbox
-                  checked={selectedIds.includes(item.id)}
-                  onChange={() => toggle(item.id)}
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="text-ink-primary">{item.question_text}</p>
-                  <p className="text-xs text-ink-tertiary">
-                    {item.course_name ?? 'Tanpa mata kuliah'}
-                    {item.topic ? ` • ${item.topic}` : ''} • {item.options.length} opsi • {item.points} poin
-                  </p>
-                </div>
-              </label>
-            ))}
+            {items.map((item) => {
+              // Ujian dinilai otomatis dari kunci yang tersalin — soal dengan
+              // kunci kandidat ditolak backend sampai diverifikasi di Bank Soal.
+              const isKeyPending = item.answer_key_status === 'pending_verification'
+
+              return (
+                <label
+                  key={item.id}
+                  className={
+                    isKeyPending
+                      ? 'flex cursor-not-allowed items-start gap-3 p-3 text-sm opacity-70'
+                      : 'flex cursor-pointer items-start gap-3 p-3 text-sm hover:bg-surface-hover'
+                  }
+                >
+                  <Checkbox
+                    checked={selectedIds.includes(item.id)}
+                    disabled={isKeyPending}
+                    onChange={() => toggle(item.id)}
+                    className="mt-0.5"
+                  />
+                  <div>
+                    <p className="text-ink-primary">{item.question_text}</p>
+                    <p className="text-xs text-ink-tertiary">
+                      {item.course_name ?? 'Tanpa mata kuliah'}
+                      {item.topic ? ` • ${item.topic}` : ''} • {item.options.length} opsi • {item.points} poin
+                    </p>
+                    {isKeyPending && (
+                      <Badge variant="warning" className="mt-1">
+                        Kunci belum diverifikasi — verifikasi dulu di Bank Soal
+                      </Badge>
+                    )}
+                  </div>
+                </label>
+              )
+            })}
           </div>
         )}
       </div>

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { Checkbox } from '@/components/ui/Checkbox'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
@@ -45,6 +46,7 @@ export function QuestionBankPage() {
 
   const courseFilter = list.filter.course_id ?? ''
   const topicFilter = list.filter.topic ?? ''
+  const keyStatusFilter = list.filter.answer_key_status ?? ''
 
   useEffect(() => {
     courseService
@@ -97,6 +99,20 @@ export function QuestionBankPage() {
     })
   }
 
+  const changeKeyStatusFilter = (status: string) => {
+    list.setFilter((current) => {
+      const next = { ...current }
+
+      delete next.answer_key_status
+
+      if (status) {
+        next.answer_key_status = status
+      }
+
+      return next
+    })
+  }
+
   const handleDelete = async () => {
     if (!deleteTarget) {
       return
@@ -137,7 +153,15 @@ export function QuestionBankPage() {
         ),
     },
     { header: 'Kategori', cell: (row) => (row.topic ? <Badge variant="primary">{row.topic}</Badge> : '-') },
-    { header: 'Kunci', cell: (row) => correctLetter(row) ?? '-' },
+    {
+      header: 'Kunci',
+      cell: (row) => (
+        <div className="flex items-center gap-2">
+          <span>{correctLetter(row) ?? '-'}</span>
+          {hasPendingAnswerKey(row) && <Badge variant="warning">Perlu verifikasi</Badge>}
+        </div>
+      ),
+    },
     { header: 'Poin', cell: (row) => row.points },
     {
       header: 'Dipakai',
@@ -229,6 +253,18 @@ export function QuestionBankPage() {
               options={[{ value: '', label: 'Semua kategori' }, ...topics.map((topic) => ({ value: topic, label: topic }))]}
             />
           </div>
+          <div className="min-w-48">
+            <Select
+              label="Status Kunci"
+              value={keyStatusFilter}
+              onChange={(event) => changeKeyStatusFilter(event.target.value)}
+              options={[
+                { value: '', label: 'Semua status' },
+                { value: 'pending_verification', label: 'Perlu verifikasi' },
+                { value: 'verified', label: 'Terverifikasi' },
+              ]}
+            />
+          </div>
         </form>
 
         {list.error ? (
@@ -301,6 +337,11 @@ function correctLetter(item: QuestionBankItem): string | null {
   return index === -1 ? null : optionLetter(index)
 }
 
+/** Kunci masih kandidat — soal belum bisa diterapkan ke ujian (lihat AnswerKeyStatus di backend). */
+function hasPendingAnswerKey(item: QuestionBankItem): boolean {
+  return item.answer_key_status === 'pending_verification'
+}
+
 /**
  * Pratinjau satu soal beserta kunci jawabannya. Halaman ini hanya terbuka
  * bagi pemegang question_bank.read (staf/dosen, tidak pernah mahasiswa).
@@ -313,6 +354,13 @@ function QuestionBankItemDetailModal({ item, onClose }: { item: QuestionBankItem
         {item.topic && <Badge variant="primary">{item.topic}</Badge>}
         <span>{item.points} poin</span>
       </div>
+
+      {hasPendingAnswerKey(item) && (
+        <Alert variant="warning" className="mt-3">
+          Kunci jawaban soal ini masih kandidat dan belum diverifikasi dosen. Soal belum dapat diterapkan ke ujian
+          sampai kuncinya diperiksa dan ditandai terverifikasi lewat tombol Ubah.
+        </Alert>
+      )}
 
       <p className="mt-3 whitespace-pre-line text-sm text-ink-primary">{item.question_text}</p>
 
@@ -328,7 +376,11 @@ function QuestionBankItemDetailModal({ item, onClose }: { item: QuestionBankItem
           >
             <span className="font-semibold">{optionLetter(index)}.</span>
             <span className="flex-1">{option.option_text}</span>
-            {option.is_correct && <Badge variant="success">Kunci jawaban</Badge>}
+            {option.is_correct && (
+              <Badge variant={hasPendingAnswerKey(item) ? 'warning' : 'success'}>
+                {hasPendingAnswerKey(item) ? 'Kunci kandidat' : 'Kunci jawaban'}
+              </Badge>
+            )}
           </li>
         ))}
       </ol>
@@ -356,6 +408,8 @@ const itemSchema = z.object({
     .refine((options) => options.filter((o) => o.is_correct).length === 1, {
       message: 'Setiap soal harus memiliki tepat satu jawaban benar.',
     }),
+  // Hanya dikirim untuk soal yang kuncinya masih kandidat.
+  answer_key_verified: z.boolean(),
 })
 
 type ItemFormValues = z.infer<typeof itemSchema>
@@ -396,20 +450,23 @@ function QuestionBankItemFormModal({
             { option_text: '', is_correct: true },
             { option_text: '', is_correct: false },
           ],
+      answer_key_verified: false,
     },
   })
 
   const { fields, append, remove } = useFieldArray({ control, name: 'options' })
   const options = watch('options')
+  const isKeyPending = item !== null && hasPendingAnswerKey(item)
 
   const onSubmit = async (values: ItemFormValues) => {
     setFormError(null)
 
-    const payload = { ...values, course_id: values.course_id || null, topic: values.topic.trim() || null }
+    const { answer_key_verified: answerKeyVerified, ...fieldValues } = values
+    const payload = { ...fieldValues, course_id: values.course_id || null, topic: values.topic.trim() || null }
 
     try {
       if (item) {
-        await questionBankService.update(item.id, payload)
+        await questionBankService.update(item.id, isKeyPending ? { ...payload, answer_key_verified: answerKeyVerified } : payload)
       } else {
         await questionBankService.create(payload)
       }
@@ -508,6 +565,16 @@ function QuestionBankItemFormModal({
             Tambah Opsi
           </Button>
         </div>
+
+        {isKeyPending && (
+          <div className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
+            <p className="text-xs text-ink-secondary">
+              Kunci jawaban soal ini masih kandidat (soal impor tanpa kunci resmi). Pilih opsi yang benar di atas, lalu
+              centang di bawah agar soal dapat diterapkan ke ujian.
+            </p>
+            <Checkbox label="Kunci jawaban sudah saya periksa dan benar" {...register('answer_key_verified')} />
+          </div>
+        )}
 
         <div className="mt-2 flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={onClose}>

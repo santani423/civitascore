@@ -36,6 +36,8 @@ class UpdateQuestionBankItemRequest extends FormRequest
             ],
             'options.*.option_text' => ['required_with:options', 'string'],
             'options.*.is_correct' => ['required_with:options', 'boolean'],
+            // true = dosen sudah memeriksa kunci jawaban (lihat AnswerKeyStatus).
+            'answer_key_verified' => ['sometimes', 'boolean'],
         ];
     }
 

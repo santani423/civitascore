@@ -5,6 +5,7 @@ namespace Modules\Academic\Services;
 use App\Support\Http\Exceptions\ConflictException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Academic\Enums\AnswerKeyStatus;
 use Modules\Academic\Models\Exam;
 use Modules\Academic\Models\ExamQuestion;
 use Modules\Academic\Models\QuestionBankItem;
@@ -62,6 +63,15 @@ class QuestionBankService
                 $attributes['topic'] = self::normalizeTopic($data['topic']);
             }
 
+            // Verifikasi kunci hanya lewat penanda eksplisit dari dosen —
+            // sekadar menyimpan opsi (mis. memperbaiki typo) tidak dianggap
+            // memeriksa kunci kandidat.
+            if (array_key_exists('answer_key_verified', $data)) {
+                $attributes['answer_key_status'] = (bool) $data['answer_key_verified']
+                    ? AnswerKeyStatus::Verified
+                    : AnswerKeyStatus::PendingVerification;
+            }
+
             $item->update($attributes);
 
             if (isset($data['options'])) {
@@ -114,6 +124,11 @@ class QuestionBankService
      * ujian. Item yang sudah pernah diterapkan ke ujian yang sama dilewati
      * (tidak diduplikasi) — lihat kolom exam_questions.question_bank_item_id.
      *
+     * Ujian dinilai otomatis dari kunci yang ikut tersalin, jadi item yang
+     * kuncinya belum diverifikasi (AnswerKeyStatus::PendingVerification)
+     * menolak seluruh permintaan — tidak dilewati diam-diam, supaya dosen
+     * tahu soal mana yang belum ikut.
+     *
      * @param  array<int, string>  $questionBankItemIds
      * @return Collection<int, ExamQuestion>
      */
@@ -134,6 +149,16 @@ class QuestionBankService
                 ->whereIn('id', $questionBankItemIds)
                 ->whereNotIn('id', $alreadyApplied)
                 ->get();
+
+            $unverified = $items->reject(fn (QuestionBankItem $item) => $item->hasVerifiedAnswerKey());
+
+            if ($unverified->isNotEmpty()) {
+                throw new ConflictException(
+                    "{$unverified->count()} soal bank belum diverifikasi kunci jawabannya, sehingga tidak dapat diterapkan ke ujian. Periksa dan verifikasi kuncinya di halaman Bank Soal terlebih dahulu.",
+                    'ANSWER_KEY_UNVERIFIED',
+                    ['question_bank_item_ids' => $unverified->pluck('id')->values()->all()],
+                );
+            }
 
             $nextOrderIndex = $exam->questions()->count();
             $created = new Collection;

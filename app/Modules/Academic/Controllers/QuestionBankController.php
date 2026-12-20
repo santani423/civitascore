@@ -33,7 +33,7 @@ class QuestionBankController extends Controller
             query: $query->latest()->orderBy('id'),
             request: $request,
             searchable: ['question_text'],
-            filterable: ['course_id', 'topic'],
+            filterable: ['course_id', 'topic', 'answer_key_status'],
             sortable: ['created_at'],
         );
 

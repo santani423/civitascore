@@ -556,6 +556,12 @@ export interface StoreExamQuestionPayload {
 
 export type UpdateExamQuestionPayload = Partial<StoreExamQuestionPayload>
 
+/**
+ * `pending_verification` = kunci jawaban baru kandidat (mis. soal impor tanpa
+ * kunci resmi); soal belum bisa diterapkan ke ujian sampai dosen memverifikasi.
+ */
+export type QuestionBankAnswerKeyStatus = 'verified' | 'pending_verification'
+
 export interface QuestionBankItem {
   id: string
   course_id: string | null
@@ -565,6 +571,7 @@ export interface QuestionBankItem {
   topic: string | null
   question_text: string
   points: string
+  answer_key_status: QuestionBankAnswerKeyStatus
   options: ExamOption[]
   usage_count: number | null
   created_at: string
@@ -578,7 +585,10 @@ export interface StoreQuestionBankItemPayload {
   options: ExamQuestionOptionPayload[]
 }
 
-export type UpdateQuestionBankItemPayload = Partial<StoreQuestionBankItemPayload>
+export type UpdateQuestionBankItemPayload = Partial<StoreQuestionBankItemPayload> & {
+  /** true = dosen sudah memeriksa kunci jawaban soal ini. */
+  answer_key_verified?: boolean
+}
 
 export interface TranscriptTerm {
   academic_term_id: string

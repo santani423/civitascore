@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Academic\Database\Factories\QuestionBankItemFactory;
+use Modules\Academic\Enums\AnswerKeyStatus;
 
 /**
  * Soal pilihan ganda yang dapat dipakai ulang lintas ujian/semester,
@@ -24,8 +25,10 @@ use Modules\Academic\Database\Factories\QuestionBankItemFactory;
  * @property string $university_id
  * @property string|null $course_id
  * @property string|null $topic
+ * @property string|null $source_key
  * @property string $question_text
  * @property string $points
+ * @property AnswerKeyStatus $answer_key_status
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Course|null $course
@@ -37,11 +40,19 @@ class QuestionBankItem extends Model implements ScopesToInstitution
     /** @use HasFactory<QuestionBankItemFactory> */
     use HasFactory, HasUlids, TenantScoped;
 
-    protected $fillable = ['university_id', 'course_id', 'topic', 'question_text', 'points'];
+    protected $fillable = ['university_id', 'course_id', 'topic', 'source_key', 'question_text', 'points', 'answer_key_status'];
+
+    /** Sama dengan default kolom — supaya model yang baru dibuat sudah membawa nilainya tanpa refresh. */
+    protected $attributes = ['answer_key_status' => 'verified'];
 
     protected function casts(): array
     {
-        return ['points' => 'decimal:2'];
+        return ['points' => 'decimal:2', 'answer_key_status' => AnswerKeyStatus::class];
+    }
+
+    public function hasVerifiedAnswerKey(): bool
+    {
+        return $this->answer_key_status === AnswerKeyStatus::Verified;
     }
 
     /**

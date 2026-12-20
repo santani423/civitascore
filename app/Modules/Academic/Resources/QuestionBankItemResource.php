@@ -24,6 +24,7 @@ class QuestionBankItemResource extends JsonResource
             'topic' => $this->topic,
             'question_text' => $this->question_text,
             'points' => $this->points,
+            'answer_key_status' => $this->answer_key_status->value,
             'options' => $this->whenLoaded('options', fn () => $this->options->map(fn ($option) => [
                 'id' => $option->id,
                 'option_text' => $option->option_text,
