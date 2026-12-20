@@ -5,6 +5,7 @@ namespace Modules\UserManagement\Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Modules\Finance\Support\KeuPermission;
+use Modules\Integration\Support\IntegrationPermission;
 use Modules\UserManagement\Models\Permission;
 use Modules\UserManagement\Models\Role;
 
@@ -60,6 +61,7 @@ class OrganizationalRoleSeeder extends Seeder
         'admission_verifier' => 'Petugas Verifikasi PMB',
         'admission_selection_committee' => 'Panitia Seleksi PMB',
         'admission_registrar' => 'Petugas Daftar Ulang PMB',
+        'integration_administrator' => 'Integration Admin',
     ];
 
     /**
@@ -268,6 +270,8 @@ class OrganizationalRoleSeeder extends Seeder
             'pmb_config.read', 'pmb_applications.read', 'pmb_sensitive.read', 'pmb_documents.read', 'pmb_payments.read',
             'pmb_reregistration.read', 'pmb_reregistration.approve', 'pmb_conversion.read', 'pmb_reports.read', 'pmb_communication.update',
         ],
+        // Integrasi nasional (PDDikti/SISTER); izin ditambahkan dari IntegrationPermission::roles() di run().
+        'integration_administrator' => [],
     ];
 
     public function run(): void
@@ -279,7 +283,11 @@ class OrganizationalRoleSeeder extends Seeder
             );
 
             $permissionIds = Permission::query()
-                ->whereIn('slug', array_values(array_unique([...self::ROLE_PERMISSIONS[$slug], ...(KeuPermission::roles()[$slug] ?? [])])))
+                ->whereIn('slug', array_values(array_unique([
+                    ...self::ROLE_PERMISSIONS[$slug],
+                    ...(KeuPermission::roles()[$slug] ?? []),
+                    ...(IntegrationPermission::roles()[$slug] ?? []),
+                ])))
                 ->pluck('id');
 
             $role->permissions()->sync($permissionIds);

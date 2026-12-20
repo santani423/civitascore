@@ -99,6 +99,7 @@ import { LANDING_ROUTE_PATTERNS } from '@/landing/paths'
 import { pmbPublicRoutes } from '@/pmb/PmbRoutes'
 import { PMB_ADMIN_ROUTES } from '@/pmb/AdminRoutes'
 import { KEU_ROUTES } from '@/keu/AdminRoutes'
+import { INTEGRASI_ROUTES } from '@/integrasi/AdminRoutes'
 import { CampusMapAdminRoute } from '@/campus-map/routes'
 
 // Civitas One redesign (UI-only, mock data) — its own chunk, outside auth.
@@ -120,6 +121,8 @@ const APP_ROUTES: Array<{ path: string; element: ReactNode }> = [
   ...PMB_ADMIN_ROUTES,
   // Modul KEU: admin /keuangan/* (tagihan & pembayaran memakai path lama) + portal /portal/keuangan
   ...KEU_ROUTES,
+  // Integration Center: /integrasi/* (PDDikti/Neo Feeder, SISTER, registri provider nasional)
+  ...INTEGRASI_ROUTES,
 
   { path: ROUTES.platform.universities, element: <UniversitiesPage /> },
   { path: ROUTES.platform.security, element: <SupportSessionsPage /> },

@@ -29,6 +29,7 @@ import { ROUTES } from '@/constants/routes'
 import { PMB_NAV_ITEMS } from '@/pmb/adminNav'
 import { KEU_NAV_ITEM } from '@/keu/adminNav'
 import { KEU } from '@/keu/routes'
+import { INTEGRASI_NAV_ITEM } from '@/integrasi/adminNav'
 
 const DASHBOARD_ITEM: NavItem = { label: 'Dashboard', path: ROUTES.dashboard, icon: LayoutDashboard }
 
@@ -115,6 +116,8 @@ export const TENANT_BUSINESS_NAV_ITEMS: NavItem[] = [
   { label: 'Alumni', path: ROUTES.alumni, icon: UserCheck, permission: 'alumni.read' },
   { label: 'Pengumuman', path: ROUTES.pengumuman, icon: Megaphone, permission: 'announcements.read' },
   { label: 'Laporan', path: ROUTES.laporan, icon: BarChart3, permission: 'reports.read' },
+  // Integrasi sistem pendidikan nasional (app/Modules/Integration, docs/integrasi)
+  INTEGRASI_NAV_ITEM,
   // Sengaja tanpa `permission`: informasi umum kampus, terbuka untuk semua yang login.
   CAMPUS_MAP_ITEM,
 ]

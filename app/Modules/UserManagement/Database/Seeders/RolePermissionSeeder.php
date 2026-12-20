@@ -354,6 +354,15 @@ class RolePermissionSeeder extends Seeder
         'student_finance' => [PermissionAction::Read, PermissionAction::Create],
         // Cekal SIAKAD (A.8): baca status untuk BAAK.
         'academic_blocks' => [PermissionAction::Read],
+
+        // Integration Center — integrasi sistem pendidikan nasional
+        // (app/Modules/Integration, katalog Modules\Integration\Support\IntegrationPermission).
+        // Kredensial provider hanya untuk role Integration Admin.
+        'integration_providers' => [PermissionAction::Read, PermissionAction::Update],
+        'integration_credentials' => [PermissionAction::Read, PermissionAction::Create, PermissionAction::Update, PermissionAction::Delete],
+        'integration_mappings' => [PermissionAction::Read, PermissionAction::Create, PermissionAction::Update, PermissionAction::Approve],
+        'integration_sync' => [PermissionAction::Read, PermissionAction::Create, PermissionAction::Update, PermissionAction::Approve],
+        'integration_audit' => [PermissionAction::Read],
     ];
 
     public function run(): void

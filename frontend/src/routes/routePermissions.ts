@@ -3,6 +3,7 @@ import { ROUTES } from '@/constants/routes'
 import type { NavItem } from '@/types/navigation'
 import { PMB_DETAIL_ROUTE_PERMISSIONS } from '@/pmb/adminNav'
 import { KEU_DETAIL_ROUTE_PERMISSIONS } from '@/keu/adminNav'
+import { INTEGRASI_DETAIL_ROUTE_PERMISSIONS } from '@/integrasi/adminNav'
 import { CAMPUS_MAP_ADMIN_PERMISSION } from '@/campus-map/permissions'
 
 /**
@@ -64,7 +65,7 @@ const DETAIL_ROUTE_PERMISSIONS: Record<string, string | string[]> = {
   [ROUTES.petaKampusKelola]: CAMPUS_MAP_ADMIN_PERMISSION,
 }
 
-for (const [path, permission] of Object.entries({ ...DETAIL_ROUTE_PERMISSIONS, ...PMB_DETAIL_ROUTE_PERMISSIONS, ...KEU_DETAIL_ROUTE_PERMISSIONS })) {
+for (const [path, permission] of Object.entries({ ...DETAIL_ROUTE_PERMISSIONS, ...PMB_DETAIL_ROUTE_PERMISSIONS, ...KEU_DETAIL_ROUTE_PERMISSIONS, ...INTEGRASI_DETAIL_ROUTE_PERMISSIONS })) {
   routePermissions.set(path, permission)
 }
 

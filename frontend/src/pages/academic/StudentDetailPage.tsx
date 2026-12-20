@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/Alert'
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable'
 import { useFetch } from '@/hooks/useFetch'
 import { usePermission } from '@/hooks/usePermission'
+import { EntityIntegrationPanel } from '@/integrasi/EntityIntegrationPanel'
 import { attendanceService, gradeService, krsItemService, studentService } from '@/services/academicService'
 import type { Attendance, AttendanceStatus, Grade, KrsItem, LetterGrade, StudentStatus } from '@/types/academic'
 import { internshipService } from '@/services/internshipService'
@@ -405,6 +406,8 @@ export function StudentDetailPage() {
               />
             </Card>
           )}
+
+          <EntityIntegrationPanel entity="student" id={student.id} />
         </>
       )}
     </div>

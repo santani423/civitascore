@@ -15,6 +15,7 @@ import { EDUCATION_LEVEL_LABEL, EMPLOYMENT_STATUS_LABEL, FUNCTIONAL_RANK_LABEL }
 import { formatRelativeTime } from '@/utils/formatters'
 import { LecturerFormModal } from './LecturersPage'
 import { LecturerCredentialsModal } from './LecturerCredentialsModal'
+import { EntityIntegrationPanel } from '@/integrasi/EntityIntegrationPanel'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -236,6 +237,8 @@ export function LecturerDetailPage() {
               </p>
             )}
           </Card>
+
+          <EntityIntegrationPanel entity="lecturer" id={lecturer.id} />
         </>
       )}
 

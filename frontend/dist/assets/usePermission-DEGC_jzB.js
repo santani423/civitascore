@@ -1,0 +1,1 @@
+import{G as e,W as t}from"./logo-atmajaya-IXd2tGZk.js";function n(n){let r=e(t);return(Array.isArray(n)?n:[n]).some(e=>r.includes(e))}export{n as t};

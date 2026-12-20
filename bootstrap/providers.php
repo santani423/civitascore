@@ -7,6 +7,7 @@ use Modules\Academic\Providers\AcademicServiceProvider;
 use Modules\Admission\Providers\AdmissionServiceProvider;
 use Modules\Finance\Providers\FinanceServiceProvider;
 use Modules\HumanResource\Providers\HumanResourceServiceProvider;
+use Modules\Integration\Providers\IntegrationServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -16,4 +17,5 @@ return [
     AdmissionServiceProvider::class,
     FinanceServiceProvider::class,
     HumanResourceServiceProvider::class,
+    IntegrationServiceProvider::class,
 ];
