@@ -11,6 +11,7 @@ import { ReasonDialog } from '@/pmb/components/ReasonDialog'
 import { StatusBadge } from '@/pmb/components/StatusBadge'
 import { Tabs } from '@/pmb/components/Tabs'
 import { KeyValue } from '@/pmb/components/KeyValue'
+import { SearchPicker } from '@/pmb/components/SearchPicker'
 import { AdminPage, Can, P, WavePathPicker, options, useLookups } from '@/pmb/components/admin'
 import { usePermission } from '@/hooks/usePermission'
 import { StatCard } from '@/components/ui/StatCard'
@@ -26,13 +27,16 @@ import { date, dateTime, money } from '@/pmb/lib/format'
 import { statusLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
 
-type FTab = 'invoices' | 'transactions' | 'proofs' | 'reconciliation' | 'refunds'
+type FTab = 'invoices' | 'transactions' | 'proofs' | 'reconciliation' | 'late' | 'refunds'
 type InvoiceRow = Invoice & { application: { id: string; registration_number: string | null; name: string | null; email: string | null }; resolution_note: string | null }
 type InvoiceDetail = InvoiceRow & { refunds: RefundRow[]; transactions: Array<Transaction & { idempotency_key?: string }> }
 interface ProofRow { id: string; status: string; sender_bank: string; sender_name: string; transfer_date: string; transferred_amount: string; expected_amount: string; unique_code: number | null; duplicate_warning: boolean; invoice_number: string | null; registration_number: string | null; applicant: string | null; reason_code: string | null; reviewer: string | null; created_at: string | null }
 interface RefundRow { id: string; status: string; amount: string; reason_code: string; reason_note: string; beneficiary_bank: string | null; beneficiary_account_masked: string | null; beneficiary_name: string | null; transaction_id: string; invoice_number: string | null; applicant: string | null; requested_by: string | null; approval_request_id: string | null; completed_at: string | null; created_at: string | null }
 
+type TxRow = Transaction & { provider_reference: string | null; invoice: { id: string; number: string | null; type: string | null }; applicant: string | null; registration_number: string | null; recheck_attempts: number }
+
 const REFUND_CODES = ['DUPLICATE_PAYMENT', 'PERIOD_CANCELLED', 'WITHDRAWAL', 'LATE_PAYMENT', 'OVERPAYMENT', 'POLICY', 'OTHER']
+const REFUND_LABELS: Record<string, string> = { DUPLICATE_PAYMENT: 'Pembayaran ganda', PERIOD_CANCELLED: 'Periode/jalur dibatalkan', WITHDRAWAL: 'Pengunduran diri', LATE_PAYMENT: 'Pembayaran terlambat', OVERPAYMENT: 'Kelebihan bayar', POLICY: 'Kebijakan kampus', OTHER: 'Lainnya' }
 const PROOF_REJECT = ['NOT_FOUND_IN_STATEMENT', 'AMOUNT_MISMATCH', 'UNREADABLE', 'DUPLICATE_PROOF', 'OTHER']
 
 /** ADM-03/40..45 Keuangan PMB. */
@@ -60,15 +64,71 @@ export function FinancePage() {
       <Tabs<FTab> active={tab} onChange={setTab} tabs={[
         { key: 'invoices', label: 'Tagihan' }, { key: 'transactions', label: 'Transaksi' },
         ...(canVerify ? [{ key: 'proofs' as FTab, label: 'Bukti manual', badge: s?.pending_manual_proofs }] : []),
-        ...(canReconcile ? [{ key: 'reconciliation' as FTab, label: 'Rekonsiliasi' }] : []),
+        ...(canReconcile ? [{ key: 'reconciliation' as FTab, label: 'Rekonsiliasi' }, { key: 'late' as FTab, label: 'Pembayaran terlambat' }] : []),
         ...(canRefund ? [{ key: 'refunds' as FTab, label: 'Refund' }] : []),
       ]} />
       {tab === 'invoices' && <InvoicesTab period={period} onChanged={stats.reload} />}
       {tab === 'transactions' && <TransactionsTab />}
       {tab === 'proofs' && <ProofsTab onChanged={stats.reload} />}
       {tab === 'reconciliation' && <ReconciliationTab />}
+      {tab === 'late' && <LatePaymentsTab onChanged={stats.reload} />}
       {tab === 'refunds' && <RefundsTab />}
     </AdminPage>
+  )
+}
+
+interface LatePaymentRow {
+  id: string; amount: string; paid_on: string | null; description: string | null; resolution: string | null; resolution_note: string | null; created_at: string | null
+  transaction: { id: string; status: string; provider: string; channel: string; provider_reference: string | null } | null
+  invoice: { id: string; invoice_number: string; status: string; amount_net: string; amount_paid: string; already_paid: boolean } | null
+  applicant: { name: string | null; registration_number: string | null }
+}
+
+/**
+ * P1 audit: dana yang masuk ke gateway setelah transaksi dibatalkan/kedaluwarsa
+ * tidak lagi diabaikan — ditahan di antrean ini sampai keuangan memutuskan:
+ * diterapkan ke tagihan atau diakui lalu dikembalikan (refund 2 orang).
+ */
+function LatePaymentsTab({ onChanged }: { onChanged: () => void }) {
+  const [reload, setReload] = useState(0)
+  const [resolved, setResolved] = useState(false)
+  const [resolving, setResolving] = useState<{ row: LatePaymentRow; action: 'apply' | 'refund' } | null>(null)
+
+  return (
+    <>
+      <Alert variant="info">Pembayaran yang dikonfirmasi gateway setelah transaksinya dibatalkan/kedaluwarsa muncul di sini (dari callback maupun polling). Dana tidak pernah diterapkan otomatis.</Alert>
+      <AdminList<LatePaymentRow> path="late-payments" baseParams={{ include_resolved: resolved ? 1 : undefined }} reloadKey={reload} search={false} rowKey={(r) => r.id} itemLabel="pembayaran"
+        emptyMessage="Tidak ada pembayaran terlambat yang menunggu keputusan."
+        toolbar={<Button size="sm" variant="ghost" onClick={() => setResolved(!resolved)}>{resolved ? 'Sembunyikan yang selesai' : 'Tampilkan yang selesai'}</Button>}
+        columns={[
+          { header: 'Pendaftar', cell: (r) => <div><p className="font-medium">{r.applicant.name ?? '—'}</p><p className="text-xs text-ink-secondary">{r.applicant.registration_number ?? 'Belum bernomor'}</p></div> },
+          { header: 'Tagihan', cell: (r) => r.invoice ? <div><p>{r.invoice.invoice_number}</p><p className="text-xs text-ink-secondary">{money(r.invoice.amount_paid)} / {money(r.invoice.amount_net)}</p>{r.invoice.already_paid && <Badge variant="warning">Sudah lunas</Badge>}</div> : '—' },
+          { header: 'Dana masuk', cell: (r) => <div><p className="font-medium">{money(r.amount)}</p><p className="text-xs text-ink-secondary">{date(r.paid_on)}</p></div> },
+          { header: 'Transaksi', cell: (r) => r.transaction ? <div><StatusBadge status={r.transaction.status} /><p className="text-xs text-ink-secondary">{r.transaction.provider} · {r.transaction.provider_reference ?? '—'}</p></div> : '—' },
+          { header: 'Keputusan', cell: (r) => r.resolution ? <div><Badge variant="success">{r.resolution === 'applied_to_invoice' ? 'Diterapkan' : 'Refund diajukan'}</Badge><p className="text-xs text-ink-secondary">{r.resolution_note}</p></div> : (
+            <div className="flex flex-wrap gap-1">
+              <Button size="sm" disabled={r.invoice?.already_paid} title={r.invoice?.already_paid ? 'Tagihan sudah lunas: gunakan refund.' : undefined} onClick={() => setResolving({ row: r, action: 'apply' })}>Terapkan</Button>
+              <Button size="sm" variant="outline" onClick={() => setResolving({ row: r, action: 'refund' })}>Akui & refund</Button>
+            </div>
+          ) },
+        ]} />
+      <ReasonDialog open={resolving !== null} reasonName="note" reasonLabel="Catatan keputusan"
+        title={resolving?.action === 'apply' ? 'Terapkan dana ke tagihan' : 'Akui pembayaran & ajukan refund'}
+        description={resolving ? `${resolving.row.applicant.name ?? 'Pendaftar'} · ${money(resolving.row.amount)}. ${resolving.action === 'apply' ? 'Transaksi dicatat berhasil dan tagihan diperbarui.' : 'Transaksi dicatat berhasil, lalu refund diajukan dan wajib disetujui orang kedua.'}` : ''}
+        confirmLabel={resolving?.action === 'apply' ? 'Terapkan' : 'Ajukan refund'}
+        extraFields={resolving?.action === 'refund' ? [
+          { name: 'beneficiary_bank', label: 'Bank penerima', required: true },
+          { name: 'beneficiary_account', label: 'Nomor rekening penerima', required: true },
+          { name: 'beneficiary_name', label: 'Nama pemilik rekening', required: true },
+        ] : []}
+        onClose={() => setResolving(null)}
+        onConfirm={async (v) => {
+          if (!resolving) return
+          await pmbAdmin.post(`reconciliation-items/${resolving.row.id}/late-payment`, { ...v, action: resolving.action }, { idempotent: true })
+          setReload((n) => n + 1)
+          onChanged()
+        }} />
+    </>
   )
 }
 
@@ -129,11 +189,14 @@ function InvoiceDetailModal({ id, onClose }: { id: string; onClose: () => void }
 
 function TransactionsTab() {
   const [callbacksFor, setCallbacksFor] = useState<string | null>(null)
+  const canRefund = usePermission(P.REFUNDS_REQUEST)
+  const [refundFor, setRefundFor] = useState<TxRow | null>(null)
+  const [reload, setReload] = useState(0)
   const callbacks = useLoad(() => (callbacksFor ? pmbAdmin.get<Array<{ id: string; provider_event_id: string; signature_valid: boolean; received_at: string; processed_at: string | null; processing_result: string | null; error_message: string | null; attempts: number }>>(`transactions/${callbacksFor}/callbacks`) : Promise.resolve([])), [callbacksFor])
 
   return (
     <>
-      <AdminList<Transaction & { invoice: { id: string; number: string | null; type: string | null }; applicant: string | null; registration_number: string | null; recheck_attempts: number }> path="transactions" rowKey={(r) => r.id} itemLabel="transaksi"
+      <AdminList<TxRow> path="transactions" reloadKey={reload} rowKey={(r) => r.id} itemLabel="transaksi"
         filters={[
           { name: 'status', label: 'Status', type: 'select', options: ['created', 'pending', 'success', 'failed', 'expired', 'cancelled', 'refunded'].map((v) => ({ value: v, label: statusLabel(v) })) },
           { name: 'provider', label: 'Penyedia', type: 'select', options: ['manual', 'cashier', 'xendit'].map((v) => ({ value: v, label: v })) },
@@ -144,8 +207,14 @@ function TransactionsTab() {
           { header: 'Tagihan', cell: (r) => <span>{r.invoice.number}<span className="block text-xs text-ink-tertiary">{r.applicant}</span></span> },
           { header: 'Kanal', cell: (r) => `${r.channel} · ${r.provider}` }, { header: 'Nominal', cell: (r) => money(r.amount) },
           { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> }, { header: 'Dibuat', cell: (r) => dateTime(r.created_at) }, { header: 'Dibayar', cell: (r) => dateTime(r.paid_at) },
-          { header: '', cell: (r) => r.provider !== 'manual' && r.provider !== 'cashier' && <Button size="sm" variant="ghost" onClick={() => setCallbacksFor(r.id)}>Callback</Button> },
+          { header: '', cell: (r) => (
+            <div className="flex gap-1">
+              {r.provider !== 'manual' && r.provider !== 'cashier' && <Button size="sm" variant="ghost" onClick={() => setCallbacksFor(r.id)}>Callback</Button>}
+              {canRefund && r.status === 'success' && <Button size="sm" variant="ghost" onClick={() => setRefundFor(r)}>Ajukan refund</Button>}
+            </div>
+          ) },
         ]} />
+      <RefundRequestDialog open={refundFor !== null} preset={refundFor} onClose={() => setRefundFor(null)} onDone={() => setReload(reload + 1)} />
       <Modal open={callbacksFor !== null} onClose={() => setCallbacksFor(null)} title="Callback penyedia" className="max-w-3xl">
         <DataTable rowKey={(c) => c.id} data={callbacks.data ?? []} emptyMessage="Belum ada callback." columns={[
           { header: 'Diterima', cell: (c) => dateTime(c.received_at) }, { header: 'Tanda tangan', cell: (c) => (c.signature_valid ? 'Valid' : <Badge variant="danger">Tidak valid</Badge>) },
@@ -291,6 +360,46 @@ function BatchModal({ id, onClose }: { id: string; onClose: () => void }) {
   )
 }
 
+const refundFields = [
+  { name: 'amount', label: 'Nominal (Rp)', type: 'number' as const, required: true },
+  { name: 'reason_code', label: 'Alasan', type: 'select' as const, required: true, options: REFUND_CODES.map((c) => ({ value: c, label: REFUND_LABELS[c] ?? c })) },
+  { name: 'reason_note', label: 'Keterangan', type: 'textarea' as const, required: true },
+  { name: 'beneficiary_bank', label: 'Bank penerima', required: true }, { name: 'beneficiary_account', label: 'Nomor rekening', required: true }, { name: 'beneficiary_name', label: 'Nama pemilik rekening', required: true },
+]
+
+/**
+ * B4: refund diajukan dengan memilih transaksi sukses (cari nomor pendaftaran,
+ * nama, nomor tagihan, atau referensi) — tidak lagi menyalin ID internal.
+ */
+function RefundRequestDialog({ open, preset, onClose, onDone }: { open: boolean; preset: TxRow | null; onClose: () => void; onDone: () => void }) {
+  const [picked, setPicked] = useState<TxRow | null>(null)
+  const tx = preset ?? picked
+  const close = () => { setPicked(null); onClose() }
+
+  return (
+    <FormDialog open={open} title="Ajukan refund" wide fields={refundFields} initial={tx ? { amount: tx.amount } : undefined}
+      prepend={tx ? (
+        <div className="mb-3 flex items-start justify-between gap-3 rounded-lg border border-border p-3 text-sm">
+          <div><p className="font-medium">{tx.applicant ?? '—'} · {tx.registration_number ?? '—'}</p><p className="text-xs text-ink-secondary">Tagihan {tx.invoice.number} · {tx.channel} ({tx.provider}) · {tx.provider_reference ?? 'tanpa referensi'} · {money(tx.amount)} · dibayar {dateTime(tx.paid_at)}</p></div>
+          {!preset && <Button size="sm" variant="ghost" onClick={() => setPicked(null)}>Ganti</Button>}
+        </div>
+      ) : (
+        <div className="mb-3">
+          <SearchPicker<TxRow> label="Transaksi sukses" placeholder="Nomor pendaftaran, nama, nomor tagihan, atau referensi"
+            load={(search) => pmbAdmin.list<TxRow>('transactions', { status: 'success', search, per_page: 20 }).then((r) => r.data)}
+            rowKey={(r) => r.id} onPick={setPicked} emptyMessage="Tidak ada transaksi sukses yang cocok."
+            render={(r) => <span><span className="font-medium">{r.applicant ?? '—'}</span> · {r.registration_number ?? '—'} · {money(r.amount)}<span className="block text-xs text-ink-tertiary">Tagihan {r.invoice.number} · {r.channel} ({r.provider}) · {r.provider_reference ?? 'tanpa referensi'} · {dateTime(r.paid_at)}</span></span>} />
+        </div>
+      )}
+      onClose={close}
+      onSubmit={async (v) => {
+        if (!tx) throw { message: 'Pilih transaksi yang akan direfund terlebih dahulu.', status: 422, errors: {} }
+        await pmbAdmin.post('refunds', { ...v, transaction_id: tx.id }, { idempotent: true })
+        onDone()
+      }} />
+  )
+}
+
 function RefundsTab() {
   const [reload, setReload] = useState(0)
   const [requesting, setRequesting] = useState(false)
@@ -300,12 +409,6 @@ function RefundsTab() {
   const [bulkTarget, setBulkTarget] = useState<{ period?: string; wave?: string; wavePath?: string }>({})
   const [bulkReason, setBulkReason] = useState('')
   const bulkAction = useAction()
-  const refundFields = [
-    { name: 'amount', label: 'Nominal (Rp)', type: 'number' as const, required: true },
-    { name: 'reason_code', label: 'Alasan', type: 'select' as const, required: true, options: REFUND_CODES.map((c) => ({ value: c, label: c })) },
-    { name: 'reason_note', label: 'Keterangan', type: 'textarea' as const, required: true },
-    { name: 'beneficiary_bank', label: 'Bank penerima', required: true }, { name: 'beneficiary_account', label: 'Nomor rekening', required: true }, { name: 'beneficiary_name', label: 'Nama pemilik rekening', required: true },
-  ]
 
   return (
     <>
@@ -315,7 +418,7 @@ function RefundsTab() {
         filters={[{ name: 'status', label: 'Status', type: 'select', options: ['draft', 'pending_approval', 'approved', 'processing', 'completed', 'rejected', 'failed'].map((v) => ({ value: v, label: statusLabel(v) })) }]}
         columns={[
           { header: 'Pendaftar', cell: (r) => <span>{r.applicant}<span className="block text-xs text-ink-tertiary">{r.invoice_number}</span></span> },
-          { header: 'Nominal', cell: (r) => money(r.amount) }, { header: 'Alasan', cell: (r) => r.reason_code },
+          { header: 'Nominal', cell: (r) => money(r.amount) }, { header: 'Alasan', cell: (r) => REFUND_LABELS[r.reason_code] ?? r.reason_code },
           { header: 'Rekening', cell: (r) => `${r.beneficiary_bank ?? ''} ${r.beneficiary_account_masked ?? ''}` },
           { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
           { header: '', cell: (r) => (
@@ -326,7 +429,7 @@ function RefundsTab() {
             </div>
           ) },
         ]} />
-      <FormDialog open={requesting} title="Ajukan refund" fields={[{ name: 'transaction_id', label: 'ID transaksi (sukses)', required: true, hint: 'Salin dari tab Transaksi atau detail tagihan.' }, ...refundFields]} onClose={() => setRequesting(false)} onSubmit={async (v) => { await pmbAdmin.post('refunds', v, { idempotent: true }); setReload(reload + 1) }} />
+      <RefundRequestDialog open={requesting} preset={null} onClose={() => setRequesting(false)} onDone={() => setReload(reload + 1)} />
       <FormDialog open={submittingDraft !== null} title="Lengkapi refund" fields={refundFields} initial={submittingDraft ? { amount: submittingDraft.amount, reason_code: submittingDraft.reason_code, reason_note: submittingDraft.reason_note } : undefined} onClose={() => setSubmittingDraft(null)} onSubmit={async (v) => { if (submittingDraft) await pmbAdmin.post(`refunds/${submittingDraft.id}/submit`, v); setReload(reload + 1) }} />
       <Modal open={bulk} onClose={() => setBulk(false)} title="Refund massal gelombang-jalur" className="max-w-2xl">
         <div className="flex flex-col gap-3">

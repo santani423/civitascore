@@ -84,6 +84,7 @@ export interface ApplicationDetail extends ApplicationSummary {
   schema: { template: { id: string; code: string; version: number; name: string }; core: Record<string, Record<string, string>>; fields: FormFieldSchema[] }
   editable_fields: string[] | null
   revision_targets: { fields?: string[]; documents?: string[] } | null
+  revision_target_labels?: { fields: Array<{ key: string; label: string }>; documents: Array<{ code: string; label: string }> }
   primary_education_id: string | null
   supporting: Record<string, unknown> & { kip_number_filled: boolean }
   choices: Array<{ priority: number; study_program_id: string; study_program: string; study_system_id: string; study_system: string }>
@@ -91,6 +92,8 @@ export interface ApplicationDetail extends ApplicationSummary {
   declarations: Array<{ id: string; title: string; body: string; version: number; slug: string }>
   offered_choices: Array<{ study_program_id: string; study_program: string; degree_level: string; faculty: string | null; study_system_id: string; study_system: string }>
   completeness: { steps: CompletenessStep[]; can_submit: boolean }
+  /** Konteks aturan tampil dari server (jawaban sensitif diganti penanda). */
+  rule_context?: Record<string, unknown>
   lock_version: number
 }
 

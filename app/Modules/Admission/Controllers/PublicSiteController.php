@@ -29,6 +29,7 @@ use Modules\Admission\Models\WavePath;
 use Modules\Admission\Services\Announcement\AcceptanceLetterService;
 use Modules\Admission\Services\Announcement\PublicationService;
 use Modules\Admission\Services\Application\ApplicationService;
+use Modules\Admission\Services\Application\SubmissionProofService;
 use Modules\Admission\Services\Configuration\ContentService;
 use Modules\Admission\Support\ApplicationStageResolver;
 use Modules\Admission\Support\PmbFileStorage;
@@ -64,6 +65,7 @@ class PublicSiteController extends Controller
                 'auth' => ['google' => app(GoogleIdentityProvider::class)->isConfigured()],
                 'legal' => ['privacy_policy' => $legal(ContentType::PrivacyPolicy), 'terms' => $legal(ContentType::Terms)],
                 'banners' => $this->publishedContents(ContentType::Banner)->map->only(['id', 'title', 'body', 'file_id', 'sort_order'])->values(),
+                'registration_number_example' => $this->registrationNumberExample(),
             ];
         }, 60);
     }
@@ -287,6 +289,23 @@ class PublicSiteController extends Controller
         $result = $letters->verify($code);
 
         return $result === null ? ApiResponse::error('Data tidak ditemukan.', status: 404) : ApiResponse::success($result);
+    }
+
+    /** Verifikasi keaslian bukti pendaftaran dari QR (nama tersamar). */
+    public function verifySubmission(string $code, SubmissionProofService $proofs): JsonResponse
+    {
+        $result = $proofs->verify($code);
+
+        return $result === null ? ApiResponse::error('Data tidak ditemukan.', status: 404) : ApiResponse::success($result);
+    }
+
+    /** Contoh nomor pendaftaran sesuai format nyata, dari periode & jalur yang sedang dibuka. */
+    private function registrationNumberExample(): string
+    {
+        $period = Period::query()->where('status', PeriodStatus::Published->value)->with('waves.wavePaths.admissionPath')->orderByDesc('starts_on')->first();
+        $pathCode = $period?->waves->flatMap->wavePaths->first()?->admissionPath?->code;
+
+        return ApplicationService::formatRegistrationNumber($period->code ?? 'KODEPERIODE', $pathCode ?? 'JALUR', 1);
     }
 
     /** @return Collection<int, Content> */

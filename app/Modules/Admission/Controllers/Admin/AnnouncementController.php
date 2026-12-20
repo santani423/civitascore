@@ -3,10 +3,12 @@
 namespace Modules\Admission\Controllers\Admin;
 
 use App\Support\Http\ApiResponse;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admission\Models\AdmissionDecision;
 use Modules\Admission\Models\AnnouncementBatch;
+use Modules\Admission\Models\Application;
 use Modules\Admission\Models\ChangeRequest;
 use Modules\Admission\Models\Period;
 use Modules\Admission\Models\Quota;
@@ -108,7 +110,39 @@ class AnnouncementController extends AdminController
         return ApiResponse::success(['scholarship_award' => $decision->scholarship_award], 'Beasiswa jalur masuk disimpan.');
     }
 
-    public function requestCorrection(Request $request, PmbFileStorage $storage): JsonResponse
+    /**
+     * B11: pilihan untuk dialog "Koreksi hasil" — keputusan terbit (ber-scope
+     * prodi petugas) beserta kuota yang sah untuk periode & jalur aplikasinya,
+     * sehingga petugas tidak perlu menyalin ID aplikasi/kuota.
+     */
+    public function correctionCandidates(Request $request, ScopeResolver $scope): JsonResponse
+    {
+        $search = trim((string) $request->string('search'));
+        $query = AdmissionDecision::query()->where('is_current', true)->published()
+            ->with(['application:id,registration_number,applicant_account_id,period_id,admission_path_id', 'application.account:id,name', 'studyProgram:id,name', 'studySystem:id,name'])
+            ->when($search !== '', fn ($q) => $q->whereHas('application', fn ($a) => $a->where('registration_number', 'like', '%'.$search.'%')
+                ->orWhereHas('account', fn ($ac) => $ac->where('name', 'like', '%'.$search.'%'))))
+            ->orderByDesc('published_at')->limit(20);
+        $scope->constrainApplications($query, $this->user($request), PmbPermission::RESULTS_CORRECT, 'application_id');
+        $rows = $query->get();
+
+        $quotas = Quota::query()->whereIn('period_id', $rows->map(fn (AdmissionDecision $d) => $d->application?->period_id)->filter()->unique()->values())
+            ->where('is_offered', true)->with(['studyProgram:id,name', 'studySystem:id,name'])->get()
+            ->groupBy(fn (Quota $q) => $q->period_id.'|'.$q->admission_path_id);
+
+        return ApiResponse::success($rows->map(fn (AdmissionDecision $d) => [
+            'application_id' => $d->application_id,
+            'registration_number' => $d->application?->registration_number,
+            'name' => $d->application?->account?->name,
+            'decision' => $d->decision->value,
+            'program' => $d->studyProgram?->name, 'study_system' => $d->studySystem?->name, 'quota_id' => $d->quota_id,
+            'quota_options' => ($quotas->get($d->application?->period_id.'|'.$d->application?->admission_path_id) ?? collect())
+                ->map(fn (Quota $q) => ['id' => $q->getKey(), 'label' => trim(($q->studyProgram?->name ?? '—').' — '.($q->studySystem?->name ?? '')).' (diterima '.$q->accepted_count.'/'.$q->capacity.')'])
+                ->values()->all(),
+        ])->values()->all());
+    }
+
+    public function requestCorrection(Request $request, PmbFileStorage $storage, ScopeResolver $scope): JsonResponse
     {
         $data = $request->validate([
             'application_ids' => ['required', 'array', 'min:1', 'max:500'],
@@ -119,6 +153,13 @@ class AnnouncementController extends AdminController
             'proposed.*.quota_id' => ['nullable', 'string', 'size:26'],
             'evidence' => ['nullable', 'file', 'max:5120'],
         ]);
+        $ids = array_values(array_unique($data['application_ids']));
+        $existing = Application::query()->whereIn('id', $ids)->count();
+        $inScope = $scope->constrainApplications(Application::query()->whereIn('id', $ids), $this->user($request), PmbPermission::RESULTS_CORRECT)->count();
+        if ($inScope !== $existing) {
+            // Sebelumnya ID bebas: petugas ber-scope prodi dapat mengajukan koreksi untuk prodi lain.
+            throw new AuthorizationException('Sebagian aplikasi di luar cakupan program studi Anda.');
+        }
         $evidenceId = $request->hasFile('evidence') ? $storage->store($request->file('evidence'), ['image/jpeg', 'image/png', 'application/pdf'], 5120, ['evidence'], uploadedByUserId: (string) $this->user($request)->getKey())->getKey() : null;
         $change = $this->decisions->requestCorrection($data['application_ids'], $data['reason'], $evidenceId, (array) ($data['proposed'] ?? []), $this->user($request));
 

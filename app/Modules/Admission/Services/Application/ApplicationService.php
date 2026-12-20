@@ -453,17 +453,8 @@ class ApplicationService
             $missing['supporting'][] = ['field' => 'kip_number', 'message' => 'Isi Nomor KIP atau Nomor pendaftaran KIP Kuliah.'];
         }
 
-        foreach (FormField::query()->where('form_template_id', $application->form_template_id)->where('stage', 'application')->get() as $field) {
-            if (! FormRuleEvaluator::passes($field->visibility_rule, $context)) {
-                continue;
-            }
-
-            $answer = $application->answers->firstWhere('form_field_id', $field->getKey());
-            $value = $answer?->value_json ?? $answer?->value_text;
-
-            if ($field->is_required && $blank($value)) {
-                $missing[$this->stepForSection($field->section)][] = ['field' => $field->key, 'label' => $field->label, 'message' => "{$field->label} belum diisi."];
-            }
+        foreach ($this->unmetRequiredFields($application, 'application', $context) as $field) {
+            $missing[$this->stepForSection($field->section)][] = ['field' => $field->key, 'label' => $field->label, 'message' => "{$field->label} belum diisi."];
         }
 
         // Dokumen
@@ -492,6 +483,15 @@ class ApplicationService
         }
 
         return ['steps' => $steps, 'can_submit' => collect($steps)->every(fn ($s) => $s['complete'])];
+    }
+
+    /**
+     * Satu-satunya sumber format nomor pendaftaran: {kode periode}-{kode jalur}-{urut 6 digit}.
+     * Dipakai saat kirim formulir dan untuk contoh di halaman cek status (bug B9).
+     */
+    public static function formatRegistrationNumber(string $periodCode, string $pathCode, int $sequence): string
+    {
+        return $periodCode.'-'.$pathCode.'-'.SequenceGenerator::pad($sequence, 6);
     }
 
     /**
@@ -567,7 +567,7 @@ class ApplicationService
             if ($application->registration_number === null) {
                 $snapshot = $application->config_snapshot;
                 $number = $this->sequences->next('registration_number', $snapshot['period_code'].':'.$snapshot['path_code'], (string) $application->university_id);
-                $attributes['registration_number'] = $snapshot['period_code'].'-'.$snapshot['path_code'].'-'.SequenceGenerator::pad($number, 6);
+                $attributes['registration_number'] = self::formatRegistrationNumber((string) $snapshot['period_code'], (string) $snapshot['path_code'], $number);
                 $attributes['first_submitted_at'] = now();
             }
 
@@ -600,6 +600,9 @@ class ApplicationService
             if (! $isRevision) {
                 $this->outbox->notifyApplicant($account, 'pmb.application.submitted', ['registration_number' => $application->registration_number], aggregate: $application);
             }
+
+            // Bukti pendaftaran PDF + QR (versi baru tiap kirim; versi lama tetap tersimpan).
+            $this->outbox->record(OutboxRecorder::SUBMISSION_PROOF, $application, ['application_id' => (string) $application->getKey()]);
 
             return $application->refresh();
         });
@@ -721,6 +724,52 @@ class ApplicationService
     }
 
     /**
+     * Field dinamis wajib pada satu tahap (`application` / `re_registration`)
+     * yang sedang tampil menurut `visibility_rule` tetapi belum dijawab. Field
+     * tersembunyi tidak pernah dihitung wajib (04 §D.3).
+     *
+     * @param  array<string, mixed>  $context
+     * @return Collection<int, FormField>
+     */
+    public function unmetRequiredFields(Application $application, string $stage, array $context): Collection
+    {
+        $application->loadMissing('answers');
+
+        return FormField::query()->where('form_template_id', $application->form_template_id)->where('stage', $stage)->where('is_required', true)->orderBy('sort_order')->get()
+            ->filter(function (FormField $field) use ($application, $context): bool {
+                if (! FormRuleEvaluator::passes($field->visibility_rule, $context)) {
+                    return false;
+                }
+
+                $answer = $application->answers->firstWhere('form_field_id', $field->getKey());
+                $value = $answer?->value_json ?? $answer?->value_text;
+
+                return $value === null || $value === '' || $value === [];
+            })->values();
+    }
+
+    /**
+     * Konteks aturan untuk portal: sama dengan {@see ruleContext()} tetapi
+     * jawaban field sensitif diganti penanda (nilai terenkripsi tidak pernah
+     * dikirim ke peramban). Server sendiri juga hanya bisa menilai `filled`
+     * untuk field sensitif karena nilainya tersimpan terenkripsi.
+     *
+     * @return array<string, mixed>
+     */
+    public function clientRuleContext(Application $application): array
+    {
+        $context = $this->ruleContext($application);
+
+        foreach ($application->answers as $answer) {
+            if ($answer->field?->is_sensitive && array_key_exists($answer->field->key, $context)) {
+                $context[$answer->field->key] = $context[$answer->field->key] === null ? null : '••••';
+            }
+        }
+
+        return $context;
+    }
+
+    /**
      * Konteks aturan kondisi field/dokumen.
      *
      * @return array<string, mixed>
@@ -735,6 +784,8 @@ class ApplicationService
             'has_achievement' => $application->account->achievements()->exists(),
             'path' => ['category' => $application->admissionPath->category->value, 'code' => $application->admissionPath->code],
             'path.category' => $application->admissionPath->category->value,
+            // Alias: manual book & petunjuk editor lama mencontohkan `path_category`.
+            'path_category' => $application->admissionPath->category->value,
             'scholarship_interest' => $application->scholarship_interest,
             'info_source' => $application->info_source,
             'age' => $profile?->birth_date ? ProfileService::ageOn(CarbonImmutable::parse($profile->birth_date), CarbonImmutable::now()) : null,
@@ -883,7 +934,8 @@ class ApplicationService
         return $values;
     }
 
-    private function validateAnswer(FormField $field, mixed $value, bool $partial): void
+    /** Validasi tipe/format satu jawaban field dinamis (dipakai juga oleh daftar ulang). */
+    public function validateAnswer(FormField $field, mixed $value, bool $partial): void
     {
         if ($value === null || $value === '' || $value === []) {
             return;
@@ -926,7 +978,8 @@ class ApplicationService
         }
     }
 
-    private function storeAnswer(Application $application, FormField $field, mixed $value): void
+    /** Simpan satu jawaban; nilai field sensitif dienkripsi (dipakai juga oleh daftar ulang). */
+    public function storeAnswer(Application $application, FormField $field, mixed $value): void
     {
         $isJson = is_array($value);
         $text = $isJson ? null : ($value === null ? null : (is_bool($value) ? ($value ? '1' : '0') : (string) $value));

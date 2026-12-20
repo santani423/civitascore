@@ -33,7 +33,8 @@ export function Alert({ variant = 'info', title, children, onDismiss, className 
       <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />
       <div className="flex-1">
         {title && <p className="font-medium">{title}</p>}
-        {children && <p className={cn(title && 'mt-0.5 opacity-90')}>{children}</p>}
+        {/* div, bukan p: pemanggil kerap mengisi <ul>/<p>/<div> (HTML tidak valid di dalam <p>). */}
+        {children && <div className={cn(title && 'mt-0.5 opacity-90')}>{children}</div>}
       </div>
       {onDismiss && (
         <button type="button" onClick={onDismiss} aria-label="Tutup peringatan" className="shrink-0 opacity-70 hover:opacity-100">

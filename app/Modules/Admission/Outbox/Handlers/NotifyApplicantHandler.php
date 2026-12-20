@@ -43,7 +43,9 @@ class NotifyApplicantHandler implements OutboxHandler
         if (! empty($payload['force_sms']) && $account->phone) {
             // OTP: kanal SMS/WA dipilih tenant sebagai kanal verifikasi (FR-ACC-02).
             $content = $this->notifier->render((string) $account->university_id, (string) $payload['event_key'], 'sms', [...$placeholders, 'applicant_name' => $account->name]);
-            $account->notifyNow(new PmbMessageNotification((string) $payload['event_key'], $content['subject'], $content['body'], ['sms'], [], 'Kode PMB: '.($placeholders['otp_code'] ?? '').' (berlaku 5 menit). Jangan bagikan kode ini.'));
+            $notification = new PmbMessageNotification((string) $payload['event_key'], $content['subject'], $content['body'], ['sms'], [], 'Kode PMB: '.($placeholders['otp_code'] ?? '').' (berlaku 5 menit). Jangan bagikan kode ini.');
+            $notification->phoneChannel = in_array($payload['phone_channel'] ?? null, ['sms', 'whatsapp'], true) ? $payload['phone_channel'] : null;
+            $account->notifyNow($notification);
 
             return;
         }

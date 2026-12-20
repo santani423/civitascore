@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
+import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/utils/cn'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -13,7 +13,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { className, label, error, hint, leftIcon, rightSlot, id, ...props },
   ref,
 ) {
-  const inputId = id ?? props.name
+  // Tanpa id/name, label tetap harus terhubung ke input agar pembaca layar
+  // mengumumkan nama isian (temuan E2E portal login).
+  const generatedId = useId()
+  const inputId = id ?? props.name ?? generatedId
 
   return (
     <div className="flex flex-col gap-1.5">

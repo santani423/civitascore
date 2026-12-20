@@ -16,6 +16,8 @@ export const PMB = {
   reRegistrationInfo: '/pmb/daftar-ulang',
   contact: '/pmb/kontak',
   loa: '/pmb/verifikasi-loa/:code',
+  /** Tautan QR pada bukti pendaftaran (SubmissionProofService::verificationUrl). */
+  submissionVerify: '/pmb/verifikasi-pendaftaran/:code',
   legal: '/pmb/legal/:type',
 
   register: '/pmb/daftar',
@@ -81,6 +83,8 @@ export const PMB = {
     reports: '/admin/pmb/laporan',
     communication: '/admin/pmb/komunikasi',
     audit: '/admin/pmb/audit',
+    staff: '/admin/pmb/petugas',
+    operations: '/admin/pmb/operasional',
   },
 } as const
 

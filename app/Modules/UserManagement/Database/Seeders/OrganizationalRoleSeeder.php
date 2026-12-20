@@ -80,6 +80,7 @@ class OrganizationalRoleSeeder extends Seeder
         'pmb_assessments.read', 'pmb_assessments.create', 'pmb_assessments.update', 'pmb_assessments.delete', 'pmb_assessments.approve',
         'pmb_assessment_questions.read', 'pmb_assessment_questions.create', 'pmb_assessment_questions.update', 'pmb_assessment_questions.delete',
         'pmb_assessment_results.read', 'pmb_assessment_results.update', 'pmb_assessment_sessions.read', 'pmb_assessment_sessions.reject', 'pmb_assessment_audit_logs.read',
+        'pmb_staff.read', 'pmb_staff.update',
         'approval_requests.read',
     ];
 
@@ -231,7 +232,7 @@ class OrganizationalRoleSeeder extends Seeder
             'curriculums.read', 'courses.read', 'krs.read', 'grades.read', 'attendance.read', 'exams.read', 'question_bank.read',
             'scholarships.read', 'theses.read', 'internships.read', 'books.read', 'alumni.read', 'announcements.read', 'reports.read',
             'pmb_config.read', 'pmb_applications.read', 'pmb_sensitive.read', 'pmb_documents.read', 'pmb_payments.read', 'pmb_results.read',
-            'pmb_reregistration.read', 'pmb_conversion.read', 'pmb_reports.read', 'pmb_reports.export', 'pmb_audit.read',
+            'pmb_reregistration.read', 'pmb_conversion.read', 'pmb_reports.read', 'pmb_reports.export', 'pmb_audit.read', 'pmb_staff.read',
         ],
         'student' => [
             'exam_participation.read', 'exam_participation.create', 'exam_participation.update',

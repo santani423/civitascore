@@ -11,6 +11,9 @@ use Modules\Tenancy\Models\University;
  * addParticipationQuestionFixture/actingAsEnrolledStudent).
  */
 test('lecturer report details timing, answers, violations and timeline of an attempt', function () {
+    // Bekukan jam: travel() tanpa ini tetap berdetak di antara request, sehingga durasi
+    // 2+1+2+5 menit kadang terbaca 601 detik bila melewati batas detik (±1 dari 10 run).
+    $this->freezeSecond();
     $university = University::factory()->create(['timezone' => 'Asia/Jayapura']);
     $fixture = makeParticipationClassSectionFixture($university);
 

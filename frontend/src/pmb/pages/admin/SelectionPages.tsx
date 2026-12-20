@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Alert } from '@/components/ui/Alert'
 import { Select } from '@/components/ui/Select'
 import { dateTime } from '@/pmb/lib/format'
+import { codeLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
 
 type STab = 'runs' | 'scores' | 'import'
@@ -164,7 +165,7 @@ function ImportTab({ wave }: { wave?: string }) {
 }
 
 interface RunDetail { id: string; status: string; run_type: string; wave_path_id: string; summary: Record<string, unknown> | null; quota_snapshot: Record<string, unknown> | null; result_hash: string | null; current_hash: string | null; has_unresolved_ties: boolean; review_note: string | null; failure_reason: string | null; wave: { name: string; announcement_at: string } | null; path: { name: string } | null; scheme: { code: string; version: number; passing_score: string | null; allocation_method: string } | null; components: Array<{ id: string; code: string; name: string; weight: string }>; created_by: string | null; submitted_by: string | null; computed_at: string | null; approved_at: string | null; approval: { id: string; status: string; steps: Array<{ id: string; sequence: number; status: string; approver: string | null; acted_at: string | null }> } | null; batches: Array<{ id: string; scheduled_publish_at: string; status: string; published_at: string | null; decisions_count: number }> }
-interface ResultRow { id: string; application_id: string; registration_number: string | null; name: string | null; eligible: boolean; ineligible_reason: string | null; component_scores: Record<string, { normalized?: number; raw?: number | null; passed?: boolean | null }> | null; final_score: string | null; rank: number | null; recommendation: string; fail_reason: string | null; effective_recommendation: string; assigned_program: string | null; assigned_system: string | null; tie_unresolved: boolean; override: { recommendation: string; reason: string } | null }
+interface ResultRow { id: string; application_id: string; registration_number: string | null; name: string | null; eligible: boolean; ineligible_reason: string | null; component_scores: Record<string, { normalized?: number | null; raw?: number | null; passed?: boolean | null }> | null; final_score: string | null; rank: number | null; recommendation: string; fail_reason: string | null; effective_recommendation: string; assigned_program: string | null; assigned_system: string | null; tie_unresolved: boolean; override: { recommendation: string; reason: string } | null }
 
 /** ADM-56 Detail run: ringkasan, peringkat, override, seri, ajukan pengesahan, status approval. */
 export function RunDetailPage() {
@@ -233,10 +234,15 @@ export function RunDetailPage() {
           ...(reviewable ? [{ header: '', cell: (x: ResultRow) => x.tie_unresolved && <input type="checkbox" checked={tieGroup.includes(x.application_id)} onChange={(e) => setTieGroup(e.target.checked ? [...tieGroup, x.application_id] : tieGroup.filter((y) => y !== x.application_id))} /> }] : []),
           { header: 'Rank', cell: (x) => x.rank ?? '—' },
           { header: 'Pendaftar', cell: (x) => <Link className="text-primary" to={to(PMB.admin.application, { id: x.application_id })}>{x.name}<span className="block text-xs text-ink-tertiary">{x.registration_number}</span></Link> },
-          ...r.components.map((c) => ({ header: c.code, cell: (x: ResultRow) => { const sc = x.component_scores?.[c.code]; return sc ? (sc.normalized !== undefined ? Number(sc.normalized).toFixed(2) : sc.passed === null || sc.passed === undefined ? '—' : sc.passed ? 'L' : 'TL') : '—' } })),
+          ...r.components.map((c) => ({ header: c.code, cell: (x: ResultRow) => {
+            // B5: komponen lulus/tidak menyimpan normalized = null → tampilkan L/TL, bukan "0.00".
+            const sc = x.component_scores?.[c.code]
+            if (!sc) return '—'
+            if (typeof sc.passed === 'boolean') return <span title={sc.passed ? 'Lulus' : 'Tidak lulus'}>{sc.passed ? 'L' : 'TL'}</span>
+            return sc.normalized === null || sc.normalized === undefined ? '—' : Number(sc.normalized).toFixed(2) } })),
           { header: 'Skor akhir', cell: (x) => x.final_score ?? '—' },
           { header: 'Rekomendasi', cell: (x) => <span className="flex flex-wrap gap-1"><StatusBadge status={x.effective_recommendation} />{x.override && <Badge variant="warning" title={x.override.reason}>override</Badge>}{x.tie_unresolved && <Badge variant="warning">seri</Badge>}</span> },
-          { header: 'Ditempatkan', cell: (x) => (x.assigned_program ? `${x.assigned_program} · ${x.assigned_system}` : x.fail_reason ?? x.ineligible_reason ?? '—') },
+          { header: 'Ditempatkan', cell: (x) => (x.assigned_program ? `${x.assigned_program} · ${x.assigned_system}` : (x.fail_reason ? codeLabel('fail_reason', x.fail_reason) : x.ineligible_reason ?? '—')) },
           { header: '', cell: (x) => reviewable && <Can permission={P.SELECTION_MANAGE}><Button size="sm" variant="ghost" onClick={() => setOverriding(x)}>Override</Button></Can> },
         ]} />
       <FormDialog open={overriding !== null} title={`Override ${overriding?.name ?? ''}`} description="Override dicatat dengan alasan dan mengubah hash hasil." fields={[

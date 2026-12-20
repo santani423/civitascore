@@ -4,6 +4,7 @@ namespace Modules\Admission\Exceptions;
 
 use App\Support\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Modules\Admission\Support\CodeLabels;
 use RuntimeException;
 
 /**
@@ -32,6 +33,7 @@ class InvalidTransitionException extends RuntimeException
 
         if ($this->unmet !== []) {
             $errors['unmet'] = $this->unmet;
+            $errors['unmet_labels'] = CodeLabels::unmet($this->unmet);
         }
 
         return ApiResponse::error($this->getMessage(), $errors, 422);

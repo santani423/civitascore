@@ -21,10 +21,13 @@ enum TransactionStatus: string
     public function allowedTransitions(): array
     {
         return match ($this) {
-            self::Created => [self::Pending, self::Failed, self::Success],
+            self::Created => [self::Pending, self::Failed, self::Success, self::Cancelled],
             self::Pending => [self::Success, self::Failed, self::Expired, self::Cancelled],
             self::Success => [self::Refunded],
-            self::Failed, self::Expired, self::Cancelled, self::Refunded => [],
+            // Uang yang ternyata masuk pada transaksi tertutup hanya diakui lewat
+            // resolusi pembayaran terlambat oleh keuangan (ReconciliationService::resolveLatePayment).
+            self::Failed, self::Expired, self::Cancelled => [self::Success],
+            self::Refunded => [],
         };
     }
 }

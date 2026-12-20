@@ -1,4 +1,4 @@
-import { forwardRef, type TextareaHTMLAttributes } from 'react'
+import { forwardRef, useId, type TextareaHTMLAttributes } from 'react'
 import { cn } from '@/utils/cn'
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -11,7 +11,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   { className, label, error, hint, id, rows = 3, ...props },
   ref,
 ) {
-  const textareaId = id ?? props.name
+  const generatedId = useId()
+  const textareaId = id ?? props.name ?? generatedId
 
   return (
     <div className="flex flex-col gap-1.5">

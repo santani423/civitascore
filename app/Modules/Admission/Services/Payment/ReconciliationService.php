@@ -17,6 +17,8 @@ use Modules\Admission\Models\PmbInvoice;
 use Modules\Admission\Models\ReconciliationBatch;
 use Modules\Admission\Models\ReconciliationItem;
 use Modules\Admission\Models\Refund;
+use Modules\Admission\Outbox\OutboxRecorder;
+use Modules\Admission\Payments\GatewayStatus;
 use Modules\Admission\Payments\GatewayUnsupported;
 use Modules\Admission\Payments\PaymentGatewayManager;
 use Modules\Admission\Support\Actor;
@@ -39,6 +41,7 @@ class ReconciliationService
         private readonly PaymentService $payments,
         private readonly PmbFileStorage $storage,
         private readonly HistoryRecorder $history,
+        private readonly OutboxRecorder $outbox,
     ) {}
 
     public function createBatch(string $provider, string $statementDate, ?User $actor): ReconciliationBatch
@@ -148,8 +151,99 @@ class ReconciliationService
         $this->refreshCounters($batch);
     }
 
+    /**
+     * Gateway (callback atau polling) melaporkan LUNAS untuk transaksi yang di
+     * sistem sudah dibatalkan/kedaluwarsa/gagal. Uang tidak boleh hilang dari
+     * pembukuan, tetapi tagihan juga tidak boleh otomatis lunas (bisa jadi
+     * pendaftar sudah membayar lewat kanal lain): catat sebagai item
+     * rekonsiliasi `late_payment` dan beri tahu keuangan. Idempoten per transaksi.
+     */
+    public function flagLatePayment(PaymentTransaction $transaction, GatewayStatus $status, string $source): ?ReconciliationItem
+    {
+        if (! in_array($transaction->status, [TransactionStatus::Cancelled, TransactionStatus::Expired, TransactionStatus::Failed], true)) {
+            return null;
+        }
+
+        if ($status->amount === null || Money::compare($status->amount, (string) $transaction->amount) !== 0 || strtoupper($status->currency) !== $transaction->currency) {
+            $this->flagMismatch($transaction, (string) $status->amount);
+
+            return null;
+        }
+
+        return DB::transaction(function () use ($transaction, $status, $source): ?ReconciliationItem {
+            PaymentTransaction::query()->whereKey($transaction->getKey())->lockForUpdate()->first();
+
+            if (ReconciliationItem::query()->where('transaction_id', $transaction->getKey())->where('result', ReconciliationResult::LatePayment->value)->exists()) {
+                return null;
+            }
+
+            $batch = ReconciliationBatch::query()->firstOrCreate(
+                ['provider' => $transaction->provider, 'statement_date' => now()->toDateString()],
+                ['status' => 'open'],
+            );
+            $item = $this->addItem($batch, $transaction, $transaction->provider_reference, (string) $status->amount, $status->paidAt ?? now()->toDateString(),
+                "Lunas di gateway ({$source}) pada transaksi berstatus {$transaction->status->value}", ReconciliationResult::LatePayment);
+            $this->refreshCounters($batch);
+
+            $invoice = $transaction->invoice;
+            $this->outbox->notifyPermission($transaction, 'pmb_payments.finalize', 'pmb.ops.alert', [
+                'message' => "Pembayaran terlambat {$transaction->amount} pada transaksi {$transaction->status->value} untuk tagihan {$invoice->invoice_number} perlu resolusi rekonsiliasi.",
+            ]);
+            $this->history->action($transaction, AuditAction::Updated, ['late_payment_detected' => true, 'source' => $source, 'gateway_status' => $status->raw]);
+
+            return $item;
+        });
+    }
+
+    /**
+     * Resolusi item `late_payment` oleh keuangan: `apply` = akui & terapkan ke
+     * tagihan (ditolak bila tagihan sudah lunas → harus refund); `refund` = akui
+     * uang masuk lalu ajukan refund (persetujuan dua petugas, BR-20).
+     *
+     * @param  array{beneficiary_bank?: string, beneficiary_account?: string, beneficiary_name?: string}  $beneficiary
+     */
+    public function resolveLatePayment(ReconciliationItem $item, string $action, string $note, User $actor, array $beneficiary = []): ReconciliationItem
+    {
+        if ($item->result !== ReconciliationResult::LatePayment || $item->resolution !== null) {
+            throw new ConflictException('Item bukan pembayaran terlambat yang terbuka.', 'NOT_LATE_PAYMENT');
+        }
+
+        $transaction = $item->transaction ?? throw new ConflictException('Item tidak terkait transaksi.', 'NO_TRANSACTION');
+        $invoice = $transaction->invoice;
+
+        if ($action === 'apply' && Money::compare((string) $invoice->amount_paid, (string) $invoice->amount_net) >= 0) {
+            throw new ConflictException('Tagihan sudah lunas lewat pembayaran lain; pembayaran terlambat ini harus direfund.', 'INVOICE_ALREADY_PAID');
+        }
+
+        return DB::transaction(function () use ($item, $transaction, $action, $note, $actor, $beneficiary): ReconciliationItem {
+            $after = $this->payments->acknowledgeLatePayment($transaction, $item->external_date?->toDateString(), Actor::user($actor));
+
+            if ($action === 'refund') {
+                app(RefundService::class)->request($after, [
+                    'amount' => (string) $after->amount,
+                    'reason_code' => 'LATE_PAYMENT',
+                    'reason_note' => $note,
+                    'beneficiary_bank' => $beneficiary['beneficiary_bank'] ?? '-',
+                    'beneficiary_account' => $beneficiary['beneficiary_account'] ?? '-',
+                    'beneficiary_name' => $beneficiary['beneficiary_name'] ?? $after->invoice->application->account->name,
+                ], $actor);
+            }
+
+            $resolution = $action === 'refund' ? ReconciliationResolution::RefundCreated : ReconciliationResolution::AppliedToInvoice;
+            $item->forceFill(['resolution' => $resolution, 'resolution_note' => $note, 'resolved_by' => $actor->getKey(), 'resolved_at' => now()])->save();
+            $this->history->action($item, AuditAction::Updated, ['resolution' => $resolution->value, 'transaction_id' => $after->getKey()], $note);
+            $this->refreshCounters($item->batch);
+
+            return $item->refresh();
+        });
+    }
+
     public function resolveItem(ReconciliationItem $item, string $resolution, string $note, User $actor): ReconciliationItem
     {
+        if ($item->result === ReconciliationResult::LatePayment) {
+            throw new ConflictException('Pembayaran terlambat diselesaikan lewat aksi terapkan/refund, bukan penandaan manual.', 'USE_LATE_PAYMENT_ACTION');
+        }
+
         $value = ReconciliationResolution::from($resolution);
 
         if ($item->batch->status === 'closed') {

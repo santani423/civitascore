@@ -48,7 +48,7 @@ Pada template draf, klik **+ Field** untuk menambah isian khusus:
 | Bantuan, Placeholder | Teks bantu di bawah/di dalam isian. |
 | Wajib | Pendaftar tidak dapat mengirim formulir sebelum mengisinya. |
 | Validasi | JSON, kunci yang didukung: `min`, `max`, `min_length`, `max_length`, `regex`, `before`, `after`. Contoh `{"max": 100}`. |
-| Aturan tampil | JSON, contoh `{"field":"path_category","op":"eq","value":"kip_affirmation"}`. Field hanya dianggap berlaku bila aturan terpenuhi. |
+| Aturan tampil | JSON, contoh `{"field":"path.category","op":"eq","value":"kip_affirmation"}` (kunci lain: `nationality`, `gender`, `age`, `has_achievement`, `path.code`, `scholarship_interest`, `info_source`, atau key field lain; operator `eq`, `neq`, `in`, `not_in`, `gt`, `lt`, `filled`; gabungkan dengan `{"all":[...]}`/`{"any":[...]}`). Field hanya dianggap berlaku bila aturan terpenuhi. |
 | Data sensitif | Jawaban disimpan terenkripsi dan tampil tersamar bagi staf. |
 | Muncul di laporan | Jawaban dapat dipakai pada laporan. |
 | Urutan | Urutan tampil. |

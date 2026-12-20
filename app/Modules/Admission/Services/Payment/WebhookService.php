@@ -6,6 +6,7 @@ use App\Support\Tenancy\TenantContext;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\Admission\Enums\TransactionStatus;
 use Modules\Admission\Jobs\ProcessPaymentCallback;
 use Modules\Admission\Models\PaymentCallback;
 use Modules\Admission\Models\PaymentTransaction;
@@ -13,6 +14,7 @@ use Modules\Admission\Payments\GatewayStatus;
 use Modules\Admission\Payments\GatewayUnavailable;
 use Modules\Admission\Payments\PaymentGatewayManager;
 use Modules\Admission\Support\Actor;
+use Modules\Admission\Support\Money;
 use Throwable;
 
 /**
@@ -28,6 +30,7 @@ class WebhookService
         private readonly PaymentGatewayManager $gateways,
         private readonly PaymentService $payments,
         private readonly TenantContext $tenant,
+        private readonly ReconciliationService $reconciliation,
     ) {}
 
     /**
@@ -98,8 +101,8 @@ class WebhookService
         $callback->forceFill(['university_id' => $transaction->university_id, 'transaction_id' => $transaction->getKey(), 'attempts' => $callback->attempts + 1])->save();
 
         try {
-            if ($transaction->status->value !== 'pending') {
-                $callback->forceFill(['processed_at' => now(), 'processing_result' => 'duplicate_noop'])->save();
+            if ($transaction->status !== TransactionStatus::Pending) {
+                $callback->forceFill(['processed_at' => now(), 'processing_result' => $this->closedTransaction($transaction, $callback, $reference), 'error_message' => null])->save();
 
                 return;
             }
@@ -129,6 +132,36 @@ class WebhookService
         } finally {
             $this->tenant->setUniversityId($previousTenant);
         }
+    }
+
+    /**
+     * Callback untuk transaksi yang tidak lagi pending. Sukses/refund → duplikat
+     * biasa. Dibatalkan/kedaluwarsa/gagal → JANGAN diabaikan: double-check ke
+     * gateway; bila benar lunas, masuk antrean rekonsiliasi pembayaran terlambat.
+     */
+    private function closedTransaction(PaymentTransaction $transaction, PaymentCallback $callback, string $reference): string
+    {
+        if (! in_array($transaction->status, [TransactionStatus::Cancelled, TransactionStatus::Expired, TransactionStatus::Failed], true)) {
+            return 'duplicate_noop';
+        }
+
+        // GatewayUnavailable diteruskan ke pemanggil → dijadwalkan ulang (retry).
+        $status = $this->gateways->gateway($callback->provider)->getStatus($reference);
+
+        if ($status->status !== GatewayStatus::SUCCESS) {
+            return 'duplicate_noop';
+        }
+
+        if ($status->amount === null || Money::compare($status->amount, (string) $transaction->amount) !== 0 || strtoupper($status->currency) !== $transaction->currency) {
+            $this->reconciliation->flagMismatch($transaction, (string) $status->amount);
+
+            return 'mismatch';
+        }
+
+        // Idempoten: callback berulang untuk transaksi yang sama tidak membuat item baru.
+        $this->reconciliation->flagLatePayment($transaction, $status, 'callback');
+
+        return 'late_payment_review';
     }
 
     /** Scheduler: callback yang verifikasinya tertunda (gateway sempat tidak tersedia). */

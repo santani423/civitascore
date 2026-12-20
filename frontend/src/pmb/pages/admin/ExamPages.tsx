@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Plus, Printer, QrCode, Trash2 } from 'lucide-react'
+import { Copy, Download, Plus, Printer, QrCode, Trash2, Upload } from 'lucide-react'
 import { pmbAdmin } from '@/pmb/api/admin'
 import { useLoad } from '@/pmb/components/useLoad'
 import { Feedback, useAction } from '@/pmb/components/useAction'
 import { AdminList } from '@/pmb/components/AdminList'
-import { FormDialog, type FieldDef } from '@/pmb/components/FormDialog'
+import { FormDialog, toFormData, type FieldDef } from '@/pmb/components/FormDialog'
 import { MapLocationField } from '@/pmb/components/MapLocationField'
 import { ReasonDialog } from '@/pmb/components/ReasonDialog'
 import { StatusBadge } from '@/pmb/components/StatusBadge'
@@ -22,6 +22,7 @@ import { DataTable } from '@/components/ui/DataTable'
 import { date, dateTime } from '@/pmb/lib/format'
 import { statusLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
+import type { NormalizedApiError } from '@/services/api'
 
 interface Venue { id: string; name: string; address: string | null; map_url: string | null; is_active: boolean; rooms: Array<{ id: string; code: string; name: string; capacity: number; is_accessible: boolean; facilities: string[] | null; is_active: boolean }> }
 interface Schedule { id: string; title: string; mode: string; exam_date: string; status: string; wave_path_ids: string[]; selection_component_id: string; component?: { code: string; name: string; source: string } | null; sessions_count?: number; participants_count?: number; instructions?: string | null; cbt_duration_minutes?: number | null; cbt_question_count?: number | null; cbt_randomize?: boolean; external_reference?: string | null }
@@ -172,6 +173,22 @@ function RescheduleTab() {
   )
 }
 
+/** Templat impor soal CBT (CSV UTF-8, titik koma agar langsung terbuka benar di Excel berlokal Indonesia). */
+function downloadQuestionTemplate() {
+  const rows = [
+    ['soal', 'opsi_a', 'opsi_b', 'opsi_c', 'opsi_d', 'opsi_e', 'kunci', 'poin', 'urutan'],
+    ['Ibu kota Indonesia adalah ...', 'Bandung', 'Jakarta', 'Surabaya', 'Medan', '', 'B', '1', '1'],
+    ['Benar atau salah: 2 + 2 = 4', 'Benar', 'Salah', '', '', '', 'A', '1', '2'],
+  ]
+  const csv = '\uFEFF' + rows.map((r) => r.map((c) => (/[";\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(';')).join('\n')
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'templat-soal-cbt.csv'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 interface ScheduleDetail extends Schedule { wave: (WaveWindow & { id: string; name: string }) | null; sessions: Array<{ id: string; code: string; starts_at: string; ends_at: string; checkin_opens_at: string | null; capacity: number; participants_count: number; online_url: string | null; scores_locked_at: string | null; room_id: string | null; room: { name: string; venue: { name: string } | null } | null; examiners: Array<{ user_id: string; role: string; user: { name: string } | null }> }>; unassigned_count: number; cbt_question_total: number | null }
 
 /** ADM-51 Detail jadwal: sesi, penempatan otomatis, petugas, bank soal CBT, publikasi. */
@@ -184,9 +201,10 @@ export function ExamScheduleDetailPage() {
   const action = useAction()
   const [sessionForm, setSessionForm] = useState<ScheduleDetail['sessions'][number] | 'new' | null>(null)
   const [examinerFor, setExaminerFor] = useState<ScheduleDetail['sessions'][number] | null>(null)
-  const [dialog, setDialog] = useState<null | 'edit' | 'cancel' | 'autoExaminers' | 'question'>(null)
+  const [dialog, setDialog] = useState<null | 'edit' | 'cancel' | 'autoExaminers' | 'question' | 'import' | 'copy'>(null)
   const questions = useLoad(() => (s.data?.mode === 'cbt' ? pmbAdmin.get<Array<{ id: string; question: string; options: Array<{ key: string; text: string }>; correct_option: string; points: string; sort_order: number }>>(`exam-schedules/${id}/cbt-questions`) : Promise.resolve([])), [id, s.data?.mode])
   const [editingQuestion, setEditingQuestion] = useState<{ id: string } | null>(null)
+  const sources = useLoad(() => (dialog === 'copy' ? pmbAdmin.get<Array<{ id: string; title: string; exam_date: string | null; questions_count: number }>>(`exam-schedules/${id}/cbt-question-sources`) : Promise.resolve(null)), [dialog === 'copy', id])
 
   if (!s.data) return <p className="text-sm text-ink-secondary">{s.error?.message ?? 'Memuat...'}</p>
 
@@ -221,7 +239,12 @@ export function ExamScheduleDetailPage() {
         ]} />
       </Card>
       {d.mode === 'cbt' && (
-        <Card title={`Bank soal CBT (${questions.data?.length ?? 0})`} noPadding actions={<Can permission={P.EXAMS_MANAGE}><Button size="sm" leftIcon={<Plus className="size-4" />} onClick={() => { setEditingQuestion(null); setDialog('question') }}>Soal</Button></Can>}>
+        <Card title={`Bank soal CBT (${questions.data?.length ?? 0})`} noPadding actions={<Can permission={P.EXAMS_MANAGE}><div className="flex flex-wrap gap-1">
+          <Button size="sm" variant="ghost" leftIcon={<Download className="size-4" />} onClick={downloadQuestionTemplate}>Templat</Button>
+          <Button size="sm" variant="outline" leftIcon={<Upload className="size-4" />} onClick={() => setDialog('import')}>Impor</Button>
+          <Button size="sm" variant="outline" leftIcon={<Copy className="size-4" />} onClick={() => setDialog('copy')}>Salin dari jadwal lain</Button>
+          <Button size="sm" leftIcon={<Plus className="size-4" />} onClick={() => { setEditingQuestion(null); setDialog('question') }}>Soal</Button>
+        </div></Can>}>
           <DataTable rowKey={(q) => q.id} data={questions.data ?? []} emptyMessage="Belum ada soal." columns={[
             { header: '#', cell: (q) => q.sort_order + 1 }, { header: 'Soal', cell: (q) => <span className="line-clamp-2 whitespace-normal">{q.question}</span> },
             { header: 'Kunci', cell: (q) => q.correct_option }, { header: 'Poin', cell: (q) => q.points },
@@ -265,6 +288,28 @@ export function ExamScheduleDetailPage() {
         else await pmbAdmin.post(`exam-schedules/${id}/cbt-questions`, v)
         questions.reload()
       }} />
+      <FormDialog open={dialog === 'import'} title="Impor soal CBT" submitLabel="Impor"
+        description="CSV (koma atau titik koma) atau XLSX dengan kolom soal, opsi_a … opsi_h, kunci, poin (opsional), urutan (opsional). Bila satu baris salah, tidak ada soal yang tersimpan."
+        fields={[
+          { name: 'file', label: 'Berkas soal', type: 'file', required: true, accept: '.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+          { name: 'replace', label: 'Ganti seluruh soal yang ada (bukan menambahkan)', type: 'checkbox' },
+        ]}
+        onClose={() => setDialog(null)} onSubmit={async (v) => {
+          try {
+            const r = await pmbAdmin.post<{ imported: number; replaced: number }>(`exam-schedules/${id}/cbt-questions/import`, toFormData(v))
+            void action.run(() => Promise.resolve(r), `${r.imported} soal diimpor${r.replaced ? `, ${r.replaced} soal lama diganti` : ''}.`)
+            questions.reload()
+          } catch (err) {
+            // Tampilkan semua baris yang salah sekaligus (bukan hanya yang pertama).
+            const e = err as NormalizedApiError
+            const rows = Object.entries(e.errors ?? {}).filter(([k]) => k.startsWith('rows.')).map(([, m]) => (Array.isArray(m) ? String(m[0]) : String(m)))
+            throw rows.length > 0 ? { ...e, message: `Tidak ada soal yang disimpan. ${rows.join(' ')}`, errors: { code: 'IMPORT_ROWS' } } : err
+          }
+        }} />
+      <FormDialog open={dialog === 'copy'} title="Salin soal dari jadwal lain" submitLabel="Salin"
+        description="Soal disalin (bukan ditautkan) dan ditambahkan di akhir; perubahan di jadwal sumber tidak memengaruhi jadwal ini."
+        fields={[{ name: 'source', label: 'Jadwal sumber', type: 'select', required: true, options: (sources.data ?? []).map((x) => ({ value: x.id, label: `${x.title} · ${x.exam_date ? date(x.exam_date) : '—'} (${x.questions_count} soal)` })), hint: sources.data && sources.data.length === 0 ? 'Belum ada jadwal CBT lain yang memiliki soal.' : undefined }]}
+        onClose={() => setDialog(null)} onSubmit={async (v) => { await pmbAdmin.post(`exam-schedules/${id}/cbt-questions/copy-from/${String(v.source)}`); questions.reload() }} />
     </AdminPage>
   )
 }
@@ -279,6 +324,10 @@ export function ExamSessionPage() {
   const canManage = usePermission(P.EXAMS_MANAGE)
   const [token, setToken] = useState('')
   const [moving, setMoving] = useState<{ id: string } | null>(null)
+  // B11: sesi tujuan dipilih dari sesi lain pada jadwal yang sama (aturan server), bukan diketik sebagai ID.
+  const scheduleId = session.data?.schedule?.id
+  const siblings = useLoad(() => (moving && scheduleId ? pmbAdmin.get<{ sessions: Array<{ id: string; code: string; starts_at: string; capacity: number; participants_count: number }> }>(`exam-schedules/${scheduleId}`) : Promise.resolve(null)), [moving !== null, scheduleId])
+  const targetOptions = (siblings.data?.sessions ?? []).filter((x) => x.id !== id).map((x) => ({ value: x.id, label: `${x.code} · ${dateTime(x.starts_at)} (${x.participants_count}/${x.capacity})${x.participants_count >= x.capacity ? ' — penuh' : ''}` }))
 
   if (!session.data) return <p className="text-sm text-ink-secondary">{session.error?.message ?? 'Memuat...'}</p>
 
@@ -310,7 +359,7 @@ export function ExamSessionPage() {
           { header: '', cell: (p) => canManage && <Button size="sm" variant="ghost" onClick={() => setMoving(p)}>Pindah sesi</Button> },
         ]} />
       </Card>
-      <ReasonDialog open={moving !== null} title="Pindahkan peserta" extraFields={[{ name: 'target_session_id', label: 'ID sesi tujuan', required: true, hint: 'Lihat daftar sesi pada halaman jadwal.' }]} onClose={() => setMoving(null)} onConfirm={async (v) => { if (moving) await pmbAdmin.post(`exam-participants/${moving.id}/move`, v); session.reload() }} />
+      <ReasonDialog open={moving !== null} title="Pindahkan peserta" extraFields={[{ name: 'target_session_id', label: 'Sesi tujuan', type: 'select', required: true, options: targetOptions, hint: siblings.data && targetOptions.length === 0 ? 'Tidak ada sesi lain pada jadwal ini.' : 'Hanya sesi pada jadwal yang sama.' }]} onClose={() => setMoving(null)} onConfirm={async (v) => { if (moving) await pmbAdmin.post(`exam-participants/${moving.id}/move`, v); session.reload() }} />
     </AdminPage>
   )
 }

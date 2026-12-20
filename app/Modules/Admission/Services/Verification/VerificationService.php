@@ -574,7 +574,14 @@ class VerificationService
 
         return DB::transaction(function () use ($flag, $target, $note, $user, $secondaryAccountId): DuplicateFlag {
             if (in_array($target, [DuplicateFlagStatus::ConfirmedDuplicate, DuplicateFlagStatus::Merged], true)) {
-                $secondary = ApplicantAccount::query()->findOrFail($secondaryAccountId ?? $flag->applicant_account_id);
+                // Akun sekunder hanya boleh salah satu dari dua akun pada indikasi ini — bukan akun
+                // pendaftar sembarang (sebelumnya ID bebas dapat menonaktifkan akun yang tidak terkait).
+                $candidates = array_values(array_filter([$flag->applicant_account_id, $flag->related_account_id]));
+                $secondaryAccountId ??= $flag->applicant_account_id;
+                if (! in_array($secondaryAccountId, $candidates, true)) {
+                    throw ValidationException::withMessages(['secondary_account_id' => 'Akun sekunder harus salah satu akun pada indikasi duplikat ini.']);
+                }
+                $secondary = ApplicantAccount::query()->findOrFail($secondaryAccountId);
 
                 foreach (Application::query()->active()->where('applicant_account_id', $secondary->getKey())->get() as $application) {
                     if ($application->form_status === FormStatus::Draft) {

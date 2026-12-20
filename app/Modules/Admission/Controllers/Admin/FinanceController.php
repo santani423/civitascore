@@ -11,6 +11,7 @@ use Modules\Admission\Controllers\Applicant\PaymentController;
 use Modules\Admission\Enums\ManualProofStatus;
 use Modules\Admission\Enums\PmbInvoiceStatus;
 use Modules\Admission\Enums\ReconciliationResolution;
+use Modules\Admission\Enums\ReconciliationResult;
 use Modules\Admission\Enums\RefundStatus;
 use Modules\Admission\Enums\TransactionStatus;
 use Modules\Admission\Models\ManualPaymentProof;
@@ -102,7 +103,10 @@ class FinanceController extends AdminController
             ->when($request->filled('date_to'), fn ($q) => $q->where('created_at', '<', $request->date('date_to')?->addDay()))
             ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w->where('provider_reference', 'like', '%'.$request->string('search').'%')
                 ->orWhere('receipt_number', 'like', '%'.$request->string('search').'%')
-                ->orWhereHas('invoice', fn ($i) => $i->where('invoice_number', 'like', '%'.$request->string('search').'%'))))
+                ->orWhereHas('invoice', fn ($i) => $i->where('invoice_number', 'like', '%'.$request->string('search').'%'))
+                // B4: pemilih transaksi refund mencari lewat nomor pendaftaran / nama pendaftar.
+                ->orWhereHas('invoice.application', fn ($a) => $a->where('registration_number', 'like', '%'.$request->string('search').'%')
+                    ->orWhereHas('account', fn ($ac) => $ac->where('name', 'like', '%'.$request->string('search').'%')))))
             ->orderByDesc('created_at');
 
         return $this->paginate($query, $request, fn (PaymentTransaction $t) => [
@@ -223,6 +227,60 @@ class FinanceController extends AdminController
         $data = $request->validate(['resolution' => ['required', Rule::in(ReconciliationResolution::values())], 'note' => ['required', 'string', 'min:5', 'max:1000']]);
 
         return ApiResponse::success($reconciliation->resolveItem($reconciliationItem, $data['resolution'], $data['note'], $this->user($request)), 'Item diselesaikan.');
+    }
+
+    /** Antrean pembayaran terlambat (lunas di gateway pada transaksi tertutup) lintas batch. */
+    public function latePayments(Request $request): JsonResponse
+    {
+        $query = ReconciliationItem::query()
+            ->with(['transaction:id,invoice_id,amount,status,provider,provider_reference,channel', 'transaction.invoice:id,application_id,invoice_number,status,amount_net,amount_paid', 'transaction.invoice.application:id,registration_number,applicant_account_id', 'transaction.invoice.application.account:id,name'])
+            ->where('result', ReconciliationResult::LatePayment->value)
+            ->when(! $request->boolean('include_resolved'), fn ($q) => $q->whereNull('resolution'))
+            ->orderBy('created_at');
+
+        return $this->paginate($query, $request, fn (ReconciliationItem $item) => [
+            'id' => $item->getKey(),
+            'batch_id' => $item->batch_id,
+            'amount' => (string) $item->external_amount,
+            'paid_on' => $item->external_date?->toDateString(),
+            'description' => $item->external_description,
+            'resolution' => $item->resolution?->value,
+            'resolution_note' => $item->resolution_note,
+            'transaction' => $item->transaction ? [
+                'id' => $item->transaction->getKey(), 'status' => $item->transaction->status->value, 'provider' => $item->transaction->provider,
+                'channel' => $item->transaction->channel, 'provider_reference' => $item->transaction->provider_reference,
+            ] : null,
+            'invoice' => $item->transaction?->invoice ? [
+                'id' => $item->transaction->invoice->getKey(), 'invoice_number' => $item->transaction->invoice->invoice_number,
+                'status' => $item->transaction->invoice->status->value, 'amount_net' => (string) $item->transaction->invoice->amount_net,
+                'amount_paid' => (string) $item->transaction->invoice->amount_paid,
+                'already_paid' => Money::compare((string) $item->transaction->invoice->amount_paid, (string) $item->transaction->invoice->amount_net) >= 0,
+            ] : null,
+            'applicant' => [
+                'name' => $item->transaction?->invoice?->application?->account?->name,
+                'registration_number' => $item->transaction?->invoice?->application?->registration_number,
+            ],
+            'created_at' => $item->created_at?->toIso8601String(),
+        ]);
+    }
+
+    public function resolveLatePayment(Request $request, ReconciliationItem $reconciliationItem, ReconciliationService $reconciliation): JsonResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['apply', 'refund'])],
+            'note' => ['required', 'string', 'min:5', 'max:1000'],
+            'beneficiary_bank' => ['required_if:action,refund', 'nullable', 'string', 'max:60'],
+            'beneficiary_account' => ['required_if:action,refund', 'nullable', 'string', 'max:40'],
+            'beneficiary_name' => ['required_if:action,refund', 'nullable', 'string', 'max:120'],
+        ]);
+
+        $item = $reconciliation->resolveLatePayment($reconciliationItem, $data['action'], $data['note'], $this->user($request), array_filter([
+            'beneficiary_bank' => $data['beneficiary_bank'] ?? null,
+            'beneficiary_account' => $data['beneficiary_account'] ?? null,
+            'beneficiary_name' => $data['beneficiary_name'] ?? null,
+        ]));
+
+        return ApiResponse::success($item, $data['action'] === 'refund' ? 'Pembayaran diakui dan refund diajukan untuk persetujuan.' : 'Pembayaran diakui dan diterapkan ke tagihan.');
     }
 
     public function closeBatch(Request $request, ReconciliationBatch $reconciliationBatch, ReconciliationService $reconciliation): JsonResponse

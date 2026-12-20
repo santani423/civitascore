@@ -12,13 +12,18 @@ use Modules\Admission\Models\Application;
 use Modules\Admission\Models\ApplicationDocument;
 use Modules\Admission\Services\Account\AccountService;
 use Modules\Admission\Services\Application\ApplicationService;
+use Modules\Admission\Services\Application\SubmissionProofService;
 use Modules\Admission\Services\Verification\VerificationService;
 use Modules\Admission\Support\Actor;
 use Modules\Admission\Support\ApplicationStageResolver;
+use Modules\Admission\Support\CodeLabels;
 use Modules\Admission\Support\DocumentReasonCodes;
+use Modules\Admission\Support\HistoryRecorder;
+use Modules\Admission\Support\PmbFileStorage;
 use Modules\Admission\Support\PmbPermission;
 use Modules\Admission\Support\ScopeResolver;
 use Modules\Admission\Support\SensitiveAccessLogger;
+use Modules\AuditLog\Enums\AuditAction;
 
 /**
  * Daftar & detail pendaftar untuk staf (FR-APP-ADM, ADM-20/21). Field sensitif
@@ -139,7 +144,8 @@ class ApplicationController extends AdminController
             ],
             'invoices' => $application->invoices->map->only(['id', 'type', 'invoice_number', 'amount_net', 'amount_paid', 'status', 'due_at', 'needs_resolution']),
             'assignment' => $application->activeAssignment ? ['reviewer_id' => $application->activeAssignment->reviewer_user_id, 'reviewer' => $application->activeAssignment->reviewer?->name, 'claimed_until' => $application->activeAssignment->claimed_until?->toIso8601String(), 'is_mine' => $application->activeAssignment->reviewer_user_id === $this->user($request)->getKey()] : null,
-            'unmet_for_verification' => $verification->unmetForVerification($application),
+            'unmet_for_verification' => $unmet = $verification->unmetForVerification($application),
+            'unmet_for_verification_labels' => CodeLabels::unmet($unmet),
             'scores' => $application->scores->map(fn ($s) => ['id' => $s->getKey(), 'component' => $s->component?->name, 'component_code' => $s->component?->code, 'raw_score' => $s->raw_score, 'passed' => $s->passed, 'source' => $s->source?->value ?? $s->source, 'locked' => $s->locked_at !== null]),
             'exams' => $application->examParticipations->map(fn ($p) => ['participant_number' => $p->participant_number, 'session' => $p->session?->code, 'starts_at' => $p->session?->starts_at?->toIso8601String(), 'attendance_status' => $p->attendance_status->value]),
             'decision' => $application->currentDecision ? ['id' => $application->currentDecision->getKey(), 'decision' => $application->currentDecision->decision->value, 'program' => $application->currentDecision->studyProgram?->name, 'publication_status' => $application->currentDecision->publication_status->value, 'version' => $application->currentDecision->decision_version, 'scholarship_award' => $application->currentDecision->scholarship_award] : null,
@@ -277,5 +283,25 @@ class ApplicationController extends AdminController
             'application_id' => $application?->getKey(),
             'registration_number' => $application?->registration_number,
         ], 'Akun pendaftar dibuat. Tautan aktivasi dikirim ke email pendaftar.', status: 201);
+    }
+
+    /** Bukti pendaftaran terbaru pendaftar (unduhan petugas). */
+    public function submissionProof(Request $request, Application $application, PmbFileStorage $storage, SubmissionProofService $proofs): JsonResponse
+    {
+        $this->assertApplicationScope($request, PmbPermission::APPLICATIONS_READ, $application);
+        $file = $proofs->latestOrGenerate($application);
+
+        return ApiResponse::success(['url' => $storage->temporaryUrl($file), 'generated_at' => $file->created_at?->toIso8601String(), 'verification_url' => $proofs->verificationUrl($application)]);
+    }
+
+    /** Bangkitkan ulang bukti pendaftaran dengan data terbaru; versi lama tetap tersimpan. */
+    public function regenerateSubmissionProof(Request $request, Application $application, SubmissionProofService $proofs, HistoryRecorder $history): JsonResponse
+    {
+        $this->assertApplicationScope($request, PmbPermission::APPLICATIONS_CORRECT, $application);
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $file = $proofs->generate($application);
+        $history->action($application, AuditAction::Updated, ['submission_proof_regenerated' => $file->getKey()], $data['reason']);
+
+        return ApiResponse::success(['generated_at' => $file->created_at?->toIso8601String()], 'Bukti pendaftaran dibangkitkan ulang.');
     }
 }

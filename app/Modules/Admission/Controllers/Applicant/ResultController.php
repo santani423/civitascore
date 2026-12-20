@@ -9,6 +9,7 @@ use Modules\Admission\Enums\Decision;
 use Modules\Admission\Exceptions\DomainRuleException;
 use Modules\Admission\Models\AdmissionDecision;
 use Modules\Admission\Services\Announcement\PublicationService;
+use Modules\Admission\Services\Application\SubmissionProofService;
 use Modules\Admission\Support\PmbFileStorage;
 
 /**
@@ -64,5 +65,18 @@ class ResultController extends ApplicantController
         }
 
         return ApiResponse::success(['url' => $storage->temporaryUrl($letter->fileUpload), 'letter_number' => $letter->letter_number]);
+    }
+
+    /** Bukti pendaftaran PDF + QR (versi terbaru; dibangkitkan bila belum ada). */
+    public function submissionProof(Request $request, string $id, PmbFileStorage $storage, SubmissionProofService $proofs): JsonResponse
+    {
+        $application = $this->application($request, $id);
+        $file = $proofs->latestOrGenerate($application);
+
+        return ApiResponse::success([
+            'url' => $storage->temporaryUrl($file),
+            'generated_at' => $file->created_at?->toIso8601String(),
+            'verification_url' => $proofs->verificationUrl($application),
+        ]);
     }
 }

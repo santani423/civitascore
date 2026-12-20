@@ -39,6 +39,7 @@ Route::prefix('pmb')->group(function (): void {
         Route::get('sitemap.xml', [PublicSiteController::class, 'sitemap']);
         Route::get('robots.txt', [PublicSiteController::class, 'robots']);
         Route::get('loa/{code}', [PublicSiteController::class, 'verifyLetter']);
+        Route::get('submission-proofs/{code}', [PublicSiteController::class, 'verifySubmission']);
         Route::post('status-check', [PublicSiteController::class, 'statusCheck'])->middleware('throttle:pmb-status-check');
     });
 
@@ -147,6 +148,7 @@ Route::prefix('pmb')->group(function (): void {
 
         Route::get('applications/{id}/result', [Applicant\ResultController::class, 'result']);
         Route::get('applications/{id}/loa', [Applicant\ResultController::class, 'letter']);
+        Route::get('applications/{id}/submission-proof', [Applicant\ResultController::class, 'submissionProof']);
         Route::get('applications/{id}/re-registration', [Applicant\ReRegistrationController::class, 'show']);
         Route::post('applications/{id}/re-registration/accept', [Applicant\ReRegistrationController::class, 'accept'])->middleware('pmb.idempotent');
         Route::post('applications/{id}/re-registration/decline', [Applicant\ReRegistrationController::class, 'decline'])->middleware('pmb.idempotent');
@@ -332,6 +334,7 @@ Route::prefix('pmb')->group(function (): void {
             Route::get('applications', [Admin\ApplicationController::class, 'index']);
             Route::get('applications/{application}', [Admin\ApplicationController::class, 'show']);
             Route::get('applications/{application}/timeline', [Admin\ApplicationController::class, 'timeline']);
+            Route::get('applications/{application}/submission-proof', [Admin\ApplicationController::class, 'submissionProof']);
             Route::get('applications/{application}/documents', [Admin\ApplicationController::class, 'documents']);
             Route::post('applications/{application}/notes', [Admin\ApplicationController::class, 'storeNote']);
             Route::get('decisions', [Admin\AnnouncementController::class, 'decisions']);
@@ -339,6 +342,7 @@ Route::prefix('pmb')->group(function (): void {
         Route::post('applications/{application}/reveal', [Admin\ApplicationController::class, 'reveal'])->middleware('permission:'.P::SENSITIVE_READ);
         Route::patch('applications/{application}/corrections', [Admin\ApplicationController::class, 'correct'])->middleware('permission:'.P::APPLICATIONS_CORRECT);
         Route::put('applications/{application}/choices', [Admin\ApplicationController::class, 'changeChoices'])->middleware('permission:'.P::APPLICATIONS_CORRECT);
+        Route::post('applications/{application}/submission-proof/regenerate', [Admin\ApplicationController::class, 'regenerateSubmissionProof'])->middleware('permission:'.P::APPLICATIONS_CORRECT);
         Route::post('applicant-accounts/{applicantAccount}/suspension', [Admin\ApplicationController::class, 'suspend'])->middleware('permission:'.P::APPLICATIONS_CORRECT);
         Route::post('assisted-applications', [Admin\ApplicationController::class, 'assisted'])->middleware(['permission:'.P::APPLICATIONS_ASSISTED_CREATE, 'pmb.idempotent']);
         Route::get('document-versions/{documentVersion}/download', [Admin\VerificationController::class, 'downloadVersion'])->middleware('permission:'.P::DOCUMENTS_DOWNLOAD);
@@ -388,6 +392,8 @@ Route::prefix('pmb')->group(function (): void {
             Route::get('reconciliation-batches/{reconciliationBatch}', [Admin\FinanceController::class, 'batch']);
             Route::post('reconciliation-batches/{reconciliationBatch}/import', [Admin\FinanceController::class, 'importStatement']);
             Route::patch('reconciliation-items/{reconciliationItem}', [Admin\FinanceController::class, 'resolveItem']);
+            Route::get('late-payments', [Admin\FinanceController::class, 'latePayments']);
+            Route::post('reconciliation-items/{reconciliationItem}/late-payment', [Admin\FinanceController::class, 'resolveLatePayment'])->middleware('pmb.idempotent');
             Route::post('reconciliation-batches/{reconciliationBatch}/close', [Admin\FinanceController::class, 'closeBatch']);
         });
         Route::middleware('permission:'.P::REFUNDS_REQUEST)->group(function (): void {
@@ -425,6 +431,9 @@ Route::prefix('pmb')->group(function (): void {
             Route::post('reschedule-requests/{examRescheduleRequest}/decision', [Admin\ExamController::class, 'decideReschedule']);
             Route::get('exam-schedules/{examSchedule}/cbt-questions', [Admin\ExamController::class, 'cbtQuestions']);
             Route::post('exam-schedules/{examSchedule}/cbt-questions', [Admin\ExamController::class, 'storeCbtQuestion']);
+            Route::post('exam-schedules/{examSchedule}/cbt-questions/import', [Admin\ExamController::class, 'importCbtQuestions']);
+            Route::get('exam-schedules/{examSchedule}/cbt-question-sources', [Admin\ExamController::class, 'cbtQuestionSources']);
+            Route::post('exam-schedules/{examSchedule}/cbt-questions/copy-from/{source}', [Admin\ExamController::class, 'copyCbtQuestions']);
             Route::patch('cbt-questions/{cbtQuestion}', [Admin\ExamController::class, 'updateCbtQuestion']);
             Route::delete('cbt-questions/{cbtQuestion}', [Admin\ExamController::class, 'destroyCbtQuestion']);
         });
@@ -463,6 +472,7 @@ Route::prefix('pmb')->group(function (): void {
         });
         Route::middleware('permission:'.P::RESULTS_CORRECT)->group(function (): void {
             Route::post('score-corrections', [Admin\SelectionController::class, 'requestScoreCorrection']);
+            Route::get('result-corrections/candidates', [Admin\AnnouncementController::class, 'correctionCandidates']);
             Route::post('result-corrections', [Admin\AnnouncementController::class, 'requestCorrection']);
             Route::post('re-registrations/{reRegistration}/cancel', [Admin\ReRegistrationController::class, 'cancel']);
             Route::get('change-requests', [Admin\AnnouncementController::class, 'changeRequests']);
@@ -520,6 +530,28 @@ Route::prefix('pmb')->group(function (): void {
             Route::patch('chat-threads/{chatThread}', [Admin\CommunicationController::class, 'updateThread']);
         });
         Route::get('notification-logs', [Admin\CommunicationController::class, 'logs'])->middleware('permission:'.P::AUDIT_READ.','.P::CONFIG_MANAGE);
+
+        // Operasional: gerbang kesiapan produksi & pemantauan outbox (audit 18 Des 2026).
+        Route::middleware('permission:'.P::CONFIG_MANAGE.','.P::AUDIT_READ)->group(function (): void {
+            Route::get('system/readiness', [Admin\OperationsController::class, 'readiness']);
+            Route::get('system/outbox', [Admin\OperationsController::class, 'outbox']);
+        });
+        Route::post('system/outbox/{outboxEvent}/retry', [Admin\OperationsController::class, 'retryOutbox'])->middleware('permission:'.P::CONFIG_MANAGE);
+
+        // Akun petugas PMB (audit 4.6) — anti-eskalasi di StaffAccountService.
+        Route::middleware('permission:'.P::STAFF_READ.','.P::STAFF_MANAGE)->group(function (): void {
+            Route::get('staff-accounts', [Admin\StaffAccountController::class, 'index']);
+            Route::get('staff-accounts/options', [Admin\StaffAccountController::class, 'options']);
+            Route::get('staff-accounts/{user}', [Admin\StaffAccountController::class, 'show']);
+        });
+        Route::middleware('permission:'.P::STAFF_MANAGE)->group(function (): void {
+            Route::post('staff-accounts', [Admin\StaffAccountController::class, 'store'])->middleware('pmb.idempotent');
+            Route::patch('staff-accounts/{user}', [Admin\StaffAccountController::class, 'update']);
+            Route::post('staff-accounts/{user}/suspend', [Admin\StaffAccountController::class, 'suspend']);
+            Route::post('staff-accounts/{user}/activate', [Admin\StaffAccountController::class, 'activate']);
+            Route::post('staff-accounts/{user}/revoke-access', [Admin\StaffAccountController::class, 'revokeAccess']);
+            Route::post('staff-accounts/{user}/reset-access', [Admin\StaffAccountController::class, 'resetAccess']);
+        });
 
         // Audit (11 §A.17)
         Route::middleware('permission:'.P::AUDIT_READ)->group(function (): void {

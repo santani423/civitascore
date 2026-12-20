@@ -12,8 +12,11 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Modules\Admission\Channels\HttpSmsGateway;
 use Modules\Admission\Channels\LogSmsGateway;
+use Modules\Admission\Channels\PhoneMessageRouter;
+use Modules\Admission\Channels\WhatsAppCloudGateway;
 use Modules\Admission\Console\PmbDailyCommand;
 use Modules\Admission\Console\PmbInstallCommand;
+use Modules\Admission\Console\PmbReadinessCommand;
 use Modules\Admission\Console\PmbTickCommand;
 use Modules\Admission\Contracts\CaptchaVerifier;
 use Modules\Admission\Contracts\GoogleIdentityProvider;
@@ -31,8 +34,11 @@ use Modules\Admission\Outbox\OutboxProcessor;
 use Modules\Admission\Outbox\OutboxRecorder;
 use Modules\Admission\Payments\PaymentGatewayManager;
 use Modules\Admission\Payments\XenditGateway;
+use Modules\Admission\Support\ClamAvScanner;
+use Modules\Admission\Support\PmbFileStorage;
 use Modules\Admission\Support\PmbSettings;
 use Modules\Admission\Support\ScopeResolver;
+use Modules\FileManagement\Contracts\VirusScanner;
 use Modules\FileManagement\Models\FileUpload;
 use RuntimeException;
 
@@ -79,7 +85,18 @@ class AdmissionServiceProvider extends ServiceProvider
             return new DisabledCaptchaVerifier;
         });
 
-        $this->app->bind(SmsGateway::class, fn () => config('pmb.sms.driver') === 'http' ? new HttpSmsGateway : new LogSmsGateway);
+        $this->app->bind(SmsGateway::class, fn () => new PhoneMessageRouter(
+            config('pmb.sms.driver') === 'http' ? new HttpSmsGateway : new LogSmsGateway,
+            config('pmb.whatsapp.driver') === 'meta_cloud' ? new WhatsAppCloudGateway : null,
+            (string) config('pmb.phone_channel', 'sms'),
+            config('pmb.sms.driver') === 'http',
+        ));
+
+        // Antivirus berkas PMB (audit temuan 11): hanya PMB yang memakai ClamAV bila diaktifkan;
+        // binding global VirusScanner (modul lain) tidak berubah.
+        $this->app->when([PmbFileStorage::class, Handlers\DocumentScanHandler::class])
+            ->needs(VirusScanner::class)
+            ->give(fn ($app) => config('pmb.virus_scanner.driver') === 'clamav' ? new ClamAvScanner : $app->make(VirusScanner::class));
 
         // Google Sign-In pendaftar; aktif hanya bila GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET diisi.
         $this->app->bind(GoogleIdentityProvider::class, SocialiteGoogleIdentityProvider::class);
@@ -94,6 +111,8 @@ class AdmissionServiceProvider extends ServiceProvider
             OutboxRecorder::SEAT_RELEASED => Handlers\SeatReleasedHandler::class,
             OutboxRecorder::BROADCAST => Handlers\BroadcastHandler::class,
             OutboxRecorder::EXPORT => Handlers\ExportHandler::class,
+            OutboxRecorder::SUBMISSION_PROOF => Handlers\SubmissionProofHandler::class,
+            OutboxRecorder::DOCUMENT_SCAN => Handlers\DocumentScanHandler::class,
         ]));
     }
 
@@ -112,7 +131,7 @@ class AdmissionServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PmbTickCommand::class, PmbDailyCommand::class, PmbInstallCommand::class]);
+            $this->commands([PmbTickCommand::class, PmbDailyCommand::class, PmbInstallCommand::class, PmbReadinessCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

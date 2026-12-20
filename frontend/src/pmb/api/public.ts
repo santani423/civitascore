@@ -18,6 +18,8 @@ export interface SiteInfo {
   auth?: { google: boolean }
   legal: { privacy_policy: { id: string; title: string; slug: string; version: number } | null; terms: { id: string; title: string; slug: string; version: number } | null }
   banners: Array<{ id: string; title: string; body: string | null }>
+  /** Contoh nomor pendaftaran sesuai format nyata ({kode periode}-{kode jalur}-000001). */
+  registration_number_example?: string
 }
 
 export interface PublicWave {
@@ -132,6 +134,8 @@ export const pmbPublic = {
   content: (type: string, slug: string) => get<PublicContent>(`/public/contents/${type}/${encodeURIComponent(slug)}`),
   statusCheck: (body: { registration_number: string; birth_date: string; captcha_token?: string | null }) =>
     post<{ stage: string; stage_label: string; decision_summary: { decision: string; program: string | null; study_system: string | null } | null }>('/public/status-check', body),
+  verifySubmission: (code: string) =>
+    get<{ valid: boolean; registration_number: string; name_masked: string; period: string | null; path: string | null; submitted_at: string | null; status: string }>(`/public/submission-proofs/${encodeURIComponent(code)}`),
   verifyLetter: (code: string) =>
     get<{ valid: boolean; revoked: boolean; name_masked: string; program: string | null; study_system: string | null; letter_number: string; issued_at: string | null; revoked_at: string | null }>(`/public/loa/${encodeURIComponent(code)}`),
 

@@ -16,6 +16,7 @@ const talentDashboard = () => import('@/pmb/pages/admin/TalentDashboardPage')
 const talentAssessments = () => import('@/pmb/pages/admin/TalentAssessmentPages')
 const talentQuestions = () => import('@/pmb/pages/admin/TalentQuestionBankPage')
 const talentMonitoring = () => import('@/pmb/pages/admin/TalentMonitoringPages')
+const operations = () => import('@/pmb/pages/admin/OperationsPages')
 
 const pages = {
   DashboardPage: named(() => import('@/pmb/pages/admin/DashboardPage'), 'DashboardPage'),
@@ -53,6 +54,8 @@ const pages = {
   TalentParticipantsPage: named(talentMonitoring, 'TalentParticipantsPage'),
   TalentSessionPage: named(talentMonitoring, 'TalentSessionPage'),
   TalentAuditPage: named(talentMonitoring, 'TalentAuditPage'),
+  StaffAccountsPage: named(operations, 'StaffAccountsPage'),
+  SystemOperationsPage: named(operations, 'SystemOperationsPage'),
 }
 
 function S({ children }: { children: ReactNode }) {
@@ -98,4 +101,6 @@ export const PMB_ADMIN_ROUTES: Array<{ path: string; element: ReactNode }> = [
   { path: PMB.admin.talentParticipants, element: el(pages.TalentParticipantsPage) },
   { path: PMB.admin.talentSession, element: el(pages.TalentSessionPage) },
   { path: PMB.admin.talentAudit, element: el(pages.TalentAuditPage) },
+  { path: PMB.admin.staff, element: el(pages.StaffAccountsPage) },
+  { path: PMB.admin.operations, element: el(pages.SystemOperationsPage) },
 ]

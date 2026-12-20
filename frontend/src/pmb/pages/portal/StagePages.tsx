@@ -12,6 +12,7 @@ import { DocumentsPanel } from '@/pmb/components/DocumentsPanel'
 import { GuardianManager } from '@/pmb/components/ProfileManagers'
 import { RichText } from '@/pmb/components/Section'
 import { KeyValue } from '@/pmb/components/KeyValue'
+import { DynamicFieldSections } from '@/pmb/components/DynamicField'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
@@ -22,6 +23,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { DECISION_LABELS, statusLabel } from '@/pmb/lib/labels'
 import { countdown, date, dateTime } from '@/pmb/lib/format'
+import { buildRuleContext, visibleFields } from '@/pmb/lib/formRules'
 import { PMB, to } from '@/pmb/routes'
 import { cn } from '@/utils/cn'
 
@@ -44,7 +46,7 @@ export function ExamsPage() {
           <KeyValue items={[
             ['Sesi', `${p.session.code} · ${dateTime(p.session.starts_at)} – ${dateTime(p.session.ends_at)}`],
             ['Mode', p.mode === 'cbt' ? 'Computer Based Test (daring)' : p.mode === 'interview' ? 'Wawancara' : p.mode === 'online_proctored' ? 'Daring terawasi' : 'Luring di lokasi'],
-            ['Lokasi', p.location ? <span className="flex items-start gap-1"><MapPin className="mt-0.5 size-4" />{p.location.venue} — {p.location.room}{p.location.address ? `, ${p.location.address}` : ''}</span> : p.session.online_url ? <a className="text-primary" href={p.session.online_url} target="_blank" rel="noopener">Tautan ujian daring</a> : 'Daring'],
+            ['Lokasi', p.location ? <span key="venue" className="flex items-start gap-1"><MapPin className="mt-0.5 size-4" />{p.location.venue} — {p.location.room}{p.location.address ? `, ${p.location.address}` : ''}</span> : p.session.online_url ? <a key="online" className="text-primary" href={p.session.online_url} target="_blank" rel="noopener">Tautan ujian daring</a> : 'Daring'],
           ]} />
           {p.instructions && <p className="mt-3 whitespace-pre-line text-sm text-ink-secondary">{p.instructions}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -223,9 +225,13 @@ export function ReRegistrationPage() {
   const [agreed, setAgreed] = useState<string[]>([])
   const [declining, setDeclining] = useState(false)
   const [form, setForm] = useState<Record<string, string | boolean>>({})
+  const [answers, setAnswers] = useState<Record<string, unknown>>({})
 
   useEffect(() => {
-    if (rr.data) setForm(Object.fromEntries(Object.entries(rr.data.data).map(([k, v]) => [k, v === null ? '' : v])))
+    if (rr.data) {
+      setForm(Object.fromEntries(Object.entries(rr.data.data).map(([k, v]) => [k, v === null ? '' : v])))
+      setAnswers(rr.data.answers ?? {})
+    }
   }, [rr.data])
 
   if (rr.error) return <Alert variant="danger">{rr.error.status === 404 ? 'Daftar ulang belum tersedia untuk pendaftaran ini.' : rr.error.message}</Alert>
@@ -234,6 +240,17 @@ export function ReRegistrationPage() {
   const d = rr.data
   const awaiting = d.status === 'awaiting_confirmation'
   const active = ['confirmed', 'in_progress', 'revision_requested'].includes(d.status)
+  const stageFields = d.fields ?? []
+  const ruleContext = buildRuleContext(d.rule_context, form.nationality ? { nationality: form.nationality } : {}, answers)
+  const fieldLocked = (key: string) => !active || (d.status === 'revision_requested' && !(d.revision_targets?.fields ?? []).includes(key))
+  const saveData = () => {
+    const payload: Record<string, unknown> = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v === '' ? null : v]))
+    const shown = visibleFields(stageFields, ruleContext).filter((f) => !fieldLocked(f.key) && answers[f.key] !== '••••')
+
+    if (shown.length > 0) payload.answers = Object.fromEntries(shown.map((f) => [f.key, answers[f.key] ?? null]))
+
+    return action.run(() => pmbApplicant.saveReRegistrationData(id, payload, d.lock_version), 'Data disimpan.').then(rr.reload)
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -242,6 +259,13 @@ export function ReRegistrationPage() {
       <Card>
         <KeyValue columns={3} items={[['Status', statusLabel(d.status)], ['Batas daftar ulang', dateTime(d.deadline_at)], ['NIM', d.conversion?.nim ?? '—']]} />
       </Card>
+      {d.status === 'revision_requested' && d.revision_target_labels && (d.revision_target_labels.fields.length > 0 || d.revision_target_labels.documents.length > 0) && (
+        <Alert variant="warning" title="Perlu perbaikan">
+          {d.revision_target_labels.fields.length > 0 && <p>Data: {d.revision_target_labels.fields.map((f) => f.label).join(', ')}</p>}
+          {d.revision_target_labels.documents.length > 0 && <p>Dokumen: {d.revision_target_labels.documents.map((x) => x.label).join(', ')}</p>}
+          <p className="mt-1">Hanya bagian di atas yang dapat diubah; kirim ulang daftar ulang setelah diperbaiki.</p>
+        </Alert>
+      )}
 
       {awaiting && (
         <Card title="Konfirmasi tawaran" description="Terima tawaran untuk melanjutkan daftar ulang. Menerima tawaran ini menarik pendaftaran Anda yang lain pada periode yang sama.">
@@ -274,8 +298,15 @@ export function ReRegistrationPage() {
               })}
               <Checkbox label="Penerima KPS/KKS" disabled={!active} checked={Boolean(form.kps_recipient)} onChange={(e) => setForm({ ...form, kps_recipient: e.target.checked })} />
             </div>
-            {active && <Button className="mt-4" isLoading={action.busy} onClick={() => action.run(() => pmbApplicant.saveReRegistrationData(id, Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v === '' ? null : v])), d.lock_version), 'Data disimpan.').then(rr.reload)}>Simpan data</Button>}
+            {active && stageFields.length === 0 && <Button className="mt-4" isLoading={action.busy} onClick={saveData}>Simpan data</Button>}
           </Card>
+          {stageFields.length > 0 && (
+            <>
+              <DynamicFieldSections fields={stageFields} answers={answers} context={ruleContext} titlePrefix="Isian daftar ulang" isDisabled={fieldLocked} onChange={(key, v) => setAnswers((prev) => ({ ...prev, [key]: v }))} />
+              {active && (d.missing_fields ?? []).length > 0 && <Alert variant="warning">Isian wajib belum lengkap: {(d.missing_fields ?? []).map((m) => m.label).join(', ')}.</Alert>}
+              {active && <div><Button isLoading={action.busy} onClick={saveData}>Simpan data</Button></div>}
+            </>
+          )}
           {active && <Card title="Orang tua / wali"><GuardianManager /></Card>}
           <DocumentsPanel applicationId={id} stage="re_registration" editable={active} onChanged={rr.reload} />
           {active && (

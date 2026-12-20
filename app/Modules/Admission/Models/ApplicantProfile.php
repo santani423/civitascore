@@ -53,7 +53,7 @@ class ApplicantProfile extends PmbModel
             'special_needs' => 'encrypted:array',
             'special_needs_note' => 'encrypted',
             'pddikti_extra' => 'encrypted:array',
-            'birth_date' => 'date',
+            'birth_date' => 'date:Y-m-d', // tanggal kalender: tanpa jam & zona waktu (bug B2)
             'lock_version' => 'integer',
         ];
     }

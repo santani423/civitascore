@@ -1,0 +1,661 @@
+{
+ "_comment": "Kasus bersama FormRuleEvaluator (PHP) dan frontend/src/pmb/lib/formRules.ts. Diuji oleh FormRuleParityTest (Pest) dan frontend/scripts/check-form-rules.ts (node).",
+ "cases": [
+  {
+   "rule": null,
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": [],
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {},
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "nationality",
+    "op": "eq",
+    "value": "ID"
+   },
+   "context": {
+    "nationality": "ID"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "nationality",
+    "value": "ID"
+   },
+   "context": {
+    "nationality": "MY"
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "nationality",
+    "op": "neq",
+    "value": "ID"
+   },
+   "context": {
+    "nationality": "MY"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "path.category",
+    "op": "eq",
+    "value": "kip_affirmation"
+   },
+   "context": {
+    "path": {
+     "category": "kip_affirmation",
+     "code": "KIP"
+    },
+    "path.category": "kip_affirmation"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "path.code",
+    "op": "in",
+    "value": [
+     "KIP",
+     "REG"
+    ]
+   },
+   "context": {
+    "path": {
+     "category": "regular",
+     "code": "REG"
+    }
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "path.code",
+    "op": "not_in",
+    "value": [
+     "KIP",
+     "REG"
+    ]
+   },
+   "context": {
+    "path": {
+     "category": "regular",
+     "code": "REG"
+    }
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "path.code",
+    "op": "in",
+    "value": "REG"
+   },
+   "context": {
+    "path": {
+     "code": "REG"
+    }
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "gt",
+    "value": 17
+   },
+   "context": {
+    "age": 18
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "gt",
+    "value": "17"
+   },
+   "context": {
+    "age": "17"
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "lt",
+    "value": 18
+   },
+   "context": {
+    "age": null
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "lt",
+    "value": "18abc"
+   },
+   "context": {
+    "age": " 5 "
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "gt",
+    "value": 1
+   },
+   "context": {
+    "age": "1e3"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "age",
+    "op": "gt",
+    "value": 1
+   },
+   "context": {
+    "age": true
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "has_achievement",
+    "op": "eq",
+    "value": true
+   },
+   "context": {
+    "has_achievement": true
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "has_achievement",
+    "op": "eq",
+    "value": "1"
+   },
+   "context": {
+    "has_achievement": true
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "has_achievement",
+    "op": "eq",
+    "value": false
+   },
+   "context": {
+    "has_achievement": false
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "chk",
+    "op": "eq",
+    "value": false
+   },
+   "context": {
+    "chk": "0"
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "chk",
+    "op": "eq",
+    "value": "1"
+   },
+   "context": {
+    "chk": "1"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "scholarship_interest",
+    "op": "eq",
+    "value": null
+   },
+   "context": {
+    "scholarship_interest": false
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {
+    "x": ""
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {
+    "x": []
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {
+    "x": "0"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {
+    "x": false
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {},
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "filled"
+   },
+   "context": {
+    "x": [
+     "a"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "x",
+    "op": "bogus"
+   },
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": 5,
+    "op": "eq",
+    "value": 1
+   },
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {
+    "all": [
+     {
+      "field": "a",
+      "value": "1"
+     },
+     {
+      "field": "b",
+      "op": "filled"
+     }
+    ]
+   },
+   "context": {
+    "a": "1",
+    "b": "x"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "all": [
+     {
+      "field": "a",
+      "value": "1"
+     },
+     {
+      "field": "b",
+      "op": "filled"
+     }
+    ]
+   },
+   "context": {
+    "a": "1",
+    "b": ""
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "any": [
+     {
+      "field": "a",
+      "value": "2"
+     },
+     {
+      "field": "b",
+      "op": "filled"
+     }
+    ]
+   },
+   "context": {
+    "a": "1",
+    "b": ""
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "any": []
+   },
+   "context": {},
+   "expected": false
+  },
+  {
+   "rule": {
+    "all": []
+   },
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {
+    "any": [
+     {
+      "all": [
+       {
+        "field": "a",
+        "value": 1
+       },
+       {
+        "field": "c",
+        "op": "in",
+        "value": [
+         1,
+         2
+        ]
+       }
+      ]
+     },
+     {
+      "field": "z",
+      "op": "filled"
+     }
+    ]
+   },
+   "context": {
+    "a": 1,
+    "c": "2"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "in",
+    "value": [
+     "a"
+    ]
+   },
+   "context": {
+    "tags": [
+     "a"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "n",
+    "op": "eq",
+    "value": 1.5
+   },
+   "context": {
+    "n": "1.5"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "n",
+    "op": "eq",
+    "value": 2
+   },
+   "context": {
+    "n": 2.0
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "missing.deep",
+    "op": "eq",
+    "value": ""
+   },
+   "context": {},
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "gender",
+    "op": "in",
+    "value": null
+   },
+   "context": {
+    "gender": "F"
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "all": null,
+    "field": "a",
+    "value": "1"
+   },
+   "context": {
+    "a": "1"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "eq",
+    "value": "a"
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "neq",
+    "value": "c"
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "neq",
+    "value": "a"
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "in",
+    "value": [
+     "c",
+     "b"
+    ]
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "not_in",
+    "value": [
+     "c"
+    ]
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "not_in",
+    "value": [
+     "a"
+    ]
+   },
+   "context": {
+    "tags": [
+     "a",
+     "b"
+    ]
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "in",
+    "value": [
+     "c"
+    ]
+   },
+   "context": {
+    "tags": []
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "eq",
+    "value": ""
+   },
+   "context": {
+    "tags": []
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "tags",
+    "op": "gt",
+    "value": 0
+   },
+   "context": {
+    "tags": [
+     "5"
+    ]
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "code",
+    "op": "eq",
+    "value": [
+     "a"
+    ]
+   },
+   "context": {
+    "code": "a"
+   },
+   "expected": false
+  },
+  {
+   "rule": {
+    "field": "code",
+    "op": "lt",
+    "value": [
+     "a"
+    ]
+   },
+   "context": {
+    "code": "-1"
+   },
+   "expected": true
+  },
+  {
+   "rule": {
+    "field": "code",
+    "op": "in",
+    "value": {
+     "x": "a",
+     "y": "b"
+    }
+   },
+   "context": {
+    "code": "b"
+   },
+   "expected": true
+  }
+ ]
+}

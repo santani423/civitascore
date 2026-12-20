@@ -18,6 +18,8 @@ use Modules\Admission\Models\CbtQuestion;
 use Modules\Admission\Models\ExamParticipant;
 use Modules\Admission\Models\ExamSchedule;
 use Modules\Admission\Services\Selection\ScoreService;
+use Modules\AuditLog\Enums\AuditAction;
+use Modules\AuditLog\Services\AuditLogService;
 
 /**
  * CBT seleksi PMB (FR-EXM-09, 11 §B.5 opsi internal): bank soal pilihan
@@ -51,6 +53,8 @@ class CbtService
             throw ValidationException::withMessages(['correct_option' => 'Kunci jawaban harus salah satu opsi.']);
         }
 
+        $creating = $question === null;
+        $before = $creating ? [] : $this->auditFingerprint($question);
         $question ??= new CbtQuestion(['schedule_id' => $schedule->getKey()]);
         $question->forceFill([
             ...Arr::only($data, ['question', 'points', 'sort_order']),
@@ -58,7 +62,148 @@ class CbtService
             'correct_option' => $correct,
         ])->save();
 
+        // Jejak audit perubahan soal & kunci jawaban (isi soal dicatat sebagai hash agar log ringkas).
+        $after = $this->auditFingerprint($question);
+        app(AuditLogService::class)->record($question, $creating ? AuditAction::Created : AuditAction::Updated, array_diff_assoc($before, $after), array_diff_assoc($after, $before));
+
         return $question->refresh();
+    }
+
+    /**
+     * Ringkasan soal untuk jejak audit. Kunci jawaban TIDAK dicatat apa adanya
+     * (pembaca audit belum tentu panitia ujian) — cukup sidiknya, sehingga
+     * perubahan kunci tetap terlacak siapa & kapan.
+     *
+     * @return array<string, string>
+     */
+    private function auditFingerprint(CbtQuestion $question): array
+    {
+        return [
+            'answer_key_fingerprint' => substr(hash_hmac('sha256', $question->getKey().'|'.$question->correct_option, (string) config('app.key')), 0, 12),
+            'points' => (string) $question->points,
+            'options_hash' => substr(md5((string) json_encode($question->options)), 0, 12),
+            'question_hash' => substr(md5((string) $question->question), 0, 12),
+        ];
+    }
+
+    /**
+     * Impor soal dari tabel (audit temuan 12): kolom `soal`, `opsi_a`…`opsi_h`,
+     * `kunci`, `poin` (opsional), `urutan` (opsional). Semua-atau-tidak: satu
+     * baris salah → tidak ada yang tersimpan; galat menyebut nomor baris berkas.
+     *
+     * @param  array<int, array<string, string>>  $rows
+     * @return array{imported: int, replaced: int}
+     */
+    public function importQuestions(ExamSchedule $schedule, array $rows, bool $replace): array
+    {
+        $this->assertCbtSchedule($schedule);
+        $this->assertNotStarted($schedule);
+
+        if ($rows === []) {
+            throw ValidationException::withMessages(['file' => 'Tidak ada baris soal pada berkas.']);
+        }
+
+        $parsed = [];
+        $errors = [];
+        foreach ($rows as $i => $row) {
+            $line = $i + 2; // baris 1 = judul kolom
+            $question = trim($row['soal'] ?? $row['question'] ?? '');
+            $options = [];
+            foreach (range('a', 'h') as $k) {
+                $text = trim($row["opsi_{$k}"] ?? $row["option_{$k}"] ?? '');
+                if ($text !== '') {
+                    $options[] = ['key' => strtoupper($k), 'text' => $text];
+                }
+            }
+            $correct = strtoupper(trim($row['kunci'] ?? $row['correct_option'] ?? ''));
+            $points = trim($row['poin'] ?? $row['points'] ?? '');
+            $order = trim($row['urutan'] ?? $row['sort_order'] ?? '');
+
+            $error = match (true) {
+                $question === '' => 'teks soal kosong',
+                mb_strlen($question) > 10000 => 'teks soal melebihi 10.000 karakter',
+                count($options) < 2 => 'minimal dua opsi terisi',
+                collect($options)->contains(fn ($o) => mb_strlen($o['text']) > 2000) => 'teks opsi melebihi 2.000 karakter',
+                ! in_array($correct, array_column($options, 'key'), true) => 'kunci jawaban harus huruf salah satu opsi yang terisi',
+                $points !== '' && (! is_numeric($points) || (float) $points < 0 || (float) $points > 100) => 'poin harus angka 0–100',
+                $order !== '' && (! ctype_digit($order) || (int) $order > 9999) => 'urutan harus bilangan bulat 0–9999',
+                default => null,
+            };
+
+            if ($error !== null) {
+                $errors["rows.{$line}"] = "Baris {$line}: {$error}.";
+                if (count($errors) >= 20) {
+                    break;
+                }
+
+                continue;
+            }
+
+            $parsed[] = ['question' => $question, 'options' => $options, 'correct_option' => $correct]
+                + ($points !== '' ? ['points' => (float) $points] : []) + ($order !== '' ? ['sort_order' => (int) $order] : []);
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return DB::transaction(function () use ($schedule, $parsed, $replace): array {
+            $replaced = 0;
+            if ($replace) {
+                foreach ($schedule->cbtQuestions()->get() as $existing) {
+                    $this->deleteQuestion($existing);
+                    $replaced++;
+                }
+            }
+
+            $base = (int) $schedule->cbtQuestions()->max('sort_order');
+            foreach ($parsed as $n => $data) {
+                $this->saveQuestion($schedule, null, $data + ['sort_order' => $base + $n + 1]);
+            }
+
+            return ['imported' => count($parsed), 'replaced' => $replaced];
+        });
+    }
+
+    /**
+     * Pakai ulang bank soal jadwal CBT lain (audit temuan 12): soal disalin
+     * (bukan ditautkan) agar perubahan di satu jadwal tidak mengubah ujian yang
+     * sudah berjalan di jadwal lain. Ditambahkan di akhir urutan.
+     */
+    public function copyQuestions(ExamSchedule $target, ExamSchedule $source): int
+    {
+        $this->assertCbtSchedule($target);
+        $this->assertCbtSchedule($source);
+
+        if ($target->is($source)) {
+            throw ValidationException::withMessages(['source' => 'Pilih jadwal sumber yang berbeda.']);
+        }
+
+        $this->assertNotStarted($target);
+        $questions = $source->cbtQuestions()->orderBy('sort_order')->get();
+
+        if ($questions->isEmpty()) {
+            throw ValidationException::withMessages(['source' => 'Jadwal sumber belum memiliki soal.']);
+        }
+
+        return DB::transaction(function () use ($target, $questions): int {
+            $base = (int) $target->cbtQuestions()->max('sort_order');
+            foreach ($questions->values() as $n => $q) {
+                $this->saveQuestion($target, null, [
+                    'question' => $q->question, 'options' => $q->options, 'correct_option' => $q->correct_option,
+                    'points' => $q->points, 'sort_order' => $base + $n + 1,
+                ]);
+            }
+
+            return $questions->count();
+        });
+    }
+
+    private function assertNotStarted(ExamSchedule $schedule): void
+    {
+        if (CbtAttempt::query()->whereHas('participant', fn ($q) => $q->where('schedule_id', $schedule->getKey()))->exists()) {
+            throw new ConflictException('Soal tidak dapat diubah setelah ujian dimulai.', 'IN_USE');
+        }
     }
 
     public function deleteQuestion(CbtQuestion $question): void
@@ -67,6 +212,7 @@ class CbtService
             throw new ConflictException('Soal tidak dapat dihapus setelah ujian dimulai.', 'IN_USE');
         }
 
+        app(AuditLogService::class)->record($question, AuditAction::Deleted, $this->auditFingerprint($question), []);
         $question->delete();
     }
 

@@ -35,7 +35,7 @@ class AccountRecoveryRequest extends PmbModel
     protected function casts(): array
     {
         return [
-            'birth_date' => 'date',
+            'birth_date' => 'date:Y-m-d', // tanggal kalender: tanpa jam & zona waktu (bug B2)
             'status' => RecoveryRequestStatus::class,
             'resolved_at' => 'datetime',
         ];

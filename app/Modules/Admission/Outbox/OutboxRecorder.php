@@ -39,6 +39,9 @@ class OutboxRecorder
 
     public const DOCUMENT_SCAN = 'document.scan';
 
+    /** Bukti pendaftaran PDF + QR setelah formulir dikirim. */
+    public const SUBMISSION_PROOF = 'application.submission_proof';
+
     /** Placeholder berisi rahasia sekali pakai — tidak pernah disimpan polos (08 §6). */
     public const SECRET_PLACEHOLDERS = ['otp_code', 'reset_url', 'verification_url'];
 

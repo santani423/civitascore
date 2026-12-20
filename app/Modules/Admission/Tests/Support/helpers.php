@@ -105,8 +105,8 @@ function pmbApplicantToken(PmbWorld $w, string $email, string $name = 'Budi Sant
     return pmbOk($w->asPublic('POST', 'applicant/auth/login', ['login' => $email, 'password' => 'Rahasia-Kuat-2027!']))->json('data.token');
 }
 
-/** Mengisi formulir lengkap dan mengirimkan → id aplikasi. */
-function pmbSubmitApplication(PmbWorld $w, string $token, string $wavePath, float $reportScore, ?string $programId = null): string
+/** Mengisi formulir lengkap dan (kecuali $submit = false) mengirimkan → id aplikasi. */
+function pmbSubmitApplication(PmbWorld $w, string $token, string $wavePath, float $reportScore, ?string $programId = null, bool $submit = true): string
 {
     static $sequence = 0;
     $nik = '317101010105'.str_pad((string) ++$sequence, 4, '0', STR_PAD_LEFT);
@@ -143,6 +143,10 @@ function pmbSubmitApplication(PmbWorld $w, string $token, string $wavePath, floa
 
     $completeness = pmbOk($w->asApplicant($token, 'GET', "applications/{$id}/completeness"))->json('data');
     expect($completeness['can_submit'])->toBeTrue(json_encode($completeness));
+
+    if (! $submit) {
+        return $id;
+    }
 
     $submitted = pmbOk($w->asApplicant($token, 'POST', "applications/{$id}/submit", ['declarations' => [], 'lock_version' => $lock()], ['Idempotency-Key' => (string) Str::uuid()]));
     expect($submitted->json('data.registration_number'))->not->toBeNull();

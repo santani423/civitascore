@@ -11,6 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Academic\Models\StudyProgram;
 use Modules\Admission\Enums\Decision;
 use Modules\Admission\Enums\ExportStatus;
 use Modules\Admission\Enums\FormStatus;
@@ -18,6 +19,7 @@ use Modules\Admission\Enums\InvoiceType;
 use Modules\Admission\Enums\PublicationStatus;
 use Modules\Admission\Enums\TransactionStatus;
 use Modules\Admission\Models\AdmissionDecision;
+use Modules\Admission\Models\AdmissionPath;
 use Modules\Admission\Models\ApplicantAccount;
 use Modules\Admission\Models\Application;
 use Modules\Admission\Models\ApplicationDocument;
@@ -30,6 +32,7 @@ use Modules\Admission\Models\Quota;
 use Modules\Admission\Models\Refund;
 use Modules\Admission\Models\ReRegistration;
 use Modules\Admission\Models\SelectionRunResult;
+use Modules\Admission\Models\Wave;
 use Modules\Admission\Outbox\OutboxRecorder;
 use Modules\Admission\Support\Money;
 use Modules\Admission\Support\PmbFileStorage;
@@ -89,8 +92,8 @@ class ReportService
             $applications = $this->applicationQuery($filters, $programIds);
             $submitted = (clone $applications)->whereNotNull('first_submitted_at')->count();
             $accountsQuery = ApplicantAccount::query()->where('status', '!=', 'deactivated')
-                ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', CarbonImmutable::parse($v)->startOfDay()))
-                ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', CarbonImmutable::parse($v)->endOfDay()));
+                ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', $this->stored(CarbonImmutable::parse($v, $this->timezone())->startOfDay())))
+                ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', $this->stored(CarbonImmutable::parse($v, $this->timezone())->endOfDay())));
             $appIds = (clone $applications)->pluck('id');
 
             $invoices = PmbInvoice::query()->whereIn('application_id', $appIds)->where('type', InvoiceType::RegistrationFee->value)->get(['status']);
@@ -108,10 +111,17 @@ class ReportService
                 'kpi_02_verified_accounts' => (clone $accountsQuery)->where(fn ($q) => $q->whereNotNull('email_verified_at')->orWhereNotNull('phone_verified_at'))->count(),
                 'kpi_03_applications' => (clone $applications)->count(),
                 'kpi_04_submitted' => $submitted,
-                'kpi_05_by_path' => $this->countBy(clone $applications, 'admission_path_id', true),
-                'kpi_05_by_wave' => $this->countBy(clone $applications, 'wave_id', true),
-                'kpi_05_by_program_first_choice' => $this->byProgram($appIds, true),
-                'kpi_05_by_program_any_choice' => $this->byProgram($appIds, false),
+                'kpi_05_by_path' => $byPath = $this->countBy(clone $applications, 'admission_path_id', true),
+                'kpi_05_by_wave' => $byWave = $this->countBy(clone $applications, 'wave_id', true),
+                'kpi_05_by_program_first_choice' => $byFirst = $this->byProgram($appIds, true),
+                'kpi_05_by_program_any_choice' => $byAny = $this->byProgram($appIds, false),
+                // Nama untuk kunci ID di atas agar dashboard dapat merender sebaran (audit temuan 9).
+                'kpi_05_labels' => [
+                    'paths' => AdmissionPath::query()->whereIn('id', array_keys($byPath))->pluck('name', 'id')->all(),
+                    'waves' => Wave::query()->with('period:id,code')->whereIn('id', array_keys($byWave))->get(['id', 'name', 'period_id'])
+                        ->mapWithKeys(fn (Wave $w) => [$w->getKey() => trim(($w->period?->code ? $w->period->code.' · ' : '').$w->name)])->all(),
+                    'programs' => StudyProgram::query()->whereIn('id', array_keys($byFirst + $byAny))->pluck('name', 'id')->all(),
+                ],
                 'kpi_06_incomplete' => (clone $applications)->whereIn('form_status', [FormStatus::Draft->value, FormStatus::RevisionRequested->value])
                     ->whereHas('wave', fn ($q) => $q->where('status', 'open'))->count(),
                 'kpi_07_documents_pending' => ApplicationDocument::query()->whereIn('application_id', (clone $applications)->whereNotNull('submitted_at')->select('id'))
@@ -172,11 +182,12 @@ class ReportService
 
         $appIds = $this->applicationQuery($filters, $programIds)->pluck('id');
         $series = [];
+        $window = [$this->stored($start), $this->stored($end)];
         $sources = [
-            'accounts' => fn () => ApplicantAccount::query()->whereBetween('created_at', [$start, $end])->pluck('created_at'),
-            'submitted' => fn () => Application::query()->whereIn('id', $appIds)->whereBetween('first_submitted_at', [$start, $end])->pluck('first_submitted_at'),
-            'paid' => fn () => PmbInvoice::query()->whereIn('application_id', $appIds)->where('type', InvoiceType::RegistrationFee->value)->whereBetween('paid_at', [$start, $end])->pluck('paid_at'),
-            'enrolled' => fn () => ReRegistration::query()->whereIn('application_id', $appIds)->whereBetween('enrolled_at', [$start, $end])->pluck('enrolled_at'),
+            'accounts' => fn () => ApplicantAccount::query()->whereBetween('created_at', $window)->pluck('created_at'),
+            'submitted' => fn () => Application::query()->whereIn('id', $appIds)->whereBetween('first_submitted_at', $window)->pluck('first_submitted_at'),
+            'paid' => fn () => PmbInvoice::query()->whereIn('application_id', $appIds)->where('type', InvoiceType::RegistrationFee->value)->whereBetween('paid_at', $window)->pluck('paid_at'),
+            'enrolled' => fn () => ReRegistration::query()->whereIn('application_id', $appIds)->whereBetween('enrolled_at', $window)->pluck('enrolled_at'),
         ];
 
         foreach ($metrics as $metric) {
@@ -215,12 +226,15 @@ class ReportService
                 continue;
             }
 
-            $origin = CarbonImmutable::parse($opens)->setTimezone($this->timezone())->startOfDay();
+            // H+n = selisih tanggal kalender di zona universitas. Kedua sisi dibandingkan sebagai
+            // tanggal murni (UTC tengah malam) agar tidak mencampur tengah malam lokal dengan
+            // tengah malam UTC; sebelumnya zona di barat UTC membaca H+1 sebagai H+0.
+            $origin = CarbonImmutable::parse(CarbonImmutable::parse($opens)->setTimezone($this->timezone())->toDateString(), 'UTC');
             $stats = DailyStat::query()->where('period_id', $period->getKey())->where('metric', $metric)
                 ->where('wave_id', '')->where('admission_path_id', '')->where('study_program_id', '')
                 ->orderBy('stat_date')->get();
 
-            $result[$period->code] = $stats->map(fn (DailyStat $s) => ['day' => (int) $origin->diffInDays(CarbonImmutable::parse($s->stat_date), false), 'value' => (float) $s->value])
+            $result[$period->code] = $stats->map(fn (DailyStat $s) => ['day' => (int) $origin->diffInDays(CarbonImmutable::parse($s->stat_date->toDateString(), 'UTC'), false), 'value' => (float) $s->value])
                 ->filter(fn ($p) => $p['day'] >= 0 && $p['day'] <= $maxDay)->values()->all();
         }
 
@@ -232,8 +246,12 @@ class ReportService
      */
     public function snapshotDaily(?CarbonImmutable $date = null): int
     {
-        $date ??= CarbonImmutable::now($this->timezone())->subDay();
-        $end = $date->endOfDay();
+        // Tanggal kalender di zona universitas; batas akhir hari dikonversi ke zona penyimpanan
+        // karena binding Carbon tidak dikonversi otomatis (dulu WIB ikut menghitung 00:00–07:00 esok hari).
+        $date = $date === null
+            ? CarbonImmutable::now($this->timezone())->subDay()->startOfDay()
+            : CarbonImmutable::parse($date->toDateString(), $this->timezone());
+        $end = $this->stored($date->endOfDay());
         $count = 0;
 
         foreach (Period::query()->whereIn('status', ['published', 'closed'])->get() as $period) {
@@ -387,8 +405,8 @@ class ReportService
             ->when($filters['period_id'] ?? null, fn ($q, $v) => $q->where('period_id', $v))
             ->when($filters['wave_id'] ?? null, fn ($q, $v) => $q->where('wave_id', $v))
             ->when($filters['admission_path_id'] ?? null, fn ($q, $v) => $q->where('admission_path_id', $v))
-            ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', CarbonImmutable::parse($v)->startOfDay()))
-            ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', CarbonImmutable::parse($v)->endOfDay()));
+            ->when($filters['from'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', $this->stored(CarbonImmutable::parse($v, $this->timezone())->startOfDay())))
+            ->when($filters['to'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', $this->stored(CarbonImmutable::parse($v, $this->timezone())->endOfDay())));
 
         $programFilter = $filters['study_program_id'] ?? null;
         $systemFilter = $filters['study_system_id'] ?? null;
@@ -690,6 +708,12 @@ class ReportService
             })->values();
 
         return [$columns, $rows];
+    }
+
+    /** Waktu lokal universitas → zona penyimpanan basis data (app.timezone) untuk binding query. */
+    private function stored(CarbonImmutable $moment): CarbonImmutable
+    {
+        return $moment->setTimezone((string) config('app.timezone'));
     }
 
     private function timezone(): string

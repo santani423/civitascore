@@ -41,7 +41,9 @@ export function describeError(err: NormalizedApiError | undefined): string {
   if (!err) return 'Terjadi kesalahan.'
   const errors = (err.errors ?? {}) as Record<string, unknown>
   const firstField = Object.values(errors).find((v) => Array.isArray(v) && typeof v[0] === 'string') as string[] | undefined
-  const unmet = Array.isArray(errors.unmet) ? ` (${(errors.unmet as string[]).join(', ')})` : ''
+  // B8: utamakan label dari server (`unmet_labels`); kode mentah hanya cadangan untuk server lama.
+  const unmetList = Array.isArray(errors.unmet_labels) ? errors.unmet_labels : errors.unmet
+  const unmet = Array.isArray(unmetList) ? `: ${(unmetList as string[]).join('; ')}` : ''
 
   if (firstField && err.status === 422 && !errors.code) return firstField[0]
 

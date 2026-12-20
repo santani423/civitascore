@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Select } from '@/components/ui/Select'
 import { Alert } from '@/components/ui/Alert'
 import { dateTime } from '@/pmb/lib/format'
+import { codeLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
 
 interface Stats { queue: number; in_review: number; mine: number; revision_requested: number; verified_today: number; rejected: number; open_duplicate_flags: number; my_assignments: Array<{ application_id: string; registration_number: string | null; name: string | null; claimed_until: string | null }> }
@@ -130,19 +131,24 @@ function PhotoGallery() {
   )
 }
 
+interface FlagAccount { id: string; name: string; email: string }
+interface FlagRow { id: string; type: string; status: string; similarity_score: string | null; note: string | null; account: FlagAccount | null; related_account: FlagAccount | null; application: { id: string; registration_number: string | null } | null; created_at: string | null }
+
 function DuplicateFlags() {
   const [reload, setReload] = useState(0)
-  const [resolving, setResolving] = useState<{ id: string } | null>(null)
+  const [resolving, setResolving] = useState<FlagRow | null>(null)
+  // B11: akun sekunder dipilih dari dua akun pada indikasi ini, bukan diketik sebagai ID.
+  const accountOptions = resolving ? [resolving.account, resolving.related_account].filter((a): a is FlagAccount => a !== null).map((a, i) => ({ value: a.id, label: `${a.name} · ${a.email}${i === 0 ? ' (akun yang ditandai)' : ' (akun terkait)'}` })) : []
 
   return (
     <>
-      <AdminList<{ id: string; type: string; status: string; similarity_score: string | null; note: string | null; account: { name: string; email: string } | null; related_account: { name: string; email: string } | null; application: { id: string; registration_number: string | null } | null; created_at: string | null }>
+      <AdminList<FlagRow>
         path="duplicate-flags" reloadKey={reload} search={false} rowKey={(r) => r.id} itemLabel="indikasi"
         filters={[{ name: 'status', label: 'Status', type: 'select', options: [{ value: 'open', label: 'Terbuka' }, { value: 'confirmed_duplicate', label: 'Duplikat' }, { value: 'not_duplicate', label: 'Bukan duplikat' }, { value: 'merged', label: 'Digabung' }] }]}
         columns={[
           { header: 'Akun', cell: (r) => <span>{r.account?.name}<span className="block text-xs text-ink-tertiary">{r.account?.email}</span></span> },
           { header: 'Akun terkait', cell: (r) => (r.related_account ? <span>{r.related_account.name}<span className="block text-xs text-ink-tertiary">{r.related_account.email}</span></span> : '—') },
-          { header: 'Jenis', cell: (r) => <Badge>{r.type}</Badge> },
+          { header: 'Jenis', cell: (r) => <Badge>{codeLabel('duplicate_type', r.type)}</Badge> },
           { header: 'Skor', cell: (r) => r.similarity_score ?? '—' },
           { header: 'Aplikasi', cell: (r) => (r.application ? <Link className="text-primary" to={to(PMB.admin.application, { id: r.application.id })}>{r.application.registration_number ?? 'draf'}</Link> : '—') },
           { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
@@ -150,9 +156,9 @@ function DuplicateFlags() {
         ]} />
       <FormDialog open={resolving !== null} title="Putuskan indikasi duplikat" description="Konfirmasi duplikat menonaktifkan akun sekunder dan menarik aplikasi aktifnya." fields={[
         { name: 'status', label: 'Keputusan', type: 'select', required: true, options: [{ value: 'not_duplicate', label: 'Bukan duplikat' }, { value: 'confirmed_duplicate', label: 'Konfirmasi duplikat' }, { value: 'merged', label: 'Gabungkan' }] },
-        { name: 'secondary_account_id', label: 'ID akun sekunder (untuk konfirmasi/gabung)' },
+        { name: 'secondary_account_id', label: 'Akun sekunder yang dinonaktifkan', type: 'select', required: true, options: accountOptions, hint: 'Aplikasi aktif akun ini ditarik dan akunnya dinonaktifkan.', visible: (v) => v.status === 'confirmed_duplicate' || v.status === 'merged' },
         { name: 'note', label: 'Catatan', type: 'textarea', required: true },
-      ]} onClose={() => setResolving(null)} onSubmit={async (v) => { if (resolving) await pmbAdmin.patch(`duplicate-flags/${resolving.id}`, v); setReload(reload + 1) }} />
+      ]} onClose={() => setResolving(null)} onSubmit={async (v) => { if (resolving) await pmbAdmin.patch(`duplicate-flags/${resolving.id}`, v.status === 'not_duplicate' ? { ...v, secondary_account_id: undefined } : v); setReload(reload + 1) }} />
     </>
   )
 }

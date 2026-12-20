@@ -20,12 +20,15 @@ import { Badge } from '@/components/ui/Badge'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
 import { date, dateTime, money } from '@/pmb/lib/format'
-import { statusLabel } from '@/pmb/lib/labels'
+import { codeLabel, statusLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
 
 interface Row { id: string; registration_number: string | null; applicant: { id: string; name: string; email: string; phone: string | null }; path: string | null; wave: string | null; first_choice: string | null; form_status: string; verification_status: string; selection_status: string; registration_payment_status: string; reviewer: string | null; submitted_at: string | null }
 
 const STATUS_OPTIONS = (values: string[]) => values.map((v) => ({ value: v, label: statusLabel(v) }))
+
+/** Field inti yang dapat diminta perbaikan (label sama dengan CodeLabels::FIELDS di backend). */
+const REVISION_FIELDS: Record<string, string> = { full_name: 'Nama lengkap', nik: 'NIK', birth_place: 'Tempat lahir', birth_date: 'Tanggal lahir', address_line: 'Alamat', choices: 'Pilihan program studi', info_source: 'Sumber informasi', primary_education_id: 'Pendidikan terakhir' }
 
 /** ADM-30 Daftar pendaftar (ber-scope prodi). */
 export function ApplicationsPage() {
@@ -98,6 +101,7 @@ interface Detail {
   invoices: Array<{ id: string; type: string; invoice_number: string; amount_net: string; amount_paid: string; status: string; due_at: string | null; needs_resolution: boolean }>
   assignment: { reviewer_id: string; reviewer: string | null; claimed_until: string | null; is_mine: boolean } | null
   unmet_for_verification: string[]
+  unmet_for_verification_labels?: string[]
   scores: Array<{ id: string; component: string | null; component_code: string | null; raw_score: string | null; passed: boolean | null; source: string; locked: boolean }>
   exams: Array<{ participant_number: string; session: string | null; starts_at: string | null; attendance_status: string }>
   decision: { id: string; decision: string; program: string | null; publication_status: string; version: number; scholarship_award: Record<string, unknown> | null } | null
@@ -120,7 +124,7 @@ export function ApplicationDetailPage() {
   const action = useAction()
   const canVerify = usePermission(P.VERIFICATION_DECIDE)
   const [tab, setTab] = useState<DetailTab>('data')
-  const [dialog, setDialog] = useState<null | 'revision' | 'reject' | 'reopen' | 'conflict' | 'correct' | 'suspend' | 'choices'>(null)
+  const [dialog, setDialog] = useState<null | 'revision' | 'reject' | 'reopen' | 'conflict' | 'correct' | 'suspend' | 'choices' | 'proof'>(null)
   const [revealed, setRevealed] = useState<Record<string, string>>({})
   const [revealField, setRevealField] = useState<string | null>(null)
   const [review, setReview] = useState<DocRow | null>(null)
@@ -156,6 +160,8 @@ export function ApplicationDetailPage() {
           </>}
           {canVerify && <Button size="sm" variant="ghost" onClick={() => setDialog('conflict')}>Konflik kepentingan</Button>}
           {a.can.override && ['verified', 'rejected'].includes(a.statuses.verification) && <Button size="sm" variant="ghost" onClick={() => setDialog('reopen')}>Buka kembali</Button>}
+          {a.registration_number && <Button size="sm" variant="outline" onClick={() => action.run(() => pmbAdmin.open(`applications/${id}/submission-proof`))}>Bukti pendaftaran</Button>}
+          {a.registration_number && a.can.correct && <Button size="sm" variant="ghost" onClick={() => setDialog('proof')}>Terbitkan ulang bukti</Button>}
         </div>
       }>
       <Feedback state={action} />
@@ -164,7 +170,7 @@ export function ApplicationDetailPage() {
         {a.assignment && <Badge variant="info">Diperiksa: {a.assignment.reviewer}{a.assignment.claimed_until ? ` s.d. ${dateTime(a.assignment.claimed_until)}` : ''}</Badge>}
         {a.duplicate_flags.length > 0 && <Badge variant="danger">Indikasi duplikat ({a.duplicate_flags.length})</Badge>}
       </div>
-      {decidable && a.unmet_for_verification.length > 0 && <Alert variant="warning" title="Belum dapat diverifikasi">{a.unmet_for_verification.join(', ')}</Alert>}
+      {decidable && a.unmet_for_verification.length > 0 && <Alert variant="warning" title="Belum dapat diverifikasi">{(a.unmet_for_verification_labels ?? a.unmet_for_verification).join('; ')}</Alert>}
       <Tabs<DetailTab> active={tab} onChange={setTab} tabs={[{ key: 'data', label: 'Data' }, { key: 'documents', label: 'Dokumen', badge: docs.data?.documents.filter((d) => ['uploaded', 'in_review'].includes(d.status)).length }, { key: 'timeline', label: 'Linimasa' }, { key: 'notes', label: 'Catatan' }]} />
 
       {tab === 'data' && (
@@ -175,7 +181,7 @@ export function ApplicationDetailPage() {
           <Card title="Identitas" actions={a.can.correct && <Button size="sm" variant="ghost" onClick={() => setDialog('correct')}>Koreksi</Button>}>
             <KeyValue items={[
               ['Nama', String(p.full_name ?? '—')], ['NIK', sensitive('nik', p.nik_masked)], ['Paspor', sensitive('passport_number', p.passport_number_masked)],
-              ['Tempat, tgl lahir', `${p.birth_place ?? ''}, ${date(p.birth_date as string)}`], ['Jenis kelamin', String(p.gender ?? '—')], ['Agama', String(p.religion ?? '—')],
+              ['Tempat, tgl lahir', `${p.birth_place ?? ''}, ${date(p.birth_date as string)}`], ['Jenis kelamin', codeLabel('gender', p.gender as string | null)], ['Agama', codeLabel('religion', p.religion as string | null)],
               ['Nama ibu', sensitive('mother_name', p.mother_name_masked)], ['Alamat', `${p.address_line ?? ''} ${p.city ?? ''} ${p.province ?? ''}`],
               ['Kebutuhan khusus', p.has_special_needs ? sensitive('special_needs_note', 'Ada') : 'Tidak ada'],
             ]} />
@@ -191,7 +197,7 @@ export function ApplicationDetailPage() {
           </Card>
           <Card title="Orang tua / wali">{a.guardians.map((g) => <p key={String(g.id)} className="text-sm">{String(g.full_name)} ({String(g.relationship)}) · {String(g.phone ?? '—')}</p>)}</Card>
           <Card title="Data pendukung & isian tambahan">
-            <KeyValue items={[['Sumber info', String(a.application_data.info_source ?? '—')], ['KIP', sensitive('kip_number', a.application_data.kip_number_masked)], ['Minat beasiswa', a.application_data.scholarship_interest ? 'Ya' : 'Tidak'], ...a.answers.map((x) => [x.label ?? x.field_id, Array.isArray(x.value) ? x.value.join(', ') : String(x.value ?? '—')] as [string, string])]} />
+            <KeyValue items={[['Sumber info', codeLabel('info_source', a.application_data.info_source as string | null)], ['KIP', sensitive('kip_number', a.application_data.kip_number_masked)], ['Minat beasiswa', a.application_data.scholarship_interest ? 'Ya' : 'Tidak'], ...a.answers.map((x) => [x.label ?? x.field_id, Array.isArray(x.value) ? x.value.join(', ') : String(x.value ?? '—')] as [string, string])]} />
           </Card>
           <Card title="Pembayaran">{a.invoices.map((i) => <div key={i.id} className="flex justify-between text-sm"><span>{i.invoice_number} · {statusLabel(i.type)}</span><span>{money(i.amount_paid)} / {money(i.amount_net)} <StatusBadge status={i.status} /></span></div>)}</Card>
           <Card title="Seleksi & hasil">
@@ -281,7 +287,7 @@ export function ApplicationDetailPage() {
       }} />
       <FormDialog open={dialog === 'revision'} title="Minta perbaikan" fields={[
         { name: 'documents', label: 'Dokumen yang perlu diperbaiki', type: 'multiselect', options: (docs.data?.documents ?? []).filter((d) => d.stage === 'application').map((d) => ({ value: d.type_code ?? d.id, label: d.type ?? d.id })) },
-        { name: 'fields', label: 'Data yang perlu diperbaiki', type: 'multiselect', options: ['full_name', 'nik', 'birth_place', 'birth_date', 'address_line', 'choices', 'info_source', 'primary_education_id'].map((f) => ({ value: f, label: f })) },
+        { name: 'fields', label: 'Data yang perlu diperbaiki', type: 'multiselect', options: Object.entries(REVISION_FIELDS).map(([value, label]) => ({ value, label })) },
         { name: 'note_for_applicant', label: 'Catatan untuk pendaftar', type: 'textarea', required: true },
         { name: 'due_at', label: 'Batas perbaikan (kosong = default)', type: 'datetime' },
       ]} onClose={() => setDialog(null)} onSubmit={async (v) => { await pmbAdmin.post(`applications/${id}/request-revision`, { targets: { documents: v.documents, fields: v.fields }, note_for_applicant: v.note_for_applicant, due_at: v.due_at, lock_version: a.lock_version }); reload() }} />
@@ -291,6 +297,7 @@ export function ApplicationDetailPage() {
       ]} onClose={() => setDialog(null)} onSubmit={async (v) => { await pmbAdmin.post(`applications/${id}/reject`, { ...v, lock_version: a.lock_version }); reload() }} />
       <ReasonDialog open={dialog === 'reopen'} title="Buka kembali keputusan verifikasi" onClose={() => setDialog(null)} onConfirm={async (v) => { await pmbAdmin.post(`applications/${id}/reopen`, v); reload() }} />
       <ReasonDialog open={dialog === 'conflict'} title="Deklarasi konflik kepentingan" description="Anda tidak akan dapat memeriksa pendaftar ini." onClose={() => setDialog(null)} onConfirm={async (v) => { await pmbAdmin.post(`applications/${id}/conflict-declarations`, v); reload() }} />
+      <ReasonDialog open={dialog === 'proof'} title="Terbitkan ulang bukti pendaftaran" description="PDF baru dibuat dari data terkini (mis. setelah koreksi identitas). Versi lama tetap tersimpan; kode QR tidak berubah." confirmLabel="Terbitkan ulang" onClose={() => setDialog(null)} onConfirm={async (v) => { await pmbAdmin.post(`applications/${id}/submission-proof/regenerate`, v) }} />
       <ReasonDialog open={dialog === 'suspend'} title={a.account.status === 'suspended' ? 'Cabut pembekuan akun' : 'Bekukan akun pendaftar'} onClose={() => setDialog(null)} onConfirm={async (v) => { await pmbAdmin.post(`applicant-accounts/${a.account.id}/suspension`, { ...v, suspended: a.account.status !== 'suspended' }); reload() }} />
       <ReasonDialog open={dialog === 'correct'} title="Koreksi data identitas" description="Hanya isi field yang dikoreksi. Koreksi nama/NIK setelah terverifikasi membuka ulang verifikasi KTP." extraFields={[
         { name: 'full_name', label: 'Nama lengkap' }, { name: 'nik', label: 'NIK' }, { name: 'birth_place', label: 'Tempat lahir' }, { name: 'birth_date', label: 'Tanggal lahir', type: 'date' },

@@ -18,7 +18,7 @@
         "laravel/socialite": "^5.31",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
-        "openspout/openspout": "*",
+        "openspout/openspout": "^4.33",
         "predis/predis": "*"
     },
     "require-dev": {
@@ -115,6 +115,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
         }
     },
     "minimum-stability": "stable"

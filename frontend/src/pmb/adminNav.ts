@@ -51,6 +51,8 @@ export const PMB_NAV_ITEMS: NavItem[] = [
       { label: 'Konten Website', path: PMB.admin.contents, permission: ['pmb_config.read', 'pmb_content.update'] },
       { label: 'Profil Prodi', path: PMB.admin.programProfiles, permission: 'pmb_config.read' },
       { label: 'Pengaturan PMB', path: PMB.admin.settings, permission: 'pmb_config.read' },
+      { label: 'Akun Petugas', path: PMB.admin.staff, permission: ['pmb_staff.read', 'pmb_staff.update'] },
+      { label: 'Operasional Sistem', path: PMB.admin.operations, permission: ['pmb_config.update', 'pmb_audit.read'] },
     ],
   },
 ]

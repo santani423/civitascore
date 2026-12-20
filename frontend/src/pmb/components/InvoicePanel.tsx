@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Copy, Receipt } from 'lucide-react'
 import { pmbApplicant } from '@/pmb/api/applicant'
 import type { Invoice, PaymentChannel, Transaction } from '@/pmb/api/types'
@@ -13,6 +13,60 @@ import { Select } from '@/components/ui/Select'
 import { Alert } from '@/components/ui/Alert'
 import { KeyValue } from '@/pmb/components/KeyValue'
 import { dateTime, money } from '@/pmb/lib/format'
+import { installmentLabel } from '@/pmb/lib/labels'
+
+const POLL_SECONDS = 10
+const POLL_MAX_MINUTES = 30
+
+/**
+ * Polling status transaksi gateway yang masih menunggu (audit temuan 16):
+ * membaca status dari server (yang memeriksa ulang ke gateway, di-throttle)
+ * tiap 10 detik selama tab terlihat, maksimal 30 menit; begitu status
+ * berubah, tagihan dimuat ulang.
+ */
+function usePaymentPolling(transaction: Transaction | null, onChanged: () => void): boolean {
+  const id = transaction?.id ?? null
+  const status = transaction?.status ?? null
+  const changed = useRef(onChanged)
+  changed.current = onChanged
+
+  useEffect(() => {
+    if (id === null) return undefined
+    const started = Date.now()
+    let stopped = false
+
+    const tick = async () => {
+      if (stopped || document.visibilityState !== 'visible') return
+      if (Date.now() - started > POLL_MAX_MINUTES * 60_000) {
+        stopped = true
+
+        return
+      }
+
+      try {
+        const fresh = await pmbApplicant.transaction(id)
+        if (!stopped && fresh.status !== status) {
+          stopped = true
+          changed.current()
+        }
+      } catch {
+        // Gangguan jaringan sesaat: coba lagi pada putaran berikutnya.
+      }
+    }
+
+    const timer = window.setInterval(tick, POLL_SECONDS * 1000)
+    const onVisible = () => { if (document.visibilityState === 'visible') void tick() }
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      stopped = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [id, status])
+
+  return id !== null
+}
 
 /**
  * Tagihan & pembayaran (POR-06, daftar ulang): pilih kanal → instruksi
@@ -29,6 +83,7 @@ export function InvoicePanel({ invoice, onChanged, allowInstallment = false }: {
   const pending = invoice.transactions.find((t) => t.status === 'pending' || t.status === 'created')
   const payable = ['unpaid', 'partially_paid', 'expired'].includes(invoice.status) && !pending
   const selected = channels.data?.find((c: PaymentChannel) => c.code === channel)
+  const polling = usePaymentPolling(pending && pending.provider !== 'manual' && pending.provider !== 'cashier' ? pending : null, onChanged)
 
   return (
     <Card title={`${invoice.type === 'registration_fee' ? 'Biaya Pendaftaran' : 'Biaya Awal Kuliah'} · ${invoice.invoice_number}`} actions={<StatusBadge status={invoice.status} />}>
@@ -44,11 +99,12 @@ export function InvoicePanel({ invoice, onChanged, allowInstallment = false }: {
         ]} />
         {invoice.items.length > 0 && (
           <ul className="divide-y divide-border rounded-lg border border-border text-sm">
-            {invoice.items.map((item, i) => <li key={i} className="flex justify-between gap-3 px-3 py-2"><span>{item.description}{item.installment_seq ? ` (cicilan ${item.installment_seq})` : ''}</span><span>{money(item.amount)}</span></li>)}
+            {invoice.items.map((item, i) => <li key={i} className="flex justify-between gap-3 px-3 py-2"><span>{installmentLabel(item.description, item.installment_seq)}</span><span>{money(item.amount)}</span></li>)}
           </ul>
         )}
         {invoice.needs_resolution && <Alert variant="warning">Pembayaran diterima setelah tagihan kedaluwarsa dan sedang ditinjau panitia.</Alert>}
 
+        {polling && <p className="text-xs text-ink-secondary" aria-live="polite">Status pembayaran diperiksa otomatis setiap {POLL_SECONDS} detik. Halaman diperbarui begitu pembayaran diterima.</p>}
         {pending && <TransactionInstructions transaction={pending} onProof={() => setProofFor(pending)} onCancel={() => action.run(() => pmbApplicant.cancelTransaction(pending.id), 'Transaksi dibatalkan.').then(onChanged)} onRefresh={() => action.run(() => pmbApplicant.transaction(pending.id)).then(onChanged)} />}
 
         {payable && (

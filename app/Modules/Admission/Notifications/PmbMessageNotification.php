@@ -7,6 +7,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Admission\Channels\PmbSmsChannel;
 use Modules\Admission\Support\PmbSettings;
+use Modules\Notification\Notifications\Concerns\HasUlidId;
 use Modules\Notification\Support\MailBrand;
 
 /**
@@ -16,7 +17,11 @@ use Modules\Notification\Support\MailBrand;
  */
 class PmbMessageNotification extends Notification
 {
+    use HasUlidId;
     use Queueable;
+
+    /** Kanal HP yang diminta pesan ini (`sms` | `whatsapp`); null = ikuti `pmb.phone_channel`. */
+    public ?string $phoneChannel = null;
 
     /**
      * @param  array<int, string>  $channels  mail | database | sms
@@ -29,7 +34,11 @@ class PmbMessageNotification extends Notification
         public readonly array $channels,
         public readonly array $data = [],
         public readonly ?string $smsBody = null,
-    ) {}
+    ) {
+        // PK tabel `notifications` adalah ULID 26 karakter; tanpa ini Laravel
+        // mengisi UUID 36 karakter yang ditolak MySQL strict (bug B1).
+        $this->assignUlidId();
+    }
 
     /** @return array<int, string> */
     public function via(object $notifiable): array

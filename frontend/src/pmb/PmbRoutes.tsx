@@ -28,6 +28,7 @@ const ReRegistrationInfoPage = named(content, 'ReRegistrationInfoPage')
 const ContactPage = named(content, 'ContactPage')
 const StatusCheckPage = named(check, 'StatusCheckPage')
 const LoaVerifyPage = named(check, 'LoaVerifyPage')
+const SubmissionVerifyPage = named(check, 'SubmissionVerifyPage')
 const RegisterPage = named(auth, 'RegisterPage')
 const LoginPage = named(auth, 'LoginPage')
 const GoogleCallbackPage = named(auth, 'GoogleCallbackPage')
@@ -89,6 +90,7 @@ export function pmbPublicRoutes() {
         <Route path={PMB.reRegistrationInfo} element={<S><ReRegistrationInfoPage /></S>} />
         <Route path={PMB.contact} element={<S><ContactPage /></S>} />
         <Route path={PMB.loa} element={<S><LoaVerifyPage /></S>} />
+        <Route path={PMB.submissionVerify} element={<S><SubmissionVerifyPage /></S>} />
         <Route path={PMB.register} element={<S><RegisterPage /></S>} />
         <Route path={PMB.login} element={<S><LoginPage /></S>} />
         <Route path={PMB.googleCallback} element={<S><GoogleCallbackPage /></S>} />

@@ -17,11 +17,9 @@ import { Select } from '@/components/ui/Select'
 import { PMB, to } from '@/pmb/routes'
 import type { NormalizedApiError } from '@/services/api'
 import { fitFileToLimit } from '@/utils/compressFile'
+import { INFO_SOURCE_OPTIONS } from '@/pmb/lib/labels'
 
-const INFO_SOURCES = [
-  ['website', 'Website kampus'], ['social_media', 'Media sosial'], ['school_visit', 'Kunjungan ke sekolah'], ['expo', 'Pameran pendidikan'],
-  ['friend_family', 'Teman / keluarga'], ['alumni', 'Alumni'], ['maukuliah', 'Portal MauKuliah'], ['search_engine', 'Mesin pencari'], ['other', 'Lainnya'],
-].map(([value, label]) => ({ value, label }))
+const INFO_SOURCES = INFO_SOURCE_OPTIONS
 
 const STEPS = ['Buat akun dan verifikasi email', 'Isi formulir dan unggah dokumen', 'Bayar biaya pendaftaran dan ikuti seleksi', 'Lihat hasil dan lakukan daftar ulang']
 

@@ -5,10 +5,13 @@ namespace Modules\Admission\Support;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Modules\Admission\Exceptions\DomainRuleException;
+use Modules\Admission\Exceptions\ScannerUnavailableException;
+use Modules\Admission\Outbox\OutboxRecorder;
 use Modules\FileManagement\Contracts\VirusScanner;
 use Modules\FileManagement\Enums\FileUploadStatus;
 use Modules\FileManagement\Models\FileUpload;
@@ -140,8 +143,15 @@ class PmbFileStorage
         ]));
 
         if ($scan) {
-            $clean = $this->scanner->scan($upload);
-            $upload->update(['status' => $clean ? FileUploadStatus::Clean : FileUploadStatus::Rejected]);
+            try {
+                $clean = $this->scanner->scan($upload);
+                $upload->update(['status' => $clean ? FileUploadStatus::Clean : FileUploadStatus::Rejected]);
+            } catch (ScannerUnavailableException $e) {
+                // Pemindai tidak tersedia ≠ bersih (audit temuan 11): berkas tetap `scanning` — tidak dapat
+                // diunduh/dipratinjau dan tidak dihitung lengkap — lalu dipindai ulang lewat outbox.
+                Log::warning('[pmb-scan] Pemindaian ditunda: '.$e->getMessage(), ['file_upload_id' => $upload->getKey()]);
+                app(OutboxRecorder::class)->record(OutboxRecorder::DOCUMENT_SCAN, $upload, ['file_upload_id' => $upload->getKey()], now()->addMinute());
+            }
         }
 
         return $upload->refresh();

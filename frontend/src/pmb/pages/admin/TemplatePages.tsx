@@ -51,7 +51,7 @@ const FIELD_FORM = (types: string[]): FieldDef[] => [
   { name: 'placeholder', label: 'Placeholder' },
   { name: 'is_required', label: 'Wajib', type: 'checkbox' },
   { name: 'validation', label: 'Validasi (JSON, mis. {"max": 100})', type: 'json' },
-  { name: 'visibility_rule', label: 'Aturan tampil (JSON, mis. {"field":"path_category","op":"eq","value":"kip_affirmation"})', type: 'json' },
+  { name: 'visibility_rule', label: 'Aturan tampil (JSON, mis. {"field":"path.category","op":"eq","value":"kip_affirmation"}). Kunci: nationality, gender, age, has_achievement, path.category, path.code, scholarship_interest, info_source, atau key field lain. Operator: eq, neq, in, not_in, gt, lt, filled; gabungkan dengan {"all":[...]} / {"any":[...]}', type: 'json' },
   { name: 'is_sensitive', label: 'Data sensitif (dienkripsi, tersamar)', type: 'checkbox' },
   { name: 'is_reportable', label: 'Muncul di laporan', type: 'checkbox' },
   { name: 'sort_order', label: 'Urutan', type: 'number' },

@@ -7,25 +7,30 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Admission\Enums\ContentType;
 use Modules\Admission\Exceptions\DomainRuleException;
+use Modules\Admission\Models\ApplicationAnswer;
 use Modules\Admission\Models\Content;
 use Modules\Admission\Models\PmbInvoice;
 use Modules\Admission\Models\ReRegistration;
+use Modules\Admission\Services\Application\ApplicationService;
 use Modules\Admission\Services\Configuration\ContentService;
+use Modules\Admission\Services\Configuration\FormTemplateService;
 use Modules\Admission\Services\ReRegistration\ReRegistrationService;
+use Modules\Admission\Support\CodeLabels;
 use Modules\Admission\Support\PmbFileStorage;
 use Modules\FileManagement\Models\FileUpload;
 
 /** Daftar ulang pendaftar (docs/pmb/11 §A.13, 07 §K, POR-09). */
 class ReRegistrationController extends ApplicantController
 {
-    public function __construct(private readonly ReRegistrationService $reRegistrations) {}
+    public function __construct(private readonly ReRegistrationService $reRegistrations, private readonly ApplicationService $applications, private readonly FormTemplateService $templates) {}
 
     public function show(Request $request, string $id): JsonResponse
     {
         $reRegistration = $this->reRegistration($request, $id);
         $checks = $reRegistration->status->isActive() || $reRegistration->status->value === 'enrolled' ? $this->reRegistrations->evaluateChecks($reRegistration) : [];
         $invoice = PmbInvoice::query()->where('application_id', $reRegistration->application_id)->where('type', 'initial_tuition')->whereNotIn('status', ['cancelled'])->with(['items', 'transactions.manualProof'])->latest()->first();
-        $profile = $reRegistration->application->account->profile;
+        $application = $reRegistration->application->load(['answers.field', 'formTemplate']);
+        $profile = $application->account->profile;
         $orientation = ContentService::activeVersion(ContentType::OrientationInfo);
 
         return ApiResponse::success([
@@ -44,7 +49,13 @@ class ReRegistrationController extends ApplicantController
                 ...array_intersect_key((array) ($profile?->pddikti_extra ?? []), array_flip(ReRegistrationService::PDDIKTI_EXTRA_FIELDS)),
                 'almamater_size' => $reRegistration->almamater_size,
             ],
+            'fields' => $application->formTemplate ? $this->templates->schema($application->formTemplate, 're_registration')['fields'] : [],
+            'answers' => $application->answers->filter(fn (ApplicationAnswer $a) => $a->field?->stage?->value === 're_registration')
+                ->mapWithKeys(fn (ApplicationAnswer $a) => [$a->field->key => $a->field->is_sensitive ? '••••' : ($a->value_json ?? $a->value_text)]),
+            'missing_fields' => $this->reRegistrations->missingStageFields($application),
+            'rule_context' => $this->applications->clientRuleContext($application),
             'revision_targets' => $reRegistration->revision_targets,
+            'revision_target_labels' => CodeLabels::revisionTargets($reRegistration->revision_targets),
             'declarations' => $this->academicTerms(),
             'conversion' => $reRegistration->application->conversion ? ['status' => $reRegistration->application->conversion->status->value, 'nim' => $reRegistration->application->conversion->nim] : null,
             'orientation' => $reRegistration->status->value === 'enrolled' ? $orientation?->only(['title', 'body']) : null,

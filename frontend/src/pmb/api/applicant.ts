@@ -1,5 +1,5 @@
 import { applicantClient, idempotencyKey } from '@/pmb/api/http'
-import type { ApplicantAccount, ApplicantDocument, ApplicationDetail, ApplicationSummary, CompletenessStep, Invoice, OpenWavePath, Paginated, PaymentChannel, Transaction } from '@/pmb/api/types'
+import type { ApplicantAccount, ApplicantDocument, ApplicationDetail, ApplicationSummary, CompletenessStep, FormFieldSchema, Invoice, OpenWavePath, Paginated, PaymentChannel, Transaction } from '@/pmb/api/types'
 
 async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
   return (await applicantClient.get<{ data: T }>(url, { params })).data.data
@@ -111,6 +111,12 @@ export interface ReRegistrationData {
   invoice: Invoice | null
   data: Record<string, string | boolean | null>
   revision_targets: { fields?: string[]; documents?: string[] } | null
+  revision_target_labels?: { fields: Array<{ key: string; label: string }>; documents: Array<{ code: string; label: string }> }
+  /** Field dinamis template tahap `re_registration`. */
+  fields?: FormFieldSchema[]
+  answers?: Record<string, unknown>
+  missing_fields?: Array<{ field: string; label: string; message: string }>
+  rule_context?: Record<string, unknown>
   declarations: Array<{ id: string; title: string; body: string; version: number }>
   conversion: { status: string; nim: string | null } | null
   orientation: { title: string; body: string } | null
@@ -274,6 +280,8 @@ export const pmbApplicant = {
     send<{ status: string; lock_version: number }>('put', `/applications/${applicationId}/re-registration/data`, { ...data, lock_version: lockVersion }),
   submitReRegistration: (applicationId: string, lockVersion: number) => send<{ status: string }>('post', `/applications/${applicationId}/re-registration/submit`, { lock_version: lockVersion }),
   registrationProof: (applicationId: string) => get<{ url: string }>(`/applications/${applicationId}/re-registration/proof`),
+  /** Bukti pendaftaran (PDF + QR verifikasi) setelah formulir dikirim. */
+  submissionProof: (applicationId: string) => get<{ url: string; generated_at: string | null; verification_url: string }>(`/applications/${applicationId}/submission-proof`),
 
   // One Atma Talent
   assessments: (applicationId: string) => get<{ assessments: AssessmentCatalogItem[] }>(`/applications/${applicationId}/assessments`),

@@ -4,6 +4,7 @@ namespace Modules\Admission\Console;
 
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Modules\Admission\Outbox\OutboxProcessor;
 use Modules\Admission\Services\Announcement\PublicationService;
 use Modules\Admission\Services\Assessment\AssessmentSessionService;
@@ -28,6 +29,12 @@ class PmbTickCommand extends Command
 
     protected $description = 'Menjalankan pekerjaan berkala PMB (tiap menit).';
 
+    /** Heartbeat untuk `pmb:readiness`: kapan terakhir berjalan & langkah yang gagal. */
+    public const HEARTBEAT_KEY = 'pmb:tick:heartbeat';
+
+    /** @var array<string, string> */
+    private array $errors = [];
+
     public function handle(TenantContext $tenant): int
     {
         $steps = [
@@ -36,6 +43,7 @@ class PmbTickCommand extends Command
             'konversi' => fn () => app(ConversionService::class)->processPending(50),
             'callback' => fn () => app(WebhookService::class)->retryPending(),
             'polling' => fn () => app(PaymentService::class)->pollPending(),
+            'pembatalan gateway' => fn () => app(PaymentService::class)->pollUnconfirmedCancellations(),
             'kedaluwarsa transaksi' => fn () => app(PaymentService::class)->expireOverdueTransactions(),
         ];
 
@@ -55,6 +63,8 @@ class PmbTickCommand extends Command
 
         $tenant->setUniversityId(null);
 
+        Cache::forever(self::HEARTBEAT_KEY, ['at' => now()->toIso8601String(), 'errors' => $this->errors]);
+
         return self::SUCCESS;
     }
 
@@ -65,6 +75,7 @@ class PmbTickCommand extends Command
             $this->line("{$label}: ".(is_scalar($result) ? $result : json_encode($result)));
         } catch (Throwable $e) {
             report($e);
+            $this->errors[$label] = mb_substr($e->getMessage(), 0, 300);
             $this->error("{$label}: {$e->getMessage()}");
         }
     }

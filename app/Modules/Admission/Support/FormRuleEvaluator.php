@@ -52,16 +52,33 @@ final class FormRuleEvaluator
         $actual = data_get($context, $field);
         $expected = $rule['value'] ?? null;
 
+        // Nilai larik (field multiselect): eq/neq = berisi/tidak berisi nilai;
+        // in/not_in = beririsan/tidak beririsan. Sebelumnya cast (string) pada
+        // larik memicu "Array to string conversion" (HTTP 500 di kelengkapan).
+        $actualValues = is_array($actual) ? array_map(self::str(...), array_values($actual)) : [self::str($actual)];
+        $expectedValues = array_map(self::str(...), array_values((array) $expected));
+
         return match ($rule['op'] ?? 'eq') {
-            'eq' => (string) $actual === (string) $expected,
-            'neq' => (string) $actual !== (string) $expected,
-            'in' => in_array((string) $actual, array_map('strval', (array) $expected), true),
-            'not_in' => ! in_array((string) $actual, array_map('strval', (array) $expected), true),
-            'gt' => is_numeric($actual) && (float) $actual > (float) $expected,
-            'lt' => is_numeric($actual) && (float) $actual < (float) $expected,
+            'eq' => is_array($actual) ? in_array(self::str($expected), $actualValues, true) : self::str($actual) === self::str($expected),
+            'neq' => is_array($actual) ? ! in_array(self::str($expected), $actualValues, true) : self::str($actual) !== self::str($expected),
+            'in' => array_intersect($actualValues, $expectedValues) !== [],
+            'not_in' => array_intersect($actualValues, $expectedValues) === [],
+            'gt' => is_numeric($actual) && (float) $actual > self::float($expected),
+            'lt' => is_numeric($actual) && (float) $actual < self::float($expected),
             'filled' => $actual !== null && $actual !== '' && $actual !== [] && $actual !== false,
             default => true,
         };
+    }
+
+    /** Cast string ala PHP untuk skalar; larik/objek dijadikan JSON agar tidak memicu peringatan. */
+    private static function str(mixed $value): string
+    {
+        return is_array($value) || is_object($value) ? (string) json_encode($value) : (string) $value;
+    }
+
+    private static function float(mixed $value): float
+    {
+        return is_array($value) || is_object($value) ? 0.0 : (float) $value;
     }
 
     /**

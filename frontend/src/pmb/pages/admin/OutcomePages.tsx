@@ -10,6 +10,7 @@ import { ReasonDialog } from '@/pmb/components/ReasonDialog'
 import { StatusBadge } from '@/pmb/components/StatusBadge'
 import { Tabs } from '@/pmb/components/Tabs'
 import { KeyValue } from '@/pmb/components/KeyValue'
+import { SearchPicker } from '@/pmb/components/SearchPicker'
 import { AdminPage, Can, P, options, useLookups } from '@/pmb/components/admin'
 import { usePermission } from '@/hooks/usePermission'
 import { Card } from '@/components/ui/Card'
@@ -18,6 +19,8 @@ import { Badge } from '@/components/ui/Badge'
 import { Alert } from '@/components/ui/Alert'
 import { Select } from '@/components/ui/Select'
 import { DataTable } from '@/components/ui/DataTable'
+import { Modal } from '@/components/ui/Modal'
+import { Textarea } from '@/components/ui/Textarea'
 import { dateTime, money } from '@/pmb/lib/format'
 import { DECISION_LABELS, statusLabel } from '@/pmb/lib/labels'
 import { PMB, to } from '@/pmb/routes'
@@ -148,22 +151,79 @@ function ChangesTab() {
           { header: 'Status', cell: (r) => <span><StatusBadge status={r.status} />{r.result_note && <span className="block text-xs text-ink-tertiary">{r.result_note}</span>}</span> },
           { header: '', cell: (r) => r.approval && <Link className="text-sm text-primary" to={`/persetujuan/${r.approval.id}`}>Persetujuan</Link> },
         ]} />
-      <FormDialog open={requesting} title="Ajukan koreksi hasil (setelah terbit)" description="Tanpa usulan → dibuat run koreksi untuk aplikasi tersebut. Dengan usulan → diterapkan langsung setelah disetujui. Pendaftar diberi tahu." fields={[
-        { name: 'application_ids', label: 'ID aplikasi (pisahkan dengan koma)', type: 'textarea', required: true },
-        { name: 'proposed', label: 'Usulan (JSON opsional: {"<id aplikasi>": {"decision":"accepted","quota_id":"..."}})', type: 'json' },
-        { name: 'reason', label: 'Alasan', type: 'textarea', required: true },
-        { name: 'evidence', label: 'Bukti (opsional)', type: 'file', maxSizeKb: 5120 },
-      ]} onClose={() => setRequesting(false)} onSubmit={async (v) => {
-        const form = new FormData()
-        String(v.application_ids).split(/[\s,]+/).filter(Boolean).forEach((x) => form.append('application_ids[]', x))
-        form.append('reason', String(v.reason))
-        if (v.proposed && typeof v.proposed === 'object') Object.entries(v.proposed as Record<string, { decision: string; quota_id?: string }>).forEach(([appId, p]) => { form.append(`proposed[${appId}][decision]`, p.decision); if (p.quota_id) form.append(`proposed[${appId}][quota_id]`, p.quota_id) })
-        if (v.evidence instanceof File) form.append('evidence', v.evidence)
-        await adminClient.post('/pmb/admin/result-corrections', form)
-        setReload(reload + 1)
-      }} />
+      <CorrectionDialog open={requesting} onClose={() => setRequesting(false)} onDone={() => setReload(reload + 1)} />
     </>
   )
+}
+
+/** Data daftar ulang yang dapat diminta perbaikan (label sama dengan CodeLabels::FIELDS di backend). */
+interface CorrectionCandidate { application_id: string; registration_number: string | null; name: string | null; decision: string; program: string | null; study_system: string | null; quota_id: string | null; quota_options: Array<{ id: string; label: string }> }
+type CorrectionPick = CorrectionCandidate & { proposed: string; proposedQuota: string }
+
+/**
+ * B11: koreksi hasil tanpa menyalin ID. Mode "run koreksi" menghitung ulang
+ * aplikasi terpilih; mode "tetapkan langsung" wajib berisi usulan untuk setiap
+ * aplikasi (server hanya menerapkan aplikasi yang memiliki usulan).
+ */
+function CorrectionDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
+  const [picked, setPicked] = useState<CorrectionPick[]>([])
+  const [mode, setMode] = useState<'run' | 'direct'>('run')
+  const [reason, setReason] = useState('')
+  const [evidence, setEvidence] = useState<File | null>(null)
+  const action = useAction()
+  const close = () => { setPicked([]); setReason(''); setEvidence(null); setMode('run'); action.clear(); onClose() }
+  const update = (id: string, patch: Partial<CorrectionPick>) => setPicked(picked.map((p) => (p.application_id === id ? { ...p, ...patch } : p)))
+  const directIncomplete = mode === 'direct' && picked.some((p) => !p.proposed || (p.proposed === 'accepted' && !p.proposedQuota))
+  const submit = () => action.run(async () => {
+    const form = new FormData()
+    picked.forEach((p) => form.append('application_ids[]', p.application_id))
+    form.append('reason', reason)
+    if (mode === 'direct') picked.forEach((p) => { form.append(`proposed[${p.application_id}][decision]`, p.proposed); if (p.proposed === 'accepted') form.append(`proposed[${p.application_id}][quota_id]`, p.proposedQuota) })
+    if (evidence) form.append('evidence', evidence)
+    await adminClient.post('/pmb/admin/result-corrections', form)
+
+    return true
+  }, 'Koreksi hasil diajukan untuk persetujuan.').then((ok) => { if (ok) { onDone(); close() } })
+
+  return (
+    <Modal open={open} onClose={close} title="Ajukan koreksi hasil (setelah terbit)" className="max-w-3xl">
+      <div className="flex flex-col gap-3">
+        <Feedback state={action} />
+        <p className="text-sm text-ink-secondary">Koreksi disahkan lewat menu Persetujuan; pendaftar diberi tahu setelah diterapkan.</p>
+        <SearchPicker<CorrectionCandidate> label="Cari pendaftar (nama / nomor pendaftaran)" placeholder="Ketik minimal sebagian nama atau nomor"
+          load={(search) => pmbAdmin.get<CorrectionCandidate[]>('result-corrections/candidates', { search })}
+          rowKey={(r) => r.application_id} isDisabled={(r) => picked.some((p) => p.application_id === r.application_id)}
+          emptyMessage="Tidak ada keputusan terbit yang cocok dalam cakupan Anda."
+          onPick={(r) => setPicked([...picked, { ...r, proposed: '', proposedQuota: r.quota_id ?? '' }])}
+          render={(r) => <span><span className="font-medium">{r.name ?? '—'}</span> · {r.registration_number ?? '—'}<span className="block text-xs text-ink-tertiary">{DECISION_LABELS[r.decision] ?? r.decision}{r.program ? ` · ${r.program}` : ''}</span></span>} />
+        <Select label="Cara koreksi" value={mode} onChange={(e) => setMode(e.target.value as 'run' | 'direct')} options={[{ value: 'run', label: 'Hitung ulang lewat run koreksi' }, { value: 'direct', label: 'Tetapkan keputusan langsung' }]} />
+        {picked.length > 0 && (
+          <DataTable rowKey={(p) => p.application_id} data={picked} columns={[
+            { header: 'Pendaftar', cell: (p) => <span>{p.name}<span className="block text-xs text-ink-tertiary">{p.registration_number}</span></span> },
+            { header: 'Saat ini', cell: (p) => `${DECISION_LABELS[p.decision] ?? p.decision}${p.program ? ` · ${p.program}` : ''}` },
+            ...(mode === 'direct' ? [
+              { header: 'Usulan', cell: (p: CorrectionPick) => <Select aria-label="Usulan keputusan" value={p.proposed} placeholder="Pilih" onChange={(e) => update(p.application_id, { proposed: e.target.value })} options={['accepted', 'waitlisted', 'rejected', 'withdrawn'].map((v) => ({ value: v, label: DECISION_LABELS[v] ?? v }))} /> },
+              { header: 'Kuota tujuan', cell: (p: CorrectionPick) => (p.proposed === 'accepted' ? <Select aria-label="Kuota tujuan" value={p.proposedQuota} placeholder="Pilih kuota" onChange={(e) => update(p.application_id, { proposedQuota: e.target.value })} options={p.quota_options.map((q) => ({ value: q.id, label: q.label }))} /> : '—') },
+            ] : []),
+            { header: '', cell: (p) => <Button size="sm" variant="ghost" onClick={() => setPicked(picked.filter((x) => x.application_id !== p.application_id))}>Hapus</Button> },
+          ]} />
+        )}
+        <Textarea label="Alasan (min. 10 karakter)" value={reason} onChange={(e) => setReason(e.target.value)} />
+        <label className="flex flex-col gap-1 text-sm"><span className="font-medium">Bukti (opsional, JPG/PNG/PDF ≤ 5 MB)</span><input type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setEvidence(e.target.files?.[0] ?? null)} /></label>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={close}>Batal</Button>
+          <Button disabled={picked.length === 0 || reason.trim().length < 10 || directIncomplete} isLoading={action.busy} onClick={() => void submit()}>Ajukan</Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+const CONVERSION_STEPS = ['student_created', 'finance_posted', 'documents_linked', 'scholarship_forwarded']
+
+const RE_REG_FIELDS: Record<string, string> = {
+  religion: 'Agama', mother_name: 'Nama ibu kandung', nationality: 'Kewarganegaraan', address_line: 'Alamat', village: 'Kelurahan/desa', district: 'Kecamatan',
+  city: 'Kota/kabupaten', province: 'Provinsi', region_code: 'Kode wilayah', residence_type: 'Jenis tinggal', transportation: 'Alat transportasi',
 }
 
 const CHECK_LABELS: Record<string, string> = {
@@ -215,13 +275,13 @@ function ConversionsTab() {
 
   return (
     <>
-      <AdminList<{ id: string; status: string; nim: string | null; application_id: string; registration_number: string | null; name: string | null; attempts: number; steps_completed: string[] | null; last_error_code: string | null; last_error_message: string | null; next_attempt_at: string | null; succeeded_at: string | null }>
+      <AdminList<{ id: string; status: string; nim: string | null; application_id: string; registration_number: string | null; name: string | null; attempts: number; steps_completed: string[] | null; steps_done?: number; steps_total?: number; last_error_code: string | null; last_error_message: string | null; next_attempt_at: string | null; succeeded_at: string | null }>
         path="conversions" reloadKey={reload} search={false} rowKey={(r) => r.id} itemLabel="konversi"
         filters={[{ name: 'status', label: 'Status', type: 'select', options: ['pending', 'processing', 'succeeded', 'failed', 'manual_intervention'].map((v) => ({ value: v, label: statusLabel(v) })) }]}
         columns={[
           { header: 'Pendaftar', cell: (r) => <Link className="text-primary" to={to(PMB.admin.application, { id: r.application_id })}>{r.name}<span className="block text-xs text-ink-tertiary">{r.registration_number}</span></Link> },
           { header: 'NIM', cell: (r) => <span className="font-mono">{r.nim ?? '—'}</span> },
-          { header: 'Langkah', cell: (r) => (r.steps_completed ?? []).length + '/4' },
+          { header: 'Langkah', cell: (r) => `${r.steps_done ?? (r.steps_completed ?? []).filter((s) => CONVERSION_STEPS.includes(s)).length}/${r.steps_total ?? CONVERSION_STEPS.length}` },
           { header: 'Percobaan', cell: (r) => r.attempts },
           { header: 'Galat terakhir', cell: (r) => (r.last_error_code ? <span className="whitespace-normal text-danger">{r.last_error_code}: {r.last_error_message}</span> : '—') },
           { header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
@@ -306,7 +366,7 @@ export function ReRegistrationDetailPage() {
       <FormDialog open={typeof dialog === 'object' && dialog !== null} title="Hasil pemeriksaan" fields={[{ name: 'status', label: 'Status', type: 'select', required: true, options: [{ value: 'passed', label: 'Lolos' }, { value: 'failed', label: 'Tidak lolos' }, { value: 'not_applicable', label: 'Tidak berlaku' }] }, { name: 'note', label: 'Catatan' }]} initial={{ status: 'passed' }} onClose={() => setDialog(null)} onSubmit={async (v) => { if (typeof dialog === 'object' && dialog) await pmbAdmin.post(`re-registrations/${id}/checks/${dialog.check}`, v); rr.reload() }} />
       <FormDialog open={dialog === 'revision'} title="Minta perbaikan daftar ulang" fields={[
         { name: 'documents', label: 'Dokumen', type: 'multiselect', options: d.documents.map((x) => ({ value: x.code ?? x.id, label: x.type ?? x.id })) },
-        { name: 'fields', label: 'Data', type: 'multiselect', options: ['religion', 'mother_name', 'nationality', 'address_line', 'village', 'district', 'city', 'province', 'region_code', 'residence_type', 'transportation'].map((f) => ({ value: f, label: f })) },
+        { name: 'fields', label: 'Data', type: 'multiselect', options: Object.entries(RE_REG_FIELDS).map(([value, label]) => ({ value, label })) },
         { name: 'note', label: 'Catatan', type: 'textarea', required: true },
       ]} onClose={() => setDialog(null)} onSubmit={async (v) => { await pmbAdmin.post(`re-registrations/${id}/request-revision`, { targets: { documents: v.documents, fields: v.fields }, note: v.note }); rr.reload() }} />
       <ReasonDialog open={dialog === 'extend'} title="Perpanjang batas daftar ulang" extraFields={[{ name: 'until', label: 'Batas baru', type: 'datetime', required: true }]} onClose={() => setDialog(null)} onConfirm={async (v) => { await pmbAdmin.post(`re-registrations/${id}/extend`, v); rr.reload() }} />

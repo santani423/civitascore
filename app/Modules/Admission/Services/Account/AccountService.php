@@ -740,6 +740,8 @@ class AccountService
             'data' => [],
             'channels' => ['sms'],
             'force_sms' => true,
+            // Kanal pilihan tenant (sms/whatsapp) diteruskan ke router pesan HP.
+            'phone_channel' => $channel,
         ]);
     }
 

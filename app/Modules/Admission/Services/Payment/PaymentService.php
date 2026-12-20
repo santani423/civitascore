@@ -85,8 +85,20 @@ class PaymentService
 
             $chargeAmount = $this->resolveAmount($invoice, $amount);
 
-            foreach (PaymentTransaction::query()->where('invoice_id', $invoice->getKey())->where('status', TransactionStatus::Pending->value)->get() as $pending) {
-                $this->cancelQuietly($pending, 'Diganti transaksi baru');
+            $open = PaymentTransaction::query()->where('invoice_id', $invoice->getKey())
+                ->whereIn('status', [TransactionStatus::Pending->value, TransactionStatus::Created->value])->get();
+
+            foreach ($open as $previous) {
+                if ($previous->status === TransactionStatus::Created) {
+                    // Permintaan serentak lain (klik ganda/dua tab) yang belum menjadi pending:
+                    // dibatalkan di sini; permintaan itu memeriksa ulang statusnya di bawah lock
+                    // sebelum menjadi pending (uji konkurensi MySQL, audit 18 Des 2026).
+                    $previous->forceFill(['status' => TransactionStatus::Cancelled, 'failure_reason' => 'Diganti transaksi baru'])->save();
+
+                    continue;
+                }
+
+                $this->cancelQuietly($previous, 'Diganti transaksi baru');
             }
 
             $uniqueCode = null;
@@ -121,6 +133,14 @@ class PaymentService
 
         if ($provider === 'manual') {
             return DB::transaction(function () use ($transaction, $expiresAt, $invoice, $actor): PaymentTransaction {
+                // Urutan lock sama dengan langkah pertama (tagihan → transaksi) agar tidak deadlock.
+                PmbInvoice::query()->whereKey($invoice->getKey())->lockForUpdate()->first();
+                $transaction = PaymentTransaction::query()->whereKey($transaction->getKey())->lockForUpdate()->firstOrFail();
+
+                if ($transaction->status !== TransactionStatus::Created) {
+                    return $transaction; // kalah berlomba: sudah diganti transaksi yang lebih baru
+                }
+
                 $transaction->forceFill([
                     'status' => TransactionStatus::Pending,
                     'provider_reference' => 'MAN-'.$transaction->getKey(),
@@ -142,7 +162,18 @@ class PaymentService
             throw $e instanceof DomainRuleException ? $e : new GatewayUnavailable;
         }
 
-        return DB::transaction(function () use ($transaction, $result, $expiresAt, $invoice, $actor): PaymentTransaction {
+        $won = DB::transaction(function () use ($transaction, $result, $expiresAt, $invoice, $actor): ?PaymentTransaction {
+            PmbInvoice::query()->whereKey($invoice->getKey())->lockForUpdate()->first();
+            $transaction = PaymentTransaction::query()->whereKey($transaction->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($transaction->status !== TransactionStatus::Created) {
+                // Diganti transaksi lain selama charge dibuat: simpan referensinya agar
+                // tagihan di gateway dibatalkan/dipantau (pollUnconfirmedCancellations).
+                $transaction->forceFill(['provider_reference' => $result->providerReference, 'next_recheck_at' => now()->addMinutes(5)])->save();
+
+                return null;
+            }
+
             $transaction->forceFill([
                 'status' => TransactionStatus::Pending,
                 'provider_reference' => $result->providerReference,
@@ -159,6 +190,20 @@ class PaymentService
 
             return $transaction->refresh();
         });
+
+        if ($won !== null) {
+            return $won;
+        }
+
+        try {
+            if ($this->gateways->gateway($provider)->cancel((string) $result->providerReference)) {
+                $transaction->forceFill(['next_recheck_at' => null])->save();
+            }
+        } catch (Throwable) {
+            // Tetap dipantau lewat pollUnconfirmedCancellations.
+        }
+
+        return $transaction->refresh();
     }
 
     /** FR-PAY-07: pendaftar membatalkan transaksi pending lalu memilih kanal lain. */
@@ -185,15 +230,23 @@ class PaymentService
             return;
         }
 
+        $confirmed = true;
+
         if (! in_array($transaction->provider, PaymentGatewayManager::OFFLINE_PROVIDERS, true) && $transaction->provider_reference && $this->gateways->has($transaction->provider)) {
-            // Pembatalan di gateway bila didukung; bila gagal tetap dicatat (SM-05 syarat cancelled).
+            // Pembatalan di gateway bila didukung. Bila gagal, transaksi tetap dibatalkan
+            // di sistem (SM-05) tetapi dipantau: tagihan di gateway masih bisa dibayar.
             try {
-                $this->gateways->gateway($transaction->provider)->cancel($transaction->provider_reference);
+                $confirmed = $this->gateways->gateway($transaction->provider)->cancel($transaction->provider_reference);
             } catch (Throwable) {
+                $confirmed = false;
             }
         }
 
-        $transaction->forceFill(['status' => TransactionStatus::Cancelled, 'failure_reason' => $reason])->save();
+        $transaction->forceFill([
+            'status' => TransactionStatus::Cancelled,
+            'failure_reason' => $confirmed ? $reason : $reason.' — pembatalan di gateway belum terkonfirmasi',
+            'next_recheck_at' => $confirmed ? null : now()->addMinutes(5),
+        ])->save();
         $this->invoices->revertPending($transaction->invoice);
     }
 
@@ -527,6 +580,75 @@ class PaymentService
         }
 
         return $count;
+    }
+
+    /**
+     * Transaksi online yang dibatalkan di sistem tetapi pembatalannya di gateway
+     * gagal: tanyakan statusnya. Bila ternyata dibayar → antrean rekonsiliasi
+     * pembayaran terlambat (tidak otomatis melunasi tagihan); bila masih terbuka
+     * → coba batalkan lagi. Dihentikan setelah 30 hari.
+     */
+    public function pollUnconfirmedCancellations(): int
+    {
+        $count = 0;
+        $transactions = PaymentTransaction::query()->withoutGlobalScopes()
+            ->whereIn('status', [TransactionStatus::Cancelled->value, TransactionStatus::Expired->value, TransactionStatus::Failed->value])
+            ->whereNotIn('provider', PaymentGatewayManager::OFFLINE_PROVIDERS)
+            ->whereNotNull('next_recheck_at')->where('next_recheck_at', '<=', now())
+            ->limit(200)->get();
+
+        foreach ($transactions as $transaction) {
+            app(TenantContext::class)->setUniversityId((string) $transaction->university_id);
+
+            if ($transaction->created_at?->lt(now()->subDays(30)) || ! $this->gateways->has($transaction->provider)) {
+                $transaction->forceFill(['next_recheck_at' => null])->save();
+
+                continue;
+            }
+
+            try {
+                $status = $this->gateways->gateway($transaction->provider)->getStatus((string) $transaction->provider_reference);
+
+                if ($status->status === GatewayStatus::SUCCESS) {
+                    app(ReconciliationService::class)->flagLatePayment($transaction, $status, 'polling');
+                    $transaction->forceFill(['next_recheck_at' => null])->save();
+                } elseif ($status->status === GatewayStatus::PENDING) {
+                    $cancelled = $this->gateways->gateway($transaction->provider)->cancel((string) $transaction->provider_reference);
+                    $transaction->forceFill(['next_recheck_at' => $cancelled ? null : now()->addMinutes(15)])->save();
+                } else {
+                    $transaction->forceFill(['next_recheck_at' => null])->save();
+                }
+
+                $count++;
+            } catch (Throwable) {
+                $transaction->forceFill(['next_recheck_at' => now()->addMinutes(15)])->save();
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Mengakui pembayaran yang masuk pada transaksi tertutup (dipanggil hanya dari
+     * resolusi rekonsiliasi): transaksi → success dengan kuitansi, lalu diterapkan
+     * ke tagihan lewat jalur normal (tagihan expired/cancelled → BR-18).
+     */
+    public function acknowledgeLatePayment(PaymentTransaction $transaction, ?string $paidAt, Actor $actor): PaymentTransaction
+    {
+        return DB::transaction(function () use ($transaction, $paidAt, $actor): PaymentTransaction {
+            $transaction = PaymentTransaction::query()->whereKey($transaction->getKey())->lockForUpdate()->firstOrFail();
+            StateTransition::assert($transaction->status, TransactionStatus::Success, 'transaksi');
+
+            $transaction->forceFill([
+                'status' => TransactionStatus::Success,
+                'paid_at' => $paidAt ? CarbonImmutable::parse($paidAt, 'Asia/Jakarta') : now(),
+                'receipt_number' => $this->nextReceiptNumber($transaction),
+                'next_recheck_at' => null,
+            ])->save();
+            $this->invoices->applySuccessfulPayment($transaction, $actor);
+
+            return $transaction->refresh();
+        });
     }
 
     private function resolveAmount(PmbInvoice $invoice, ?string $amount): string

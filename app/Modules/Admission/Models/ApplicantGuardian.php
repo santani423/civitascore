@@ -34,7 +34,7 @@ class ApplicantGuardian extends PmbModel
     {
         return [
             'nik' => 'encrypted',
-            'birth_date' => 'date',
+            'birth_date' => 'date:Y-m-d', // tanggal kalender: tanpa jam & zona waktu (bug B2)
             'is_deceased' => 'boolean',
         ];
     }

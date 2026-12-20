@@ -380,7 +380,7 @@ Template menentukan **isian yang diminta** dari pendaftar pada jalur tertentu. T
 | Opsi | JSON, contoh `[{"value":"S","label":"S"},{"value":"M","label":"M"}]` |
 | Bantuan, Placeholder, Wajib | Teks bantu dan kewajiban |
 | Validasi | JSON: `min`, `max`, `min_length`, `max_length`, `regex`, `before`, `after` |
-| Aturan tampil | JSON, contoh `{"field":"path_category","op":"eq","value":"kip_affirmation"}` |
+| Aturan tampil | JSON, contoh `{"field":"path.category","op":"eq","value":"kip_affirmation"}` (kunci lain: `nationality`, `gender`, `age`, `has_achievement`, `path.code`, `scholarship_interest`, `info_source`, atau key field lain; operator `eq`, `neq`, `in`, `not_in`, `gt`, `lt`, `filled`; gabungkan dengan `{"all":[...]}`/`{"any":[...]}`) |
 | Data sensitif, Muncul di laporan, Urutan | Enkripsi & masking, ketersediaan di laporan, urutan tampil |
 
 4. Klik **Pratinjau skema** untuk melihat struktur formulir (JSON) yang diterima portal.

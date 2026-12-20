@@ -31,7 +31,6 @@ use Modules\Admission\Exceptions\InvalidTransitionException;
 use Modules\Admission\Models\AdmissionDecision;
 use Modules\Admission\Models\ApplicantProfile;
 use Modules\Admission\Models\Application;
-use Modules\Admission\Models\ApplicationAnswer;
 use Modules\Admission\Models\ApplicationDocument;
 use Modules\Admission\Models\ChangeRequest;
 use Modules\Admission\Models\DocumentRequirement;
@@ -197,14 +196,24 @@ class ReRegistrationService
                 $reRegistration->forceFill(['almamater_size' => $data['almamater_size']]);
             }
 
-            foreach ((array) ($data['answers'] ?? []) as $key => $value) {
-                $field = FormField::query()->where('form_template_id', $application->form_template_id)->where('stage', 're_registration')->where('key', $key)->first();
+            $answers = (array) ($data['answers'] ?? []);
 
-                if ($field !== null) {
-                    ApplicationAnswer::query()->updateOrCreate(
-                        ['application_id' => $application->getKey(), 'form_field_id' => $field->getKey()],
-                        ['university_id' => $application->university_id, 'value_text' => is_array($value) ? null : (string) $value, 'value_json' => is_array($value) ? $value : null],
-                    );
+            if ($answers !== []) {
+                // Sebelumnya jawaban tahap daftar ulang disimpan apa adanya: tanpa
+                // validasi tipe/opsi dan field sensitif tidak dienkripsi. Kini
+                // memakai jalur yang sama dengan formulir pendaftaran.
+                $applications = app(ApplicationService::class);
+                $fields = FormField::query()->where('form_template_id', $application->form_template_id)->where('stage', 're_registration')->get()->keyBy('key');
+
+                foreach ($answers as $key => $value) {
+                    $field = $fields->get($key);
+
+                    if ($field === null || ($field->is_sensitive && $value === '••••')) {
+                        continue;
+                    }
+
+                    $applications->validateAnswer($field, $value, partial: true);
+                    $applications->storeAnswer($application, $field, $value);
                 }
             }
 
@@ -274,6 +283,10 @@ class ReRegistrationService
 
         if ($uploaded !== CheckStatus::Passed) {
             $unmet[] = 'FINAL_DOCUMENTS_UPLOADED';
+        }
+
+        if ($this->missingStageFields($application) !== []) {
+            $unmet[] = 'ADDITIONAL_FIELDS_COMPLETE';
         }
 
         if ($unmet !== []) {
@@ -630,6 +643,20 @@ class ReRegistrationService
         }
 
         return $missing === [] ? [CheckStatus::Passed, null] : [CheckStatus::Pending, 'Belum lengkap: '.implode(', ', $missing)];
+    }
+
+    /**
+     * Field dinamis tahap daftar ulang yang wajib, tampil, dan belum diisi.
+     *
+     * @return array<int, array{field: string, label: string, message: string}>
+     */
+    public function missingStageFields(Application $application): array
+    {
+        $applications = app(ApplicationService::class);
+        $application->unsetRelation('answers');
+
+        return $applications->unmetRequiredFields($application, 're_registration', $applications->ruleContext($application))
+            ->map(fn (FormField $f) => ['field' => $f->key, 'label' => $f->label, 'message' => "{$f->label} belum diisi."])->all();
     }
 
     /** @return array{0: CheckStatus, 1: ?string} */

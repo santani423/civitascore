@@ -13,6 +13,7 @@ use Modules\Admission\Models\Quota;
 use Modules\Admission\Services\Application\ApplicationService;
 use Modules\Admission\Services\Configuration\FormTemplateService;
 use Modules\Admission\Support\ApplicationStageResolver;
+use Modules\Admission\Support\CodeLabels;
 use Modules\Admission\Support\DocumentReasonCodes;
 use Modules\Admission\Support\PmbSettings;
 
@@ -51,6 +52,7 @@ class ApplicationController extends ApplicantController
             'schema' => $templates->schema($application->formTemplate),
             'editable_fields' => $this->applications->editableFields($application),
             'revision_targets' => $application->revision_targets,
+            'revision_target_labels' => CodeLabels::revisionTargets($application->revision_targets, $application->answers->mapWithKeys(fn (ApplicationAnswer $a) => [(string) $a->field?->key => (string) $a->field?->label])->all()),
             'revision_due_at' => $application->revision_due_at?->toIso8601String(),
             'primary_education_id' => $application->primary_education_id,
             'supporting' => $application->only(['info_source', 'info_source_detail', 'referral_code', 'kip_registration_number', 'kip_status', 'scholarship_interest', 'scholarship_program_code']) + ['kip_number_filled' => $application->kip_number !== null],
@@ -59,6 +61,7 @@ class ApplicationController extends ApplicantController
             'declarations' => $this->applications->activeDeclarations()->map->only(['id', 'title', 'body', 'version', 'slug'])->values(),
             'offered_choices' => $this->offeredChoices($application),
             'completeness' => $this->applications->completeness($application),
+            'rule_context' => $this->applications->clientRuleContext($application),
             'lock_version' => $application->lock_version,
         ]);
     }

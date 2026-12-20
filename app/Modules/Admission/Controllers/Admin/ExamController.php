@@ -27,6 +27,7 @@ use Modules\Admission\Services\Selection\ScoreService;
 use Modules\Admission\Support\PdfRenderer;
 use Modules\Admission\Support\PmbFileStorage;
 use Modules\Admission\Support\PmbPermission;
+use Modules\Admission\Support\TabularFile;
 use Modules\Tenancy\Models\University;
 
 /** Ujian: lokasi, jadwal, sesi, penempatan, presensi, nilai, CBT (FR-EXM, ADM-40..46). */
@@ -323,17 +324,44 @@ class ExamController extends AdminController
 
     public function cbtQuestions(ExamSchedule $examSchedule): JsonResponse
     {
-        return ApiResponse::success($examSchedule->cbtQuestions()->orderBy('sort_order')->get());
+        // Kunci jawaban disembunyikan di model (aman untuk peserta); hanya endpoint
+        // admin ber-izin pmb_exams.update yang menampilkannya (bug B3).
+        return ApiResponse::success($examSchedule->cbtQuestions()->orderBy('sort_order')->get()->each->makeVisible('correct_option'));
     }
 
     public function storeCbtQuestion(Request $request, ExamSchedule $examSchedule, CbtService $cbt): JsonResponse
     {
-        return ApiResponse::success($cbt->saveQuestion($examSchedule, null, $this->validateQuestion($request, true)), 'Soal ditambahkan.', status: 201);
+        return ApiResponse::success($cbt->saveQuestion($examSchedule, null, $this->validateQuestion($request, true))->makeVisible('correct_option'), 'Soal ditambahkan.', status: 201);
     }
 
     public function updateCbtQuestion(Request $request, CbtQuestion $cbtQuestion, CbtService $cbt): JsonResponse
     {
-        return ApiResponse::success($cbt->saveQuestion($cbtQuestion->schedule, $cbtQuestion, $this->validateQuestion($request, false)), 'Soal diperbarui.');
+        return ApiResponse::success($cbt->saveQuestion($cbtQuestion->schedule, $cbtQuestion, $this->validateQuestion($request, false))->makeVisible('correct_option'), 'Soal diperbarui.');
+    }
+
+    public function importCbtQuestions(Request $request, ExamSchedule $examSchedule, CbtService $cbt): JsonResponse
+    {
+        $request->validate(['file' => ['required', 'file', 'max:5120', 'extensions:csv,xlsx'], 'replace' => ['sometimes', 'boolean']]);
+        $result = $cbt->importQuestions($examSchedule, TabularFile::rows($request->file('file'), 500), $request->boolean('replace'));
+
+        return ApiResponse::success($result, "{$result['imported']} soal diimpor.");
+    }
+
+    /** Jadwal CBT lain yang memiliki soal — sumber "bank soal" untuk disalin. */
+    public function cbtQuestionSources(ExamSchedule $examSchedule): JsonResponse
+    {
+        return ApiResponse::success(ExamSchedule::query()->where('mode', ExamMode::Cbt->value)->whereKeyNot($examSchedule->getKey())
+            ->withCount('cbtQuestions')->orderByDesc('exam_date')->get()
+            ->filter(fn (ExamSchedule $s) => $s->cbt_questions_count > 0)
+            ->map(fn (ExamSchedule $s) => ['id' => $s->getKey(), 'title' => $s->title, 'exam_date' => $s->exam_date?->toDateString(), 'questions_count' => $s->cbt_questions_count])
+            ->values()->all());
+    }
+
+    public function copyCbtQuestions(ExamSchedule $examSchedule, ExamSchedule $source, CbtService $cbt): JsonResponse
+    {
+        $count = $cbt->copyQuestions($examSchedule, $source);
+
+        return ApiResponse::success(['imported' => $count], "{$count} soal disalin dari {$source->title}.");
     }
 
     public function destroyCbtQuestion(CbtQuestion $cbtQuestion, CbtService $cbt): JsonResponse

@@ -198,15 +198,25 @@ class DecisionService
     {
         $applications = Application::query()->whereIn('id', $applicationIds)->get();
 
-        if ($applications->isEmpty() || $applications->contains(fn ($a) => ! $a->currentDecision()->published()->exists())) {
+        if ($applications->isEmpty() || $applications->count() !== count(array_unique($applicationIds)) || $applications->contains(fn ($a) => ! $a->currentDecision()->published()->exists())) {
             throw ValidationException::withMessages(['application_ids' => 'Koreksi hanya untuk keputusan yang sudah terbit.']);
         }
 
         foreach ($proposed as $applicationId => $item) {
             Decision::from($item['decision']);
+            $application = $applications->firstWhere('id', (string) $applicationId);
+
+            if ($application === null) {
+                throw ValidationException::withMessages(["proposed.{$applicationId}" => 'Usulan hanya untuk aplikasi yang diajukan koreksi.']);
+            }
 
             if ($item['decision'] === 'accepted' && empty($item['quota_id'])) {
                 throw ValidationException::withMessages(["proposed.{$applicationId}.quota_id" => 'Prodi tujuan wajib untuk keputusan diterima.']);
+            }
+
+            // Kuota harus milik periode & jalur aplikasi (sebelumnya kuota mana pun diterima).
+            if ($item['decision'] === 'accepted' && ! Quota::query()->whereKey($item['quota_id'])->where('period_id', $application->period_id)->where('admission_path_id', $application->admission_path_id)->exists()) {
+                throw ValidationException::withMessages(["proposed.{$applicationId}.quota_id" => 'Kuota tujuan tidak sesuai periode/jalur pendaftaran ini.']);
             }
         }
 

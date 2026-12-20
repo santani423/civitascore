@@ -325,6 +325,8 @@ class RolePermissionSeeder extends Seeder
         'pmb_assessment_results' => [PermissionAction::Read, PermissionAction::Update, PermissionAction::Publish],
         'pmb_assessment_sessions' => [PermissionAction::Read, PermissionAction::Reject],
         'pmb_assessment_audit_logs' => [PermissionAction::Read],
+        // Akun petugas PMB (buat, role & scope, status, reset akses) — anti-eskalasi di StaffAccountService.
+        'pmb_staff' => [PermissionAction::Read, PermissionAction::Update],
 
         // Modul KEU — Administrasi Keuangan Mahasiswa (app/Modules/Finance,
         // katalog lengkap Modules\Finance\Support\KeuPermission). `invoices`

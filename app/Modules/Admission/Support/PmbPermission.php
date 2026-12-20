@@ -145,6 +145,11 @@ final class PmbPermission
 
     public const ASSESSMENT_AUDIT_READ = 'pmb_assessment_audit_logs.read';
 
+    /** Akun petugas PMB (audit 4.6): lihat daftar & kelola (buat, role/scope, status, reset akses). */
+    public const STAFF_READ = 'pmb_staff.read';
+
+    public const STAFF_MANAGE = 'pmb_staff.update';
+
     /**
      * resource => actions, dipakai RolePermissionSeeder.
      *
@@ -178,6 +183,7 @@ final class PmbPermission
         'pmb_assessment_results' => ['read', 'update', 'publish'],
         'pmb_assessment_sessions' => ['read', 'reject'],
         'pmb_assessment_audit_logs' => ['read'],
+        'pmb_staff' => ['read', 'update'],
     ];
 
     /** @return array<int, string> */

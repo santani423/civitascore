@@ -41,3 +41,31 @@ export function statusVariant(status: string | null | undefined): BadgeVariant {
 export const DECISION_LABELS: Record<string, string> = { accepted: 'Diterima', waitlisted: 'Cadangan', rejected: 'Tidak diterima', withdrawn: 'Dibatalkan' }
 
 export const STAGE_STEPS = ['draft', 'awaiting_payment', 'submitted', 'verification', 'selection', 'result', 're_registration', 'enrolled']
+
+/**
+ * B6: deskripsi item cicilan dari server sudah memuat "(cicilan n)"; jangan
+ * ditambahkan lagi ("Uang Pangkal (cicilan 1) (cicilan 1)").
+ */
+export function installmentLabel(description: string, seq: number | null | undefined): string {
+  return seq && !/\(cicilan \d+\)/i.test(description) ? `${description} (cicilan ${seq})` : description
+}
+
+/**
+ * B8: kode sistem yang tampil di layar diterjemahkan. Kode yang tidak dikenal
+ * tetap ditampilkan apa adanya (lebih baik daripada kosong).
+ */
+const CODE_LABELS: Record<string, Record<string, string>> = {
+  gender: { male: 'Laki-laki', female: 'Perempuan' },
+  religion: { islam: 'Islam', kristen: 'Kristen', katolik: 'Katolik', hindu: 'Hindu', buddha: 'Buddha', konghucu: 'Konghucu', lainnya: 'Lainnya' },
+  info_source: { website: 'Website kampus', social_media: 'Media sosial', school_visit: 'Kunjungan ke sekolah', expo: 'Pameran pendidikan', friend_family: 'Teman / keluarga', alumni: 'Alumni', maukuliah: 'Portal MauKuliah', search_engine: 'Mesin pencari', other: 'Lainnya' },
+  fail_reason: { below_threshold: 'Di bawah ambang kelulusan', component_minimum: 'Nilai komponen di bawah minimum', absent: 'Tidak hadir', quota_full_no_waitlist: 'Kuota penuh, tanpa cadangan', disqualified: 'Didiskualifikasi', incomplete_scores: 'Nilai belum lengkap' },
+  duplicate_type: { identity_conflict: 'Konflik identitas', heuristic_match: 'Kemiripan data', identity_claim: 'Klaim identitas' },
+}
+
+export function codeLabel(group: keyof typeof CODE_LABELS | string, code: string | null | undefined): string {
+  if (code === null || code === undefined || code === '') return '—'
+
+  return CODE_LABELS[group]?.[code] ?? code
+}
+
+export const INFO_SOURCE_OPTIONS = Object.entries(CODE_LABELS.info_source).map(([value, label]) => ({ value, label }))

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, CheckCircle2, CircleAlert, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, CheckCircle2, CircleAlert, Download, Trash2 } from 'lucide-react'
 import { pmbApplicant } from '@/pmb/api/applicant'
-import type { ApplicationDetail, FormFieldSchema } from '@/pmb/api/types'
+import type { ApplicationDetail } from '@/pmb/api/types'
 import { useLoad } from '@/pmb/components/useLoad'
 import { Feedback, useAction } from '@/pmb/components/useAction'
 import { StatusBadge } from '@/pmb/components/StatusBadge'
@@ -11,16 +11,19 @@ import { DocumentsPanel } from '@/pmb/components/DocumentsPanel'
 import { InvoicePanel } from '@/pmb/components/InvoicePanel'
 import { ReasonDialog } from '@/pmb/components/ReasonDialog'
 import { RichText } from '@/pmb/components/Section'
+import { DynamicFieldSections } from '@/pmb/components/DynamicField'
+import { useAutosave } from '@/pmb/components/useAutosave'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
-import { Textarea } from '@/components/ui/Textarea'
 import { Checkbox } from '@/components/ui/Checkbox'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { dateTime, money } from '@/pmb/lib/format'
+import { INFO_SOURCE_OPTIONS } from '@/pmb/lib/labels'
+import { buildRuleContext, visibleFields } from '@/pmb/lib/formRules'
 import { PMB, to } from '@/pmb/routes'
 import { cn } from '@/utils/cn'
 
@@ -30,7 +33,7 @@ const STEP_LABELS: Record<Step, string> = {
   identity: 'Data diri', education: 'Pendidikan', choices: 'Pilihan prodi', supporting: 'Data pendukung', documents: 'Dokumen', payment: 'Pembayaran', declarations: 'Pernyataan & kirim',
 }
 
-const INFO_SOURCES = [['website', 'Website kampus'], ['social_media', 'Media sosial'], ['school_visit', 'Kunjungan ke sekolah'], ['expo', 'Pameran pendidikan'], ['friend_family', 'Teman / keluarga'], ['alumni', 'Alumni'], ['maukuliah', 'Portal MauKuliah'], ['search_engine', 'Mesin pencari'], ['other', 'Lainnya']].map(([value, label]) => ({ value, label }))
+const INFO_SOURCES = INFO_SOURCE_OPTIONS
 
 /** POR-04 Formulir wizard (+ POR-05 dokumen, POR-06 pembayaran). */
 export function ApplicationPage() {
@@ -50,6 +53,9 @@ export function ApplicationPage() {
   const completeness = Object.fromEntries(a.completeness.steps.map((s) => [s.key, s]))
   const reload = () => app.reload()
   const revisionNotes = (notes.data?.notes ?? []).filter((n) => n.context === 'verification')
+  // B8: tampilkan nama dokumen/field dari server, bukan kode (`PHOTO`, `full_name`).
+  const revisionDocs = a.revision_target_labels?.documents.map((d) => d.label) ?? a.revision_targets?.documents ?? []
+  const revisionFields = a.revision_target_labels?.fields.map((f) => f.label) ?? a.revision_targets?.fields ?? []
 
   return (
     <div className="flex flex-col gap-5">
@@ -60,6 +66,7 @@ export function ApplicationPage() {
         actions={
           <div className="flex flex-wrap gap-2">
             {a.form_status === 'draft' && <Button variant="ghost" leftIcon={<Trash2 className="size-4" />} onClick={() => window.confirm('Hapus draf pendaftaran ini?') && action.run(() => pmbApplicant.discard(id)).then((r) => r !== undefined && navigate(PMB.portal.home))}>Hapus draf</Button>}
+            {a.registration_number && a.form_status !== 'draft' && <Button variant="outline" leftIcon={<Download className="size-4" />} isLoading={action.busy} onClick={() => action.run(async () => { window.open((await pmbApplicant.submissionProof(id)).url, '_blank', 'noopener') })}>Bukti pendaftaran</Button>}
             {['submitted', 'revision_requested', 'locked'].includes(a.form_status) && !a.has_published_result && <Button variant="outline" onClick={() => setWithdrawing(true)}>Tarik pendaftaran</Button>}
           </div>
         }
@@ -69,8 +76,8 @@ export function ApplicationPage() {
       {a.form_status === 'revision_requested' && (
         <Alert variant="warning" title={`Perbaiki sebelum ${dateTime(a.revision_due_at)}`}>
           {revisionNotes.map((n, i) => <p key={i}>{n.body}</p>)}
-          {a.revision_targets?.documents && a.revision_targets.documents.length > 0 && <p className="mt-1">Dokumen: {a.revision_targets.documents.join(', ')}</p>}
-          {a.revision_targets?.fields && a.revision_targets.fields.length > 0 && <p>Data: {a.revision_targets.fields.join(', ')}</p>}
+          {revisionDocs.length > 0 && <p className="mt-1">Dokumen: {revisionDocs.join(', ')}</p>}
+          {revisionFields.length > 0 && <p>Data: {revisionFields.join(', ')}</p>}
           <p className="mt-1">Setelah diperbaiki, kirim ulang formulir pada langkah terakhir.</p>
         </Alert>
       )}
@@ -147,6 +154,11 @@ function ChoicesStep({ app, editable, onSaved }: { app: ApplicationDetail; edita
   )
 }
 
+/** Serialisasi isi langkah data pendukung untuk mendeteksi perubahan (simpan otomatis). */
+function formSignature(values: Record<string, unknown>, answers: Record<string, unknown>): string {
+  return JSON.stringify([values, answers])
+}
+
 function SupportingStep({ app, editable, onSaved }: { app: ApplicationDetail; editable: boolean; onSaved: () => void }) {
   const s = app.supporting as Record<string, unknown>
   const [values, setValues] = useState<Record<string, string | boolean>>({
@@ -157,20 +169,41 @@ function SupportingStep({ app, editable, onSaved }: { app: ApplicationDetail; ed
   const action = useAction()
   const category = app.path?.category
   const allowed = (name: string) => editable && (app.editable_fields === null || app.editable_fields.includes(name))
+  // Isi yang terakhir dikirim ke server: dasar untuk mengadopsi data server tanpa menimpa ketikan baru.
+  const sent = useRef({ values, answers: app.answers })
 
-  useEffect(() => setAnswers(app.answers), [app.answers])
+  const ruleContext = buildRuleContext(app.rule_context, { info_source: values.info_source === '' ? null : values.info_source, scholarship_interest: Boolean(values.scholarship_interest) }, answers)
 
-  const save = () => action.run(async () => {
+  const persist = async () => {
+    const snapshot = { values, answers }
     const data = Object.fromEntries(Object.entries(values).filter(([k, v]) => allowed(k) && !(k === 'kip_number' && v === '')).map(([k, v]) => [k, v === '' ? null : v]))
     const result = await pmbApplicant.saveSection(app.id, 'supporting', data, app.lock_version)
-    const fieldKeys = app.schema.fields.map((f) => f.key).filter(allowed)
+    // Hanya field yang sedang tampil yang dikirim; field tersembunyi tidak divalidasi/diwajibkan.
+    const fieldKeys = visibleFields(app.schema.fields, ruleContext).map((f) => f.key).filter(allowed)
 
     if (fieldKeys.length > 0) {
       await pmbApplicant.saveAnswers(app.id, Object.fromEntries(fieldKeys.filter((k) => answers[k] !== '••••').map((k) => [k, answers[k] ?? null])), result.lock_version)
     }
-  }, 'Data pendukung disimpan.').then(onSaved)
 
-  const sections = [...new Set(app.schema.fields.map((f) => f.section))]
+    sent.current = snapshot
+    onSaved()
+  }
+
+  const autosave = useAutosave({ enabled: editable, signature: formSignature(values, answers), save: persist })
+  const { markSaved } = autosave
+
+  useEffect(() => {
+    // Data server (mis. setelah simpan) hanya diadopsi bila pendaftar belum mengetik lagi sejak terkirim.
+    setAnswers((prev) => {
+      if (JSON.stringify(prev) !== JSON.stringify(sent.current.answers)) return prev
+      markSaved(formSignature(sent.current.values, app.answers))
+      sent.current = { ...sent.current, answers: app.answers }
+
+      return app.answers
+    })
+  }, [app.answers, markSaved])
+
+  const save = () => action.run(persist, 'Data pendukung disimpan.').then(() => markSaved(formSignature(values, answers)))
 
   return (
     <div className="flex flex-col gap-4">
@@ -189,43 +222,18 @@ function SupportingStep({ app, editable, onSaved }: { app: ApplicationDetail; ed
           <Checkbox label="Berminat mengikuti program beasiswa" disabled={!allowed('scholarship_interest')} checked={Boolean(values.scholarship_interest)} onChange={(e) => setValues({ ...values, scholarship_interest: e.target.checked })} />
         </div>
       </Card>
-      {sections.map((section) => (
-        <Card key={section} title={`Isian tambahan — ${section}`}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {app.schema.fields.filter((f) => f.section === section).map((f) => <DynamicField key={f.id} field={f} value={answers[f.key]} disabled={!allowed(f.key)} onChange={(v) => setAnswers({ ...answers, [f.key]: v })} />)}
-          </div>
-        </Card>
-      ))}
-      {editable && <div><Button onClick={save} isLoading={action.busy}>Simpan data pendukung</Button></div>}
+      <DynamicFieldSections fields={app.schema.fields} answers={answers} context={ruleContext} titlePrefix="Isian tambahan" isDisabled={(key) => !allowed(key)} onChange={(key, v) => setAnswers((prev) => ({ ...prev, [key]: v }))} />
+      {editable && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={save} isLoading={action.busy}>Simpan data pendukung</Button>
+          <span className="text-xs text-ink-secondary" aria-live="polite">
+            {autosave.status === 'saving' ? 'Menyimpan otomatis…' : autosave.status === 'saved' && autosave.savedAt ? `Tersimpan otomatis ${autosave.savedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}` : autosave.dirty ? 'Perubahan akan disimpan otomatis.' : ''}
+          </span>
+          {autosave.status === 'error' && <Alert variant="warning" className="w-full">Simpan otomatis gagal: {autosave.message}</Alert>}
+        </div>
+      )}
     </div>
   )
-}
-
-/** Field formulir dinamis (FR-CFG-08) sesuai tipe template. */
-function DynamicField({ field, value, disabled, onChange }: { field: FormFieldSchema; value: unknown; disabled: boolean; onChange: (v: unknown) => void }) {
-  const label = `${field.label}${field.is_required ? ' *' : ''}`
-  const options = field.options ?? []
-
-  switch (field.type) {
-    case 'textarea':
-      return <Textarea label={label} hint={field.help_text ?? undefined} disabled={disabled} value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
-    case 'select':
-    case 'radio':
-      return <Select label={label} hint={field.help_text ?? undefined} disabled={disabled} options={options} placeholder="Pilih" value={String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
-    case 'multiselect': {
-      const list = Array.isArray(value) ? (value as string[]) : []
-
-      return (
-        <fieldset className="sm:col-span-2"><legend className="mb-1 text-sm font-medium">{label}</legend>
-          <div className="grid grid-cols-2 gap-1">{options.map((o) => <Checkbox key={o.value} label={o.label} disabled={disabled} checked={list.includes(o.value)} onChange={(e) => onChange(e.target.checked ? [...list, o.value] : list.filter((x) => x !== o.value))} />)}</div>
-        </fieldset>
-      )
-    }
-    case 'checkbox':
-      return <Checkbox label={label} disabled={disabled} checked={value === true || value === '1' || value === 'true'} onChange={(e) => onChange(e.target.checked)} />
-    default:
-      return <Input label={label} hint={field.help_text ?? undefined} placeholder={field.placeholder ?? undefined} disabled={disabled} type={field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : field.type === 'email' ? 'email' : field.type === 'url' ? 'url' : 'text'} value={field.is_sensitive && value === '••••' ? '' : String(value ?? '')} onChange={(e) => onChange(e.target.value)} />
-  }
 }
 
 function PaymentStep({ app, onChanged }: { app: ApplicationDetail; onChanged: () => void }) {
@@ -250,7 +258,13 @@ function SubmitStep({ app, onSubmitted }: { app: ApplicationDetail; onSubmitted:
   const canSubmit = (app.form_status === 'draft' || app.form_status === 'revision_requested') && app.completeness.can_submit && agreed.length === app.declarations.length
 
   if (app.form_status !== 'draft' && app.form_status !== 'revision_requested') {
-    return <Card title="Formulir terkirim"><p className="text-sm text-ink-secondary">Formulir dikirim pada {dateTime(app.submitted_at)}. Nomor pendaftaran: <strong>{app.registration_number}</strong>.</p></Card>
+    return (
+      <Card title="Formulir terkirim">
+        <Feedback state={action} />
+        <p className="text-sm text-ink-secondary">Formulir dikirim pada {dateTime(app.submitted_at)}. Nomor pendaftaran: <strong>{app.registration_number}</strong>.</p>
+        {app.registration_number && <Button className="mt-3" variant="outline" leftIcon={<Download className="size-4" />} isLoading={action.busy} onClick={() => action.run(async () => { window.open((await pmbApplicant.submissionProof(app.id)).url, '_blank', 'noopener') })}>Unduh bukti pendaftaran (PDF)</Button>}
+      </Card>
+    )
   }
 
   return (

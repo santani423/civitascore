@@ -18,6 +18,12 @@ class PmbSmsChannel
             return;
         }
 
+        if ($this->gateway instanceof PhoneMessageRouter) {
+            $this->gateway->sendPreferring($notification->phoneChannel, $phone, $notification->toSms($notifiable));
+
+            return;
+        }
+
         $this->gateway->send($phone, $notification->toSms($notifiable));
     }
 }

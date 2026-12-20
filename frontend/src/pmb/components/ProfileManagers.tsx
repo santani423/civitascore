@@ -11,6 +11,7 @@ import { Select } from '@/components/ui/Select'
 import { Alert } from '@/components/ui/Alert'
 import { Badge } from '@/components/ui/Badge'
 import type { NormalizedApiError } from '@/services/api'
+import { useUnsavedChangesGuard } from '@/pmb/components/useAutosave'
 
 const opts = (pairs: Array<[string, string]>) => pairs.map(([value, label]) => ({ value, label }))
 
@@ -49,11 +50,18 @@ export function IdentityForm({ requirements, editable, onSave }: { requirements?
   useEffect(() => {
     if (!profile.data) return
     const start: Record<string, string> = {}
-    for (const f of IDENTITY_FIELDS) start[f.name] = profile.data[f.name] === null || profile.data[f.name] === undefined ? '' : String(profile.data[f.name])
+    for (const f of IDENTITY_FIELDS) {
+      const raw = profile.data[f.name]
+      // <input type="date"> hanya menerima YYYY-MM-DD; nilai ISO (mis. "2005-01-01T00:00:00Z") membuatnya kosong (bug B2).
+      start[f.name] = raw === null || raw === undefined ? '' : f.type === 'date' ? String(raw).slice(0, 10) : String(raw)
+    }
     if (!start.nationality) start.nationality = 'ID'
     setValues(start)
     setDirty({})
   }, [profile.data])
+
+  // Data diri tidak disimpan otomatis (NIK setengah ketik memicu cek duplikat); cukup cegah kehilangan perubahan.
+  useUnsavedChangesGuard(Object.values(dirty).some(Boolean))
 
   const locked = new Set(profile.data?.locked_fields ?? [])
   const canEdit = (name: string) => !locked.has(name) && (editable === undefined || editable === null || editable.includes(name))

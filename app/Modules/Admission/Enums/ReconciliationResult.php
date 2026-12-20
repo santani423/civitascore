@@ -9,6 +9,8 @@ enum ReconciliationResult: string
     case MissingInProvider = 'missing_in_provider';
     case AmountMismatch = 'amount_mismatch';
     case DuplicatePayment = 'duplicate_payment';
+    /** Gateway melaporkan lunas untuk transaksi yang sudah dibatalkan/kedaluwarsa/gagal. */
+    case LatePayment = 'late_payment';
 
     /** @return array<int, string> */
     public static function values(): array

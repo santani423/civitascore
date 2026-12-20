@@ -189,6 +189,8 @@ class ReRegistrationController extends AdminController
             'id' => $c->getKey(), 'status' => $c->status->value, 'nim' => $c->nim, 'application_id' => $c->application_id,
             'registration_number' => $c->application?->registration_number, 'name' => $c->application?->account?->name,
             'attempts' => $c->attempts, 'steps_completed' => $c->steps_completed,
+            // B7: pembilang hanya langkah baku; `user_linked` adalah sub-langkah opsional dari student_created.
+            'steps_done' => count(array_intersect(ConversionService::STEPS, (array) $c->steps_completed)), 'steps_total' => count(ConversionService::STEPS),
             'last_error_code' => $c->last_error_code, 'last_error_message' => $c->last_error_message,
             'next_attempt_at' => $c->next_attempt_at?->toIso8601String(), 'succeeded_at' => $c->succeeded_at?->toIso8601String(), 'created_at' => $c->created_at?->toIso8601String(),
         ];

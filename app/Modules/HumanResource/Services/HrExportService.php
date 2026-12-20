@@ -40,9 +40,10 @@ class HrExportService
             $writer = new Writer;
             $writer->openToFile('php://output');
 
-            $writer->addRow(Row::fromValuesWithStyle(
+            // API openspout 4.x (dikunci agar kompatibel PHP 8.3): Style mutable.
+            $writer->addRow(Row::fromValues(
                 array_column($report['columns'], 'label'),
-                (new Style)->withFontBold(true),
+                (new Style)->setFontBold(),
             ));
 
             foreach ($report['rows'] as $row) {
