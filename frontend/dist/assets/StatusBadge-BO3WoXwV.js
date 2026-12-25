@@ -1,1 +1,0 @@
-import{n as e}from"./index-BlSCYtsX.js";import{t}from"./Badge-D19J9uHn.js";import{a as n,o as r}from"./labels-C_8NwYTf.js";var i=e();function a({status:e,label:a}){return(0,i.jsx)(t,{variant:r(e),children:a??n(e)})}export{a as t};

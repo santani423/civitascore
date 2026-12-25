@@ -15,24 +15,24 @@ use Modules\Tenancy\Models\University;
 /**
  * Soal UAS (Ujian Akhir Semester) mata kuliah SFT 101 Concept of Information
  * System (Konsep Sistem Informasi) di Universitas Katolik Indonesia Atma Jaya
- * (kode UAJ), dosen Ir. Eugenius Kau Suni, S.T., M.T. Sumber satu-satunya:
- * "Soal UAS Konsep Sistem Informasi-rev1.pdf" — 40 soal pilihan ganda, semua
- * dengan 5 opsi (200 opsi):
+ * (kode UAJ), dosen Ir. Eugenius Kau Suni, S.T., M.T. Sumber: "Soal UAS
+ * Konsep Sistem Informasi-rev1" (.docx dan .pdf, isinya sama) — 40 soal
+ * pilihan ganda, semua dengan 5 opsi (200 opsi). Kunci jawaban SEMUA soal
+ * adalah opsi yang dicetak tebal di dokumen Word (ditetapkan pemilik soal
+ * pada 20 Des 2026); untuk soal 1–20 kunci itu sama dengan tabel "Kunci
+ * Jawaban" dokumen. Ke-40 soal disimpan terverifikasi
+ * (AnswerKeyStatus::Verified), jadi dapat langsung diterapkan ke ujian.
  *
- * - QUESTIONS (bagian utama, nomor 1–20): opsi A–E. "answer" adalah kunci
- *   resmi dari bagian "Kunci Jawaban" dokumen; soal disimpan terverifikasi.
+ * - QUESTIONS (bagian utama, nomor 1–20): opsi A–E.
  * - ADDITIONAL_QUESTIONS (bagian "Tambahan Soal", nomor 1–20 = soal 21–40):
- *   opsi a–e. Dokumen TIDAK memuat kunci resmi untuk bagian ini. "answer"
- *   adalah kunci KANDIDAT hasil analisis isi soal (sama dengan opsi yang
- *   dicetak tebal di dokumen), jadi soal disimpan dengan status
- *   AnswerKeyStatus::PendingVerification: tampil di Bank Soal, tetapi tidak
- *   dapat diterapkan ke ujian sampai dosen memverifikasi kuncinya.
+ *   opsi a–e.
  *
  * Teks disalin dari dokumen apa adanya, termasuk ejaan yang keliru (mis.
  * "Meningatkan", "Produden", "dab", "Thread of Substitutes") — perbaikan
- * diserahkan ke dosen. Yang dirapikan hanya tata letak: baris PDF digabung
- * menjadi satu kalimat ("multi-" di akhir baris + "vendor" = "multi-vendor"),
- * spasi ganda dan spasi di ujung dirapatkan. Opsi disimpan menurut urutannya
+ * diserahkan ke dosen. Yang dirapikan hanya tata letak: baris yang terpotong
+ * digabung menjadi satu kalimat ("multi-" + "vendor" = "multi-vendor"),
+ * karakter tak terlihat (zero-width space) dari Word dibuang, spasi ganda
+ * dan spasi di ujung dirapatkan. Opsi disimpan menurut urutannya
  * (order_index), jadi label dokumen yang keliru (tambahan 7: a, b, b, d, e;
  * 8: a, b, d, d, e; 9: a, b, c, d, d; 17: a, b, c, c, e) tampil sebagai A–E;
  * huruf "answer" mengikuti urutan itu. "topic" memakai kategori yang sudah
@@ -52,11 +52,7 @@ use Modules\Tenancy\Models\University;
  * kembar. Untuk soal yang sudah ada:
  * - Isi yang berasal dari dokumen disamakan dengan dokumen: teks soal, teks
  *   dan urutan opsi (opsi diganti seluruhnya bila berbeda), serta kunci
- *   resmi soal utama.
- * - Soal tambahan yang isinya berubah kembali ke kunci kandidat dan status
- *   perlu verifikasi (verifikasi lama berlaku untuk isi lama). Bila isinya
- *   sudah sama dengan dokumen, kunci dan status verifikasi dari dosen
- *   dipertahankan.
+ *   jawaban (is_correct pada opsi) dan status terverifikasi.
  * - Kategori, poin, dan mata kuliah (tidak ada di dokumen) tidak disentuh.
  * - Soal yang sudah sama dengan dokumen tidak ditulis ulang sama sekali.
  * Ujian yang sudah menerapkan soal ini tidak berubah: penerapan ke ujian
@@ -328,8 +324,8 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
 
     /**
      * Bagian "Tambahan Soal", dikunci nomor soal 1–20 (= soal 21–40);
-     * "options" berurutan (tampil A–E); "answer" = huruf kunci KANDIDAT —
-     * bukan kunci resmi, disimpan dengan status perlu verifikasi.
+     * "options" berurutan (tampil A–E); "answer" = huruf opsi yang dicetak
+     * tebal di dokumen Word (kunci resmi).
      *
      * @var array<int, array{topic: string, text: string, options: array<int, string>, answer: string}>
      */
@@ -394,7 +390,6 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             ],
             'answer' => 'A',
         ],
-        // Kandidat ambigu: C ("Mendukung Pengambilan Keputusan") juga dapat dibela.
         6 => [
             'topic' => 'Transaction Processing System',
             'text' => 'Apa manfaat Transaction Processing System (TPS) bagi organisasi?',
@@ -470,7 +465,6 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             ],
             'answer' => 'C',
         ],
-        // Kandidat ambigu: urutan A (sensor–aktuator) juga dipakai sebagian literatur.
         12 => [
             'topic' => 'Internet of Things',
             'text' => 'Berikut ini adalah tahapan dan cara kerja Internet of Things (IoT)',
@@ -544,7 +538,6 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             ],
             'answer' => 'A',
         ],
-        // Kandidat ambigu: A dan C juga berisi fitur HRIS, dan E ("Semua Benar") ikut menjadi pilihan.
         18 => [
             'topic' => 'Human Resource Information System',
             'text' => 'Pada suatu sistem informasi sumber daya manusia, fitur Utama yang sangat penting dan diperlukan adalah :',
@@ -557,7 +550,6 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             ],
             'answer' => 'B',
         ],
-        // Kandidat ambigu: D (Hyper Personalization) juga terkait rekomendasi produk.
         19 => [
             'topic' => 'Artificial Intelligence',
             'text' => 'Penggunaan model machine learning untuk memprediksi hasil analisis termasuk memdapatkan rekomendasi suatu produk termasuk',
@@ -618,19 +610,18 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
         $syncedAt = now();
 
         foreach (self::QUESTIONS as $number => $question) {
-            $this->sync($university, $course, self::sourceKey(self::SECTION_MAIN, $number), $question, true, $syncedAt);
+            $this->sync($university, $course, self::sourceKey(self::SECTION_MAIN, $number), $question, $syncedAt);
         }
 
         foreach (self::ADDITIONAL_QUESTIONS as $number => $question) {
-            $this->sync($university, $course, self::sourceKey(self::SECTION_ADDITIONAL, $number), $question, false, $syncedAt);
+            $this->sync($university, $course, self::sourceKey(self::SECTION_ADDITIONAL, $number), $question, $syncedAt);
         }
     }
 
     /**
      * @param  array{topic: string, text: string, options: array<int, string>, answer: string}  $question
-     * @param  bool  $officialKey  true = "answer" kunci resmi dokumen; false = kunci kandidat yang perlu diverifikasi dosen.
      */
-    private function sync(University $university, Course $course, string $sourceKey, array $question, bool $officialKey, CarbonImmutable $syncedAt): void
+    private function sync(University $university, Course $course, string $sourceKey, array $question, CarbonImmutable $syncedAt): void
     {
         $item = QuestionBankItem::query()
             ->where('university_id', $university->id)
@@ -647,7 +638,7 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
                 ->first();
 
         if ($item === null) {
-            $this->create($university, $course, $sourceKey, $question, $officialKey, $syncedAt);
+            $this->create($university, $course, $sourceKey, $question, $syncedAt);
 
             return;
         }
@@ -663,7 +654,7 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
         if ($optionsChanged) {
             $item->options()->delete();
             $this->createOptions($university, $item, $question);
-        } elseif ($officialKey) {
+        } else {
             $correctIndex = array_search($question['answer'], self::OPTION_LETTERS, true);
 
             foreach ($options->values() as $index => $option) {
@@ -676,11 +667,7 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             }
         }
 
-        if ($officialKey) {
-            $item->answer_key_status = AnswerKeyStatus::Verified;
-        } elseif ($textChanged || $optionsChanged) {
-            $item->answer_key_status = AnswerKeyStatus::PendingVerification;
-        }
+        $item->answer_key_status = AnswerKeyStatus::Verified;
 
         // updated_at hanya bergerak bila isi soal benar-benar berubah — bukan
         // saat soal lama sekadar diberi source_key atau sudah sama dengan dokumen.
@@ -695,7 +682,7 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
     /**
      * @param  array{topic: string, text: string, options: array<int, string>, answer: string}  $question
      */
-    private function create(University $university, Course $course, string $sourceKey, array $question, bool $officialKey, CarbonImmutable $syncedAt): void
+    private function create(University $university, Course $course, string $sourceKey, array $question, CarbonImmutable $syncedAt): void
     {
         $item = new QuestionBankItem([
             'university_id' => $university->id,
@@ -704,7 +691,7 @@ class AtmaJayaKonsepSistemInformasiUasSeeder extends Seeder
             'source_key' => $sourceKey,
             'question_text' => $question['text'],
             'points' => self::POINTS,
-            'answer_key_status' => $officialKey ? AnswerKeyStatus::Verified : AnswerKeyStatus::PendingVerification,
+            'answer_key_status' => AnswerKeyStatus::Verified,
         ]);
         $item->created_at = $syncedAt;
         $item->updated_at = $syncedAt;
