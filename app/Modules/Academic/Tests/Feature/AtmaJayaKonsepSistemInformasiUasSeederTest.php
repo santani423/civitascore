@@ -21,19 +21,16 @@ beforeEach(function (): void {
     Storage::fake(config('pmb.storage_disk', 'local'));
 });
 
-/** Kunci jawaban resmi dari bagian akhir dokumen sumber — sengaja ditulis ulang, bukan dibaca dari seeder. */
-const UAS_KSI_OFFICIAL_KEY = [
+/**
+ * Kunci jawaban resmi soal 1–40 = opsi yang dicetak tebal di "Soal UAS Konsep Sistem Informasi-rev1.docx"
+ * (tabel pembaruan kunci, 20 Des 2026); soal 1–20 juga sama dengan tabel "Kunci Jawaban" dokumen.
+ * Sengaja ditulis ulang di sini, bukan dibaca dari seeder.
+ */
+const UAS_KSI_KEY = [
     1 => 'B', 2 => 'C', 3 => 'B', 4 => 'C', 5 => 'B', 6 => 'C', 7 => 'B', 8 => 'E', 9 => 'B', 10 => 'C',
     11 => 'B', 12 => 'C', 13 => 'B', 14 => 'A', 15 => 'C', 16 => 'C', 17 => 'B', 18 => 'D', 19 => 'B', 20 => 'C',
-];
-
-/**
- * Kunci KANDIDAT "Tambahan Soal" (huruf menurut urutan opsi) — dokumen tidak memuat kunci resmi
- * untuk bagian ini; ditulis ulang di sini dari analisis isi soal, bukan dibaca dari seeder.
- */
-const UAS_KSI_ADDITIONAL_CANDIDATE_KEY = [
-    1 => 'A', 2 => 'B', 3 => 'D', 4 => 'D', 5 => 'A', 6 => 'B', 7 => 'B', 8 => 'D', 9 => 'A', 10 => 'B',
-    11 => 'C', 12 => 'B', 13 => 'A', 14 => 'A', 15 => 'C', 16 => 'C', 17 => 'A', 18 => 'B', 19 => 'A', 20 => 'A',
+    21 => 'A', 22 => 'B', 23 => 'D', 24 => 'D', 25 => 'A', 26 => 'B', 27 => 'B', 28 => 'D', 29 => 'A', 30 => 'B',
+    31 => 'C', 32 => 'B', 33 => 'A', 34 => 'A', 35 => 'C', 36 => 'C', 37 => 'A', 38 => 'B', 39 => 'A', 40 => 'A',
 ];
 
 /** Opsi kelima soal tambahan yang baru ada di rev1 (soal 21–40) — daftar dari instruksi pembaruan dokumen. */
@@ -74,6 +71,12 @@ function uasKsiAllTexts(): array
     return [...array_column(UasSeeder::QUESTIONS, 'text'), ...array_column(UasSeeder::ADDITIONAL_QUESTIONS, 'text')];
 }
 
+/** Kunci resmi satu soal; soal tambahan nomor n = soal 20 + n. */
+function uasKsiKey(string $section, int $number): string
+{
+    return UAS_KSI_KEY[$section === UasSeeder::SECTION_MAIN ? $number : 20 + $number];
+}
+
 function uasKsiItem(string $section, int $number): QuestionBankItem
 {
     return QuestionBankItem::query()->withoutGlobalScopes()->where('source_key', UasSeeder::sourceKey($section, $number))->sole();
@@ -94,6 +97,20 @@ function uasKsiCorrectLetters(QuestionBankItem $item): array
         ->pluck('order_index')->map(fn (int $index) => UasSeeder::OPTION_LETTERS[$index])->all();
 }
 
+/**
+ * Huruf kunci dari opsi di respons API (menurut order_index); tepat satu opsi yang benar.
+ *
+ * @param  array<int, array{is_correct: bool, order_index: int}>  $options
+ */
+function uasKsiKeyFromApiOptions(array $options): string
+{
+    $correct = array_values(array_filter($options, fn (array $option) => $option['is_correct'] === true));
+
+    expect($correct)->toHaveCount(1);
+
+    return UasSeeder::OPTION_LETTERS[$correct[0]['order_index']];
+}
+
 /** Seluruh isi bank soal mata kuliah: id soal => [updated_at, id opsi] — untuk membuktikan run ulang tidak menulis apa pun. */
 function uasKsiBankFingerprint(Course $course): array
 {
@@ -104,12 +121,14 @@ function uasKsiBankFingerprint(Course $course): array
         ]])->all();
 }
 
-test('source data has 40 questions with five options each: the official key for the 20 main ones, a candidate key for the 20 additional ones', function (): void {
+test('source data has 40 questions with five options each and the bold-marked key of rev1.docx for every one of them', function (): void {
     expect(array_keys(UasSeeder::QUESTIONS))->toBe(range(1, 20))
         ->and(array_keys(UasSeeder::ADDITIONAL_QUESTIONS))->toBe(range(1, 20))
         ->and(array_unique(uasKsiAllTexts()))->toHaveCount(40)
-        ->and(array_map(fn (array $question) => $question['answer'], UasSeeder::QUESTIONS))->toBe(UAS_KSI_OFFICIAL_KEY)
-        ->and(array_map(fn (array $question) => $question['answer'], UasSeeder::ADDITIONAL_QUESTIONS))->toBe(UAS_KSI_ADDITIONAL_CANDIDATE_KEY)
+        ->and(array_combine(range(1, 40), [
+            ...array_column(UasSeeder::QUESTIONS, 'answer'),
+            ...array_column(UasSeeder::ADDITIONAL_QUESTIONS, 'answer'),
+        ]))->toBe(UAS_KSI_KEY)
         ->and(array_map(fn (array $question) => $question['options'][4], UasSeeder::ADDITIONAL_QUESTIONS))->toBe(UAS_KSI_ADDITIONAL_OPTION_E);
 
     $optionCount = 0;
@@ -158,7 +177,7 @@ test('source data has 40 questions with five options each: the official key for 
         ->toBe('Jaringan benda fisik yang dilengkapi sensor, perangkat lunak, dan konektivitas, sehingga dapat mengumpulkan dan bertukar data lewat internet adalah');
 });
 
-test('DatabaseSeeder imports all 40 UAS questions with 200 options into the SFT 101 Bank Soal exactly once, the additional ones awaiting key verification', function (): void {
+test('DatabaseSeeder imports all 40 UAS questions with 200 options into the SFT 101 Bank Soal exactly once, each with its verified bold-marked key', function (): void {
     $this->seed(DatabaseSeeder::class);
 
     $course = uasKsiCourse();
@@ -166,14 +185,10 @@ test('DatabaseSeeder imports all 40 UAS questions with 200 options into the SFT 
 
     expect($course->name)->toBe('Konsep Sistem Informasi')
         ->and($items)->toHaveCount(40)
-        ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $items->pluck('id'))->count())->toBe(200);
+        ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $items->pluck('id'))->count())->toBe(200)
+        ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $items->pluck('id'))->where('is_correct', true)->count())->toBe(40);
 
-    $sections = [
-        [UasSeeder::SECTION_MAIN, UasSeeder::QUESTIONS, UAS_KSI_OFFICIAL_KEY, AnswerKeyStatus::Verified],
-        [UasSeeder::SECTION_ADDITIONAL, UasSeeder::ADDITIONAL_QUESTIONS, UAS_KSI_ADDITIONAL_CANDIDATE_KEY, AnswerKeyStatus::PendingVerification],
-    ];
-
-    foreach ($sections as [$section, $questions, $key, $status]) {
+    foreach ([UasSeeder::SECTION_MAIN => UasSeeder::QUESTIONS, UasSeeder::SECTION_ADDITIONAL => UasSeeder::ADDITIONAL_QUESTIONS] as $section => $questions) {
         foreach ($questions as $number => $question) {
             $item = $items->get($question['text']);
 
@@ -181,11 +196,11 @@ test('DatabaseSeeder imports all 40 UAS questions with 200 options into the SFT 
                 ->and($item->university_id)->toBe($course->university_id)
                 ->and($item->source_key)->toBe(UasSeeder::sourceKey($section, $number))
                 ->and($item->topic)->toBe($question['topic'])
-                ->and($item->answer_key_status)->toBe($status)
+                ->and($item->answer_key_status)->toBe(AnswerKeyStatus::Verified)
                 ->and((float) $item->points)->toBe(5.0)
                 ->and(uasKsiOptionTexts($item))->toBe($question['options'])
                 ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->where('question_bank_item_id', $item->id)->orderBy('order_index')->pluck('order_index')->all())->toBe([0, 1, 2, 3, 4])
-                ->and(uasKsiCorrectLetters($item))->toBe([$key[$number]]);
+                ->and(uasKsiCorrectLetters($item))->toBe([uasKsiKey($section, $number)]);
         }
     }
 
@@ -256,8 +271,9 @@ test('syncing the production state (20 questions from the first seeder, already 
         ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $items->pluck('id'))->count())->toBe(200)
         ->and($items->whereIn('id', $mainIds)->pluck('source_key')->sort()->values()->all())
         ->toBe(array_map(fn (int $n) => UasSeeder::sourceKey(UasSeeder::SECTION_MAIN, $n), range(1, 20)))
-        ->and($items->whereIn('id', $mainIds)->every(fn (QuestionBankItem $item) => $item->answer_key_status === AnswerKeyStatus::Verified))->toBeTrue()
-        ->and($items->whereNotIn('id', $mainIds)->every(fn (QuestionBankItem $item) => $item->answer_key_status === AnswerKeyStatus::PendingVerification))->toBeTrue()
+        ->and($items->every(fn (QuestionBankItem $item) => $item->answer_key_status === AnswerKeyStatus::Verified))->toBeTrue()
+        ->and(collect(range(1, 20))->map(fn (int $n) => uasKsiCorrectLetters(uasKsiItem(UasSeeder::SECTION_ADDITIONAL, $n))[0])->all())
+        ->toBe(array_slice(UAS_KSI_KEY, 20))
         // Kunci resmi dipulihkan; kategori dan poin pilihan dosen tetap.
         ->and(uasKsiCorrectLetters($drifted))->toBe(['B'])
         ->and($drifted->topic)->toBe('Basis Data')
@@ -269,16 +285,55 @@ test('syncing the production state (20 questions from the first seeder, already 
         ->and(ExamQuestion::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $mainIds)->count())->toBe(20);
 });
 
-test('syncing an earlier import of the additional questions (four options, from the previous document) replaces their options in place and asks for verification again', function (): void {
+test('syncing the import of the previous seeder version (additional questions awaiting key verification) verifies the bold-marked keys without rewriting the questions', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    // Keadaan setelah impor dokumen sebelumnya: soal tambahan hanya 4 opsi, soal 6
-    // masih "sistemda", dan soal 15 sudah diverifikasi dosen pada versi itu.
+    // Keadaan produksi setelah seeder versi sebelumnya (20 Des 2026): ke-40 soal sudah
+    // ada, soal tambahan berstatus perlu verifikasi. Di salah satunya dosen sempat
+    // memindahkan kunci ke C.
+    $course = uasKsiCourse();
+    $additional = collect(range(1, 20))->mapWithKeys(fn (int $n) => [$n => uasKsiItem(UasSeeder::SECTION_ADDITIONAL, $n)]);
+    QuestionBankItem::query()->withoutGlobalScopes()->whereIn('id', $additional->pluck('id'))->toBase()
+        ->update(['answer_key_status' => AnswerKeyStatus::PendingVerification->value]);
+    QuestionBankItemOption::query()->withoutGlobalScopes()->where('question_bank_item_id', $additional[6]->id)->update(['is_correct' => false]);
+    QuestionBankItemOption::query()->withoutGlobalScopes()->where('question_bank_item_id', $additional[6]->id)->where('order_index', 2)->update(['is_correct' => true]);
+
+    $itemIds = QuestionBankItem::query()->withoutGlobalScopes()->where('course_id', $course->id)->orderBy('id')->pluck('id')->all();
+    $optionIds = QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $itemIds)->orderBy('id')->pluck('id')->all();
+
+    $this->travel(5)->minutes();
+    (new UasSeeder)->run();
+
+    // Hanya status (dan kunci yang bergeser) yang berubah: soal dan opsinya tetap baris yang sama.
+    expect(QuestionBankItem::query()->withoutGlobalScopes()->where('course_id', $course->id)->orderBy('id')->pluck('id')->all())->toBe($itemIds)
+        ->and(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $itemIds)->orderBy('id')->pluck('id')->all())->toBe($optionIds);
+
+    foreach (UasSeeder::ADDITIONAL_QUESTIONS as $number => $question) {
+        $item = $additional[$number]->fresh();
+
+        expect($item->answer_key_status)->toBe(AnswerKeyStatus::Verified)
+            ->and(uasKsiOptionTexts($item))->toBe($question['options'])
+            ->and(uasKsiCorrectLetters($item))->toBe([UAS_KSI_KEY[20 + $number]]);
+    }
+
+    expect(uasKsiCorrectLetters($additional[6]))->toBe(['B']);
+
+    $fingerprint = uasKsiBankFingerprint($course);
+    $this->travel(5)->minutes();
+    (new UasSeeder)->run();
+
+    expect(uasKsiBankFingerprint($course))->toBe($fingerprint);
+});
+
+test('syncing an earlier import of the additional questions (four options, from the previous document) replaces their options in place with the bold-marked key', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    // Keadaan setelah impor dokumen sebelumnya: soal tambahan hanya 4 opsi dan soal 6
+    // masih "sistemda".
     $additional = collect(range(1, 20))->mapWithKeys(fn (int $n) => [$n => uasKsiItem(UasSeeder::SECTION_ADDITIONAL, $n)]);
     QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $additional->pluck('id'))->where('order_index', 4)->delete();
     QuestionBankItemOption::query()->withoutGlobalScopes()->where('question_bank_item_id', $additional[6]->id)->where('order_index', 3)
         ->update(['option_text' => 'Mengubah sistemda database']);
-    $additional[15]->forceFill(['answer_key_status' => AnswerKeyStatus::Verified])->save();
 
     expect(QuestionBankItemOption::query()->withoutGlobalScopes()->whereIn('question_bank_item_id', $additional->pluck('id'))->count())->toBe(80);
 
@@ -292,18 +347,18 @@ test('syncing an earlier import of the additional questions (four options, from 
 
         expect($item->id)->toBe($additional[$number]->id)
             ->and(uasKsiOptionTexts($item))->toBe($question['options'])
-            ->and(uasKsiCorrectLetters($item))->toBe([UAS_KSI_ADDITIONAL_CANDIDATE_KEY[$number]])
-            ->and($item->answer_key_status)->toBe(AnswerKeyStatus::PendingVerification);
+            ->and(uasKsiCorrectLetters($item))->toBe([UAS_KSI_KEY[20 + $number]])
+            ->and($item->answer_key_status)->toBe(AnswerKeyStatus::Verified);
     }
 });
 
-test('re-running the sync restores document content, keeps lecturer metadata and a key verified on the current content, and then writes nothing', function (): void {
+test('re-running the sync restores document content and the bold-marked keys, keeps lecturer metadata, and then writes nothing', function (): void {
     $this->seed(DatabaseSeeder::class);
 
     $course = uasKsiCourse();
     $main = uasKsiItem(UasSeeder::SECTION_MAIN, 3);
     $retyped = uasKsiItem(UasSeeder::SECTION_ADDITIONAL, 19);
-    $verified = uasKsiItem(UasSeeder::SECTION_ADDITIONAL, 6);
+    $rekeyed = uasKsiItem(UasSeeder::SECTION_ADDITIONAL, 6);
 
     // Seperti request dari halaman Bank Soal: tenant aktif = kampus soal itu.
     app(TenantContext::class)->setUniversityId($main->university_id);
@@ -317,29 +372,32 @@ test('re-running the sync restores document content, keeps lecturer metadata and
             ['option_text' => 'Record', 'is_correct' => true],
         ],
     ]);
-    $service->updateItem($retyped, ['question_text' => str_replace('memdapatkan', 'mendapatkan', UasSeeder::ADDITIONAL_QUESTIONS[19]['text']), 'answer_key_verified' => true]);
-    $service->updateItem($verified, [
+    $service->updateItem($retyped, ['question_text' => str_replace('memdapatkan', 'mendapatkan', UasSeeder::ADDITIONAL_QUESTIONS[19]['text']), 'answer_key_verified' => false]);
+    $service->updateItem($rekeyed, [
         'options' => array_map(fn (string $text, int $i) => ['option_text' => $text, 'is_correct' => $i === 2], UasSeeder::ADDITIONAL_QUESTIONS[6]['options'], range(0, 4)),
-        'answer_key_verified' => true,
     ]);
+
+    expect(uasKsiCorrectLetters($rekeyed))->toBe(['C']);
 
     (new UasSeeder)->run();
 
     $main->refresh();
     $retyped->refresh();
-    $verified->refresh();
+    $rekeyed->refresh();
 
+    // Dokumen adalah sumber kebenaran: teks, opsi, dan kunci bold kembali seperti dokumen,
+    // statusnya terverifikasi; kategori dan poin pilihan dosen tetap.
     expect($main->question_text)->toBe(UasSeeder::QUESTIONS[3]['text'])
         ->and(uasKsiOptionTexts($main))->toBe(UasSeeder::QUESTIONS[3]['options'])
         ->and(uasKsiCorrectLetters($main))->toBe(['B'])
         ->and($main->topic)->toBe('Basis Data')
         ->and((float) $main->points)->toBe(10.0)
-        // Teks soal tambahan kembali ke dokumen, jadi verifikasi atas teks lain gugur.
         ->and($retyped->question_text)->toBe(UasSeeder::ADDITIONAL_QUESTIONS[19]['text'])
-        ->and($retyped->answer_key_status)->toBe(AnswerKeyStatus::PendingVerification)
-        // Isi sama dengan dokumen: kunci pilihan dosen (C) dan verifikasinya tetap.
-        ->and($verified->answer_key_status)->toBe(AnswerKeyStatus::Verified)
-        ->and(uasKsiCorrectLetters($verified))->toBe(['C'])
+        ->and($retyped->answer_key_status)->toBe(AnswerKeyStatus::Verified)
+        ->and(uasKsiCorrectLetters($retyped))->toBe([UAS_KSI_KEY[39]])
+        ->and(uasKsiOptionTexts($rekeyed))->toBe(UasSeeder::ADDITIONAL_QUESTIONS[6]['options'])
+        ->and(uasKsiCorrectLetters($rekeyed))->toBe([UAS_KSI_KEY[26]])
+        ->and($rekeyed->answer_key_status)->toBe(AnswerKeyStatus::Verified)
         ->and(QuestionBankItem::query()->withoutGlobalScopes()->where('course_id', $course->id)->count())->toBe(40);
 
     $fingerprint = uasKsiBankFingerprint($course);
@@ -349,7 +407,7 @@ test('re-running the sync restores document content, keeps lecturer metadata and
     expect(uasKsiBankFingerprint($course))->toBe($fingerprint);
 });
 
-test('the lecturer manages the 40 questions in the dashboard, additional ones are kept out of exams until verified, and a student takes the exam without ever seeing the key', function (): void {
+test('the lecturer manages the 40 questions in the dashboard, applies all of them to an exam with their keys, and a student takes the exam without ever seeing the key', function (): void {
     $this->seed(DatabaseSeeder::class);
 
     $course = uasKsiCourse();
@@ -365,14 +423,19 @@ test('the lecturer manages the 40 questions in the dashboard, additional ones ar
         ->and($list->json('data.0.course_code'))->toBe('SFT 101')
         ->and($list->json('data.0.topic'))->toBe('Konsep Sistem Informasi')
         ->and(collect($list->json('data.0.options'))->firstWhere('is_correct', true)['option_text'])->toBe(UasSeeder::QUESTIONS[1]['options'][1])
-        ->and(array_count_values(array_column($list->json('data'), 'answer_key_status')))->toBe(['verified' => 20, 'pending_verification' => 20])
-        ->and(array_map(fn (array $item) => count($item['options']), $list->json('data')))->toBe(array_fill(0, 40, 5));
+        ->and(array_count_values(array_column($list->json('data'), 'answer_key_status')))->toBe(['verified' => 40])
+        ->and(array_map(fn (array $item) => count($item['options']), $list->json('data')))->toBe(array_fill(0, 40, 5))
+        // Kunci yang tampil di Bank Soal (huruf menurut urutan opsi) = tabel kunci soal 1–40.
+        ->and(array_combine(range(1, 40), array_map(fn (array $item) => uasKsiKeyFromApiOptions($item['options']), $list->json('data'))))
+        ->toBe(UAS_KSI_KEY);
 
     $byTopic = $this->getJson('/api/v1/question-bank?per_page=50&filter[course_id]='.$course->id.'&filter[topic]='.urlencode('Database dan SQL'))
         ->assertApiSuccess();
     $bySearch = $this->getJson('/api/v1/question-bank?per_page=50&filter[course_id]='.$course->id.'&search='.urlencode("Porter's Five Forces"))
         ->assertApiSuccess();
     $pending = $this->getJson('/api/v1/question-bank?per_page=50&filter[course_id]='.$course->id.'&filter[answer_key_status]=pending_verification')
+        ->assertApiSuccess();
+    $verified = $this->getJson('/api/v1/question-bank?per_page=50&filter[course_id]='.$course->id.'&filter[answer_key_status]=verified')
         ->assertApiSuccess();
     $topics = $this->getJson('/api/v1/question-bank/topics?course_id='.$course->id)->assertApiSuccess();
 
@@ -383,34 +446,31 @@ test('the lecturer manages the 40 questions in the dashboard, additional ones ar
         ->and(array_column($bySearch->json('data'), 'question_text'))->toBe([
             UasSeeder::QUESTIONS[8]['text'], UasSeeder::QUESTIONS[10]['text'], UasSeeder::ADDITIONAL_QUESTIONS[4]['text'],
         ])
-        ->and(array_column($pending->json('data'), 'question_text'))->toBe(array_column(UasSeeder::ADDITIONAL_QUESTIONS, 'text'))
+        ->and($pending->json('data'))->toBe([])
+        ->and(array_column($verified->json('data'), 'question_text'))->toBe(uasKsiAllTexts())
         ->and($topics->json('data'))->toBe(collect(array_keys(UAS_KSI_TOPICS))->sort()->values()->all());
 
-    // Dosen pengampu kelas SFT 101 menyusun ujian dari bank soal.
+    // Dosen pengampu kelas SFT 101 menyusun ujian dari bank soal: ke-40 soal sekaligus.
     $section = ClassSection::query()->withoutGlobalScopes()->where('class_code', KsiStudentSeeder::CLASS_CODE)->sole();
     $exam = Exam::factory()->create([
         'university_id' => $uaj->id,
         'class_section_id' => $section->id,
         'title' => 'UAS Konsep Sistem Informasi',
-        'questions_per_participant' => 20,
+        'questions_per_participant' => 40,
         'show_result_after_submission' => true,
     ]);
 
-    // Ke-40 soal sekaligus ditolak: 20 soal tambahan belum diverifikasi kuncinya — tidak ada yang tersalin.
-    $rejected = $this->postJson("/api/v1/exams/{$exam->id}/questions/apply-bank", [
-        'question_bank_item_ids' => array_column($list->json('data'), 'id'),
-    ])->assertApiError(409);
-
-    expect($rejected->json('errors.code'))->toBe('ANSWER_KEY_UNVERIFIED')
-        ->and(collect($rejected->json('errors.question_bank_item_ids'))->sort()->values()->all())
-        ->toBe(collect($pending->json('data'))->pluck('id')->sort()->values()->all())
-        ->and($exam->questions()->count())->toBe(0);
-
     $applied = $this->postJson("/api/v1/exams/{$exam->id}/questions/apply-bank", [
-        'question_bank_item_ids' => array_slice(array_column($list->json('data'), 'id'), 0, 20),
+        'question_bank_item_ids' => array_column($list->json('data'), 'id'),
     ])->assertApiSuccess();
 
-    expect($applied->json('data'))->toHaveCount(20);
+    // Salinan soal di ujian membawa kunci yang sama.
+    $examKeys = collect($applied->json('data'))->mapWithKeys(fn (array $question) => [
+        $question['question_bank_item_id'] => uasKsiKeyFromApiOptions($question['options']),
+    ]);
+
+    expect($applied->json('data'))->toHaveCount(40)
+        ->and(array_combine(range(1, 40), array_map(fn (string $id) => $examKeys[$id], array_column($list->json('data'), 'id'))))->toBe(UAS_KSI_KEY);
 
     $exam->update(['is_published' => true, 'published_at' => now()]);
 
@@ -423,10 +483,10 @@ test('the lecturer manages the 40 questions in the dashboard, additional ones ar
     $this->getJson('/api/v1/question-bank/topics')->assertStatus(403);
     $this->getJson("/api/v1/question-bank/{$firstItemId}")->assertStatus(403);
 
-    // Mengerjakan ujian: 20 soal x 5 opsi, tanpa kunci jawaban di respons.
+    // Mengerjakan ujian: 40 soal x 5 opsi, tanpa kunci jawaban di respons.
     $start = $this->postJson("/api/v1/student/exams/{$exam->id}/start")->assertApiSuccess();
 
-    expect($start->json('data.questions'))->toHaveCount(20)
+    expect($start->json('data.questions'))->toHaveCount(40)
         ->and(collect($start->json('data.questions'))->every(fn (array $question) => count($question['options']) === 5))->toBeTrue()
         ->and($start->getContent())->not->toContain('is_correct')
         ->and($start->getContent())->not->toContain('correct_option');
@@ -451,7 +511,7 @@ test('the lecturer manages the 40 questions in the dashboard, additional ones ar
     expect((float) $submit->json('data.score'))->toBe(100.0);
 });
 
-test('once the lecturer verifies a candidate key in the Bank Soal, the additional question can be applied to an exam with its five options', function (): void {
+test('editing an imported question in the Bank Soal keeps its answer key, and the question is applied to an exam with that key', function (): void {
     $this->seed(DatabaseSeeder::class);
 
     $course = uasKsiCourse();
@@ -462,26 +522,34 @@ test('once the lecturer verifies a candidate key in the Bank Soal, the additiona
 
     $this->actingAs($dosen)->withHeader('X-University-ID', $course->university_id);
 
-    // Detail soal untuk dosen: kunci kandidat terlihat, berstatus perlu verifikasi.
+    // Detail/preview soal untuk dosen: 5 opsi berurutan, kunci "C. Procurement", terverifikasi.
     $show = $this->getJson("/api/v1/question-bank/{$item->id}")->assertApiSuccess();
 
-    expect($show->json('data.answer_key_status'))->toBe('pending_verification')
-        ->and($show->json('data.options'))->toHaveCount(5)
+    expect($show->json('data.answer_key_status'))->toBe('verified')
+        ->and(array_column($show->json('data.options'), 'option_text'))->toBe(UasSeeder::ADDITIONAL_QUESTIONS[15]['options'])
+        ->and(uasKsiKeyFromApiOptions($show->json('data.options')))->toBe('C')
         ->and(collect($show->json('data.options'))->firstWhere('is_correct', true)['option_text'])->toBe('Procurement');
 
-    $this->postJson("/api/v1/exams/{$exam->id}/questions/apply-bank", ['question_bank_item_ids' => [$item->id]])->assertApiError(409);
-
-    // Mengubah kategori saja tidak dianggap memverifikasi kunci.
+    // Mengubah kategori saja: kunci dan status tidak berubah.
     $this->putJson("/api/v1/question-bank/{$item->id}", ['topic' => 'Supply Chain Management'])->assertApiSuccess();
-    expect($item->fresh()->answer_key_status)->toBe(AnswerKeyStatus::PendingVerification);
 
-    $verified = $this->putJson("/api/v1/question-bank/{$item->id}", ['answer_key_verified' => true])->assertApiSuccess();
-    expect($verified->json('data.answer_key_status'))->toBe('verified');
+    // Menyimpan form edit apa adanya (teks, kategori, poin, opsi + kunci yang tampil).
+    $saved = $this->putJson("/api/v1/question-bank/{$item->id}", [
+        'question_text' => $show->json('data.question_text'),
+        'topic' => $show->json('data.topic'),
+        'points' => $show->json('data.points'),
+        'options' => array_map(fn (array $option) => ['option_text' => $option['option_text'], 'is_correct' => $option['is_correct']], $show->json('data.options')),
+    ])->assertApiSuccess();
+
+    expect($saved->json('data.answer_key_status'))->toBe('verified')
+        ->and($saved->json('data.options'))->toHaveCount(5)
+        ->and(uasKsiKeyFromApiOptions($saved->json('data.options')))->toBe('C')
+        ->and(uasKsiCorrectLetters($item))->toBe(['C']);
 
     $applied = $this->postJson("/api/v1/exams/{$exam->id}/questions/apply-bank", ['question_bank_item_ids' => [$item->id]])
         ->assertApiSuccess();
 
     expect($applied->json('data'))->toHaveCount(1)
         ->and(array_column($applied->json('data.0.options'), 'option_text'))->toBe(UasSeeder::ADDITIONAL_QUESTIONS[15]['options'])
-        ->and(collect($applied->json('data.0.options'))->firstWhere('is_correct', true)['option_text'])->toBe('Procurement');
+        ->and(uasKsiKeyFromApiOptions($applied->json('data.0.options')))->toBe('C');
 });
